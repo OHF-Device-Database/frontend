@@ -120,7 +120,6 @@ that into:
   there's no TTL. We don't use `s-maxage`, because Cloudflare turns off stale-while-revalidate
   when it's present.
 - `Cache-Tag`, `Last-Modified` and `ETag` when the page provides them.
-- `Vary: Cookie`, so a browser doesn't reuse a page it cached before a feature flag changed.
 
 | Route                                                                  | TTL                      |
 | :--------------------------------------------------------------------- | :----------------------- |
@@ -137,6 +136,8 @@ Pages that don't call `Astro.cache.set()` get no cache headers. Fingerprinted as
 SSR requests with any cookie (including feature flags and login cookies), an `Authorization`
 header, or `?feature=` always get `Cache-Control: private, no-store`. Responses that set or
 delete cookies do too.
+Browsers key their cache on the URL alone, so responses that change the session or the feature
+flags (sign-in, sign-out, `?feature=`, the toggles on `/debug`) send `Clear-Site-Data: "cache"`.
 Middleware disables Astro's cache headers for these responses so page TTLs cannot override this.
 Netlify varies cached pages by query string, `Cookie`, and `Authorization` to keep these requests
 away from anonymous cache entries.

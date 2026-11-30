@@ -81,3 +81,14 @@ describe("layout", () => {
 		);
 	});
 });
+
+describe("debug clear cache", () => {
+	test("clears the browser cache after the debug menu changed a flag", async (t) => {
+		const { POST } = await import("../src/pages/debug/clear-cache");
+		const response = await POST({} as Parameters<typeof POST>[0]);
+
+		t.expect(response.status).toBe(204);
+		t.expect(response.headers.get("clear-site-data")).toBe('"cache"');
+		t.expect(response.headers.get("cache-control")).toBe("no-store");
+	});
+});

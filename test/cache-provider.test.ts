@@ -57,7 +57,6 @@ describe("CDN cache headers", () => {
 		t.expect(response.headers.get("netlify-vary")).toBe(
 			"query, header=Cookie|Authorization",
 		);
-		t.expect(response.headers.get("vary")).toBe("Cookie");
 		t.expect(response.headers.get("cache-tag")).toBe("surveys");
 		t.expect(response.headers.get("etag")).toBe('"version"');
 		t.expect(response.headers.get("last-modified")).toBe(

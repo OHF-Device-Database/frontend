@@ -4,9 +4,10 @@ import { defineMiddleware, sequence } from "astro:middleware";
 // middleware isn't shipped to clients, therefor perform side-effect import of caching setup here
 import "./io/http-cache.ts";
 
+import { SESSION_CHANGE_HEADERS } from "./io/oauth";
 import { cache } from "./middleware/cache";
 import { paraglideMiddleware } from "./paraglide/server.js";
-import { featureParamApply } from "./utilities/feature";
+import { FEATURE_PARAM, featureParamApply } from "./utilities/feature";
 import { localeFromParam } from "./utilities/locale";
 import { scopeFeature } from "./utilities/scope.ts";
 
@@ -37,7 +38,16 @@ const feature = defineMiddleware(async (context, next) => {
 
 	featureParamApply(context);
 
-	return scopeFeature.run(context.cookies, next);
+	const response = await scopeFeature.run(context.cookies, next);
+
+	// pages the browser cached before the flags changed would show the old state
+	if (context.url.searchParams.has(FEATURE_PARAM)) {
+		for (const [key, value] of Object.entries(SESSION_CHANGE_HEADERS)) {
+			response.headers.set(key, value);
+		}
+	}
+
+	return response;
 });
 
 const noindex = defineMiddleware(async (_, next) => {

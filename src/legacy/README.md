@@ -27,4 +27,7 @@ holds the old one, as it was at b004358.
   lazy islands in `src/islands/client.ts`).
 
 When the redesign is revealed, delete this folder, the flag and the
-`feature("redesign")` branches.
+`feature("redesign")` branches. The about, how it works, editorial stance,
+imprint, account, debug and edit playground pages are server-rendered only so
+they can switch: prerender them again (`getStaticPaths = localeStaticPaths`
+instead of `prerender = false`).
