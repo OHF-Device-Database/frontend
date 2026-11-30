@@ -18,6 +18,14 @@ import type { FeatureName, FeatureState } from "../types/feature.js";
 /** how long the share popover stays up */
 const SHARE_FEEDBACK_MS = 2000;
 
+/** the cookie is written here, so the server only sends the header that clears the browser cache */
+const CLEAR_CACHE_PATH = "/debug/clear-cache";
+
+// pages the browser cached before the flags changed would show the old state
+const clearCache = (): void => {
+	void fetch(CLEAR_CACHE_PATH, { method: "POST" }).catch(() => undefined);
+};
+
 type ShareResult = "copied" | "failed";
 
 const SHARE_MESSAGE: Record<ShareResult, string> = {
@@ -63,10 +71,12 @@ export class DebugMenu extends LitElement {
 
 	private _toggle(name: FeatureName): void {
 		this._features = featureEnable(name, !this._features[name]);
+		clearCache();
 	}
 
 	private _reset = (): void => {
 		this._features = featuresReset();
+		clearCache();
 	};
 
 	private _share = (): void => {

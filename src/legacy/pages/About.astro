@@ -1,0 +1,43 @@
+---
+import byOhfDark from "../../assets/by-ohf-dark.svg";
+import byOhfLight from "../../assets/by-ohf-light.svg";
+
+import Message from "../../components/Message.astro";
+import Layout from "../../layouts/Layout.astro";
+
+import { m } from "../../paraglide/messages.js";
+import { localizeHref } from "../../paraglide/runtime.js";
+---
+
+<Layout page="page" title={m.about_title()}>
+	<div class="container-narrow content-page">
+		<section class="content-section content-intro">
+			<h1>{m.about_heading()}</h1>
+			<p class="content-lede">{m.about_lede()}</p>
+			<p class="content-prose">{m.about_body()}</p>
+			<p class="content-prose">
+				<Message message={m.about_read}>
+					<fragment slot="link">
+						{
+							(children: unknown[]) => (
+								<a href={localizeHref("/how-it-works")}>{children}</a>
+							)
+						}
+					</fragment>
+				</Message>
+			</p>
+
+			<a
+				class="content-ohf"
+				href="https://www.openhomefoundation.org/"
+				target="_blank"
+				rel="noopener"
+			>
+				<picture>
+					<source srcset={byOhfDark.src} media="(prefers-color-scheme: dark)" />
+					<img src={byOhfLight.src} alt={m.about_ohf_logo_alt()} />
+				</picture>
+			</a>
+		</section>
+	</div>
+</Layout>

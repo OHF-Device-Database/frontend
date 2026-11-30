@@ -6,7 +6,8 @@
 	box-sizing: border-box;
 	width: min(680px, 100%);
 	margin: 0 auto;
-	padding: var(--ohf-space-48) var(--page-gutter) var(--ohf-space-80);
+	/* the old design has no --page-gutter */
+	padding: var(--ohf-space-48) var(--page-gutter, 16px) var(--ohf-space-80);
 }
 .debug-page-header {
 	margin-bottom: var(--ohf-space-32);
