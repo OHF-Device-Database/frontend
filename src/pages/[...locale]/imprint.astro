@@ -2,9 +2,11 @@
 import Layout from "../../layouts/Layout.astro";
 
 import { m } from "../../paraglide/messages.js";
-import { localeStaticPaths } from "../../utilities/locale";
 
-export const getStaticPaths = localeStaticPaths;
+// server-rendered, the shell depends on the `redesign` flag
+export const prerender = false;
+
+Astro.cache.set({ maxAge: 86400 });
 ---
 
 <Layout page="page" title={m.imprint_title()}>
