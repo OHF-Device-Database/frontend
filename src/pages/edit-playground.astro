@@ -11,6 +11,9 @@ import { renderToHtml } from "../utilities/ssr";
 
 // temporary page to try edit field declarations, not linked and not indexed
 
+// server-rendered, the shell depends on the `redesign` flag
+export const prerender = false;
+
 // the same views the island renders, as the device page would on the server
 const { declarations } = await getDeclarations();
 const views = [...declarations, ...EXTRA_EXAMPLES].map((declaration) =>

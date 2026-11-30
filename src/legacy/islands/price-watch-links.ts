@@ -69,13 +69,20 @@ export class LegacyPriceWatchLinks extends LitElement {
 	override connectedCallback(): void {
 		super.connectedCallback();
 
+		const select = this.querySelector("select");
+		// the island loads after the page, so a country picked before that wins
+		const picked =
+			select !== null && select.value !== "" ? select.value : undefined;
+		if (typeof picked !== "undefined") {
+			write(picked);
+		}
+
 		// a stored country that is no longer supported falls back to the guess
-		const country = [read(), guess()].find(
+		const country = [picked, read(), guess()].find(
 			(candidate) =>
 				typeof candidate !== "undefined" &&
 				Object.hasOwn(this.links, candidate),
 		);
-		const select = this.querySelector("select");
 		if (typeof country !== "undefined" && select !== null) {
 			select.value = country;
 			this._country = country;
