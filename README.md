@@ -40,17 +40,37 @@ All commands are run from the root of the project, from a terminal:
 
 ## ⚙️ Configuration
 
-The pages are **server-rendered**: the device API, query parameters and the feature flags in the `device-database.features` cookie (the redesign is behind the `redesign` flag, see `src/legacy/README.md`) all change what a page shows. It reads these env vars:
+The pages are **server-rendered**: the device API, query parameters and the feature flags in the `device-database.features` cookie (the redesign is behind the `redesign` flag, see `src/legacy/README.md`; the device page is in the new design either way) all change what a page shows. It reads these env vars:
 
-| Variable                     | Required | Default                 | Description                                                                                                                 |
-| :--------------------------- | :------- | :---------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
-| `API_AUTHORITY`              | No       | `http://localhost:3000` | Base URL of the device API. The app fetches `/api/unstable/derived/devices` from here, server-side.                         |
-| `CSR_API_AUTHORITY`          | No       | `http://localhost:3000` | Base URL of the device API for client-side fetches (search box, filters). Served to the browser by `/config.js` at runtime. |
-| `NOINDEX`                    | No       | `true`                  | Adds `noindex` for preview deploys. Set to `false` for a real production deploy.                                            |
-| `GITHUB_OAUTH_CLIENT_ID`     | No       | _(unset)_               | Client identifier of the GitHub OAuth app behind `/vendor/github/authorize`. While unset, the routes answer `503`.          |
-| `GITHUB_OAUTH_CLIENT_SECRET` | No       | _(unset)_               | Client secret for the token exchange. Never leaves the server.                                                              |
+| Variable                     | Required | Default                 | Description                                                                                                                               |
+| :--------------------------- | :------- | :---------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| `API_AUTHORITY`              | No       | `http://localhost:3000` | Base URL of the device API. The app fetches `/api/unstable/derived/devices` from here, server-side.                                       |
+| `CSR_API_AUTHORITY`          | No       | `http://localhost:3000` | Base URL of the device API for client-side fetches (search box, filters). Served to the browser by `/config.js` at runtime.               |
+| `NOINDEX`                    | No       | `true`                  | Adds `noindex` for preview deploys. Set to `false` for a real production deploy.                                                          |
+| `GITHUB_OAUTH_CLIENT_ID`     | No       | _(unset)_               | Client identifier of the GitHub OAuth app behind `/vendor/github/authorize`. While unset, the routes answer `503`.                        |
+| `GITHUB_OAUTH_CLIENT_SECRET` | No       | _(unset)_               | Client secret for the token exchange. Never leaves the server.                                                                            |
+| `INDEX_API_MOCK`             | No       | `true`                  | Serves `/api/unstable/index/*` from a read-only data snapshot until the index API is deployed. `false` reads it from the API authorities. |
+| `DATA_REPOSITORY`            | No       | _(unset)_               | `owner/name` of the data repository edit proposals open pull requests against. While unset, the Edit button isn't offered.                |
+| `PROPOSALS_MOCK`             | No       | `false`                 | While `DATA_REPOSITORY` is unset, gives proposals made-up links instead. Always on under `astro dev`.                                     |
+
+### Edit mode
+
+The device page's **Edit** button (behind the `account` flag, for signed-in users) swaps the page's summary for an in-page editor of the v1 traits: name, brand, primary category and local operation. Photos, open proposals and keeping proposals after a reload are out of scope for now.
+
+- **Fields** come from the index API (`src/io/index-api.ts`): the trait definitions (`v1-name`, `v1-brand`, `v1-categories`, `v1-local-operation`) give the field types, labels and placeholders, the device's traits the current values (`src/io/proposal.ts`). A picker's `resource` is read in both the current form (`{ type: "internal", id: "entity-brand" }`) and the older plain id (`traitResource`).
+- **Local operation** (`v1-local-operation`) is a toggle: `true` works over the local network, `false` needs the manufacturer's cloud. The edit mode shows it as a compact select with the two states, and the page's local connection badge and card read it too (`src/utilities/local-operation.ts`). A device without a value shows as unknown; one the index doesn't know, or an index that doesn't answer within 1.5 s, falls back to the reported connectivity. The words, icons and colours of the two states are the site's own (`declarationToggle` in `src/utilities/presentation`, `src/styles/device-edit.css`).
+- **Brand** is searched in the index as you type (`?term=`), categories are loaded once and filtered in the browser.
+- **Submitting** shows a summary with an optional source per change, then opens one pull request per changed trait as the signed-in user (`src/io/contribution.ts`): it forks `DATA_REPOSITORY`, branches off its default branch as `<device id prefix>-<trait>-<hash>`, writes the trait file in the data repository's layout (`<trait>.json`; a list such as `v1-categories` is one file of `links` in order, of which the edit replaces the first) with `source: { kind: "community" }` and opens the pull request against the upstream. Sign-in asks for the `public_repo` scope for this. While `DATA_REPOSITORY` is unset, nothing goes to GitHub: under `astro dev` (or with `PROPOSALS_MOCK=true`) the pull requests get made-up links; anywhere else proposals are unavailable, so the page doesn't offer the Edit button and the submit route answers `503`. A build never fakes a successful submit.
+- **A partly failed submit** answers `502` with the pull requests that were opened and the traits that failed. The editor lists the opened ones with their links and keeps the failed fields to submit again; branches are deterministic, so a retry finds what was opened before.
+- **Mock data**: until the index API is deployed, `INDEX_API_MOCK` (on by default, in builds too: it's a read-only snapshot, read by the edit mode and the device page's local operation; switch it off or remove it once the API is live) serves a few real devices, their brands, every category and the trait definitions, with every language the data has (only English so far), from `src/io/mock/index-api.json`; regenerate it with `node scripts/mock-index.mjs <data-repository-clone>` (or an extracted `git archive` with `DATA_REVISION=<commit>`).
+- **Languages**: the index sends every translation of a trait's label, description, placeholder and options. The page shows the one for its locale, else for the locale's bare language, else English: `pt-BR`, then `pt`, then `en`. The data names languages by canonical BCP 47 tag (`translations/en.json`), like the site's locales; `src/io/language.ts` is the one place that knows.
+- **`/edit-playground`** shows every field type with the example declarations in `src/io/mock/declarations.json`, not the device traits.
+
+To open edit mode locally without signing in, set the cookies `github-user=<anything>` and `device-database.features=account` on `localhost:4321`, open a device page and press **Edit**.
 
 ### GitHub sign-in
+
+The sign-in app can be an OAuth app or a GitHub App. An OAuth app's token needs the `public_repo` scope, which sign-in asks for, and then works on any public repository. A GitHub App's user token has no scopes: what it may do depends on the app's permissions and where it's installed. To fork and open pull requests it needs the repository permissions Administration, Contents and Pull requests (read and write), and GitHub only lets it fork when the app is installed on the contributor's account with access to all repositories, and on `DATA_REPOSITORY`. Without that, GitHub answers "Resource not accessible by integration" and the editor says GitHub didn't allow the pull requests; the server logs GitHub's message.
 
 `/vendor/github/authorize` and `/vendor/github/callback` (register as OAuth callback url) enable token exchange, other routes in `/vendor/github` are required because they act on http-only cookies.
 
