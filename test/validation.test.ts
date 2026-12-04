@@ -1,6 +1,7 @@
 import { describe, test } from "vitest";
 
 import {
+	validateField,
 	validateOption,
 	validatePhotos,
 	validateText,
@@ -163,6 +164,86 @@ describe("validatePhotos", () => {
 		).toEqual([
 			{ code: "photo-category", slot: 0 },
 			{ code: "photo-category", slot: 1 },
+		]);
+	});
+});
+
+describe("validatePhotos (limits)", () => {
+	const LIMITS = { types: ["image/jpeg", "image/png"], maxBytes: 100 };
+	const SLOTS: ValidationPhotoSlot[] = [{ constrained: false }];
+
+	test("accepts photos within the limits", (t) => {
+		t.expect(
+			validatePhotos(
+				[{ type: "image/png", size: 100, category: "packshot" }],
+				SLOTS,
+				LIMITS,
+			),
+		).toEqual([]);
+	});
+
+	test("rejects types outside the list", (t) => {
+		t.expect(
+			validatePhotos(
+				[{ type: "image/gif", size: 10, category: "packshot" }],
+				SLOTS,
+				LIMITS,
+			),
+		).toEqual([{ code: "photo-type", slot: 0 }]);
+	});
+
+	test("rejects photos that are too large", (t) => {
+		t.expect(
+			validatePhotos(
+				[{ type: "image/jpeg", size: 101, category: "packshot" }],
+				SLOTS,
+				LIMITS,
+			),
+		).toEqual([{ code: "photo-size", slot: 0, maxBytes: 100 }]);
+	});
+});
+
+describe("validateField", () => {
+	test("checks text against its pattern and never unsets", (t) => {
+		const declaration = { type: "text", pattern: NAME } as const;
+		t.expect(validateField(declaration, "Hue", "", [])).toEqual([]);
+		t.expect(validateField(declaration, "", "Hue", [])).toEqual([
+			{ code: "unset" },
+		]);
+		t.expect(validateField(declaration, "Hu", "Hue", [])).toEqual([
+			{ code: "too-short", min: 3, length: 2 },
+		]);
+	});
+
+	test("checks static picker options", (t) => {
+		const declaration = {
+			type: "picker",
+			resource: "none",
+			options: [{ id: "local" }],
+		} as const;
+		t.expect(validateField(declaration, "local", "", [])).toEqual([]);
+		t.expect(validateField(declaration, "cloud", "", [])).toEqual([
+			{ code: "unknown-option" },
+		]);
+	});
+
+	test("keeps a list of resources whole and without repeats", (t) => {
+		const declaration = {
+			type: "picker",
+			resource: "category",
+			multiple: true,
+		} as const;
+		t.expect(validateField(declaration, "speaker,bulb", "bulb", [])).toEqual(
+			[],
+		);
+		t.expect(validateField(declaration, "", "bulb", [])).toEqual([
+			{ code: "unset" },
+		]);
+		t.expect(
+			validateField(declaration, "bulb,speaker,bulb", "bulb", []),
+		).toEqual([{ code: "unknown-option" }]);
+		t.expect(validateField(declaration, "bulb, bulb", "speaker", [])).toEqual([
+			{ code: "unknown-option" },
 		]);
 	});
 });

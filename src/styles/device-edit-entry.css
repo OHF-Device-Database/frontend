@@ -1,0 +1,27 @@
+/*
+ * The device page's "Edit page" entry, loaded with the page so it shows the
+ * right control before any script runs. Edit mode and the pull requests
+ * listed after a submit are styled by device-edit.css, loaded on demand.
+ */
+
+/* signed in: the button opens the editor, signed out: the link signs in first.
+   the button needs js, the link works without */
+html[data-github-session] .detail-edit-sign-in,
+html:not([data-github-session]) .detail-edit-start,
+device-edit-entry:not(:defined) .detail-edit-start {
+	display: none;
+}
+.detail-edit-start[aria-busy="true"] {
+	cursor: progress;
+}
+.detail-edit-status {
+	margin: 0;
+}
+.detail-edit-status:empty {
+	display: none;
+}
+
+/* edit mode takes the summary's place, the gallery stays */
+.dp-summary[hidden] {
+	display: none;
+}

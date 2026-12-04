@@ -1,4 +1,5 @@
 import { m } from "../../paraglide/messages.js";
+import { getLocale } from "../../paraglide/runtime.js";
 import type { ValidationIssue } from "../../validation";
 
 const VISIBLE = /^[\p{L}\p{M}\p{N}\p{P}\p{S}]$/u;
@@ -12,6 +13,13 @@ const displayCharacter = (character: string): string => {
 
 	return `U+${codePoint.toString(16).toUpperCase().padStart(4, "0")}`;
 };
+
+const formatBytes = (bytes: number): string =>
+	new Intl.NumberFormat(getLocale(), {
+		style: "unit",
+		unit: bytes >= 1024 * 1024 ? "megabyte" : "kilobyte",
+		maximumFractionDigits: 1,
+	}).format(bytes / (bytes >= 1024 * 1024 ? 1024 * 1024 : 1024));
 
 export const issueMessage = (issue: ValidationIssue): string => {
 	switch (issue.code) {
@@ -36,6 +44,11 @@ export const issueMessage = (issue: ValidationIssue): string => {
 			return m.edit_field_issue_unset();
 		case "photo-type":
 			return m.edit_field_issue_photo_type({ number: issue.slot + 1 });
+		case "photo-size":
+			return m.edit_field_issue_photo_size({
+				number: issue.slot + 1,
+				max: formatBytes(issue.maxBytes),
+			});
 		case "photo-category":
 			return m.edit_field_issue_photo_category({ number: issue.slot + 1 });
 	}

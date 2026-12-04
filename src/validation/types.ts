@@ -18,8 +18,19 @@ export type ValidationTextPattern = {
 export type ValidationPhotoSlot =
 	{ constrained: true; categories: string[] } | { constrained: false };
 
-/** `type` is the file's media type, `null` is an empty slot */
-export type ValidationPhoto = { type: string; category: string } | null;
+/** `type` is the file's media type, `size` its bytes, `null` is an empty slot */
+export type ValidationPhoto = {
+	type: string;
+	size?: number | undefined;
+	category: string;
+} | null;
+
+/** limits on every photo, from the declaration */
+export type ValidationPhotoLimits = {
+	/** accepted media types, any image when missing */
+	types?: readonly string[] | undefined;
+	maxBytes?: number | undefined;
+};
 
 /** lengths and indices count code points, not UTF-16 code units */
 export type ValidationIssue =
@@ -32,6 +43,7 @@ export type ValidationIssue =
 	| { code: "unknown-option" }
 	| { code: "unset" }
 	| { code: "photo-type"; slot: number }
+	| { code: "photo-size"; slot: number; maxBytes: number }
 	| { code: "photo-category"; slot: number };
 
 export type ValidationIssueCode = ValidationIssue["code"];

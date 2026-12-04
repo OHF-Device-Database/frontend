@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 
-import { getDeclarations } from "../io/declaration";
+import { getExampleDeclarations } from "../io/declaration";
 import { renderEditFieldView } from "../utilities/edit-field-view";
 import {
 	EXAMPLE_VALUES,
@@ -15,7 +15,7 @@ import { renderToHtml } from "../utilities/ssr";
 export const prerender = false;
 
 // the same views the island renders, as the device page would on the server
-const { declarations } = await getDeclarations();
+const { declarations } = await getExampleDeclarations();
 const views = [...declarations, ...EXTRA_EXAMPLES].map((declaration) =>
 	renderToHtml(
 		renderEditFieldView({

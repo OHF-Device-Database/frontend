@@ -1,12 +1,17 @@
 import { html, nothing } from "lit";
 
-import { getResourceOptions } from "../../io/declaration";
+import {
+	getCategoryOptions,
+	getResourceName,
+	searchBrandOptions,
+} from "../../io/declaration";
 import { m } from "../../paraglide/messages.js";
 import { localized } from "../../utilities/localized.js";
 import * as presentation from "../../utilities/presentation";
 import { icon } from "../../utilities/presentation/icon.js";
 import { rank } from "../../utilities/search.js";
 import { renderRadioGroup } from "./radio-group";
+import { renderCompactSelect } from "./select";
 import type { IoResourceOption } from "../../io/declaration";
 import type {
 	DeclarationPickerDynamic,
@@ -17,16 +22,29 @@ import type { ComboboxSource } from "./combobox";
 import type { EditFieldRenderContext } from "./context";
 import type { RadioOption } from "./radio-group";
 
+import "./chips.js";
 import "./combobox.js";
 
-/** empty means not set, it's never submitted since it can't be picked */
-export const pickerValues = (declaration: DeclarationPickerStatic) =>
-	new Set(["", ...declaration.options.map(({ id }) => id)]);
+export { pickerValues } from "../../validation";
 
 // few static options read better all at once than behind a combobox
 export const renderStaticPicker = (
 	ctx: EditFieldRenderContext<DeclarationPickerStatic>,
 ) => {
+	if (ctx.compact) {
+		return renderCompactSelect(
+			ctx,
+			ctx.declaration.options.map((option) => ({
+				id: option.id,
+				title: localized(option.title),
+				subtitle:
+					typeof option.subtitle !== "undefined"
+						? localized(option.subtitle)
+						: undefined,
+				icon: presentation.declarationIcon(option.icon ?? ""),
+			})),
+		);
+	}
 	const { declaration, ids } = ctx;
 
 	const options: RadioOption[] = declaration.options.map((option, index) => {
@@ -77,31 +95,43 @@ const resourceSource = (
 		return source;
 	}
 
-	// fetched once and shared, typing only filters
-	let all: Promise<IoResourceOption[]> | undefined;
-	const options = () => {
-		all ??= getResourceOptions(resource).catch((error: unknown) => {
-			all = undefined;
-			throw error;
-		});
-		return all;
-	};
+	const toOption = ({ id, name, count }: IoResourceOption) => ({
+		value: id,
+		label: name,
+		detail: m.edit_field_option_devices({ count }),
+	});
 
-	source = {
-		search: async (term) => {
-			const ranked = rank(await options(), term, ({ name }) => name);
-			return {
-				options: ranked.slice(0, PAGE_SIZE).map(({ id, name, count }) => ({
-					value: id,
-					label: name,
-					detail: m.edit_field_option_devices({ count }),
-				})),
-				total: ranked.length,
-			};
-		},
-		label: async (value) =>
-			(await options()).find(({ id }) => id === value)?.name ?? value,
-	};
+	source =
+		resource === "brand"
+			? {
+					// too many to load at once, the index searches as you type
+					search: async (term, signal) => {
+						const { options, total } = await searchBrandOptions(
+							term,
+							PAGE_SIZE,
+							signal,
+						);
+						return { options: options.map(toOption), total };
+					},
+					label: async (value) =>
+						(await getResourceName(resource, value)) ?? value,
+				}
+			: {
+					// fetched once and shared, typing only filters
+					search: async (term) => {
+						const ranked = rank(
+							await getCategoryOptions(),
+							term,
+							({ name }) => name,
+						);
+						return {
+							options: ranked.slice(0, PAGE_SIZE).map(toOption),
+							total: ranked.length,
+						};
+					},
+					label: async (value) =>
+						(await getResourceName(resource, value)) ?? value,
+				};
 	sources.set(resource, source);
 
 	return source;
@@ -118,6 +148,20 @@ export const renderDynamicPicker = (
 		ctx.onCommit();
 	};
 
+	// a list in order, e.g. a device's categories: chips and a search to add
+	if (declaration.multiple === true) {
+		return html`<edit-field-chips
+			.source=${resourceSource(declaration.resource)}
+			.value=${ctx.value}
+			.controlId=${ids.control}
+			.labelId=${ids.label}
+			.describedBy=${ctx.describedBy}
+			.invalid=${ctx.invalid}
+			.disabled=${ctx.disabled}
+			@chips-change=${onPick}
+		></edit-field-chips>`;
+	}
+
 	return html`<edit-field-combobox
 		.source=${resourceSource(declaration.resource)}
 		.value=${ctx.value}
@@ -126,6 +170,7 @@ export const renderDynamicPicker = (
 		.describedBy=${ctx.describedBy}
 		.invalid=${ctx.invalid}
 		.disabled=${ctx.disabled}
+		.placeholder=${m.edit_field_not_set_yet()}
 		@combobox-pick=${onPick}
 	></edit-field-combobox>`;
 };

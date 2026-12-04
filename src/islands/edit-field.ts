@@ -4,14 +4,10 @@ import type { PropertyValues } from "lit";
 
 import { m } from "../paraglide/messages.js";
 import { defineElementOnce } from "../utilities/define-element.js";
+import { fieldValue } from "../utilities/field-value.js";
 import { localized } from "../utilities/localized.js";
 import { icon } from "../utilities/presentation/icon.js";
-import {
-	validateOption,
-	validatePhotos,
-	validateText,
-	validateUnset,
-} from "../validation";
+import { validateField } from "../validation";
 import { issueMessage } from "./edit-field/issue.js";
 import {
 	emptyPhotos,
@@ -20,12 +16,11 @@ import {
 	renderPhotos,
 } from "./edit-field/photos.js";
 import {
-	pickerValues,
 	renderDynamicPicker,
 	renderStaticPicker,
 } from "./edit-field/picker.js";
 import { renderText } from "./edit-field/text.js";
-import { renderToggle, TOGGLE_VALUES } from "./edit-field/toggle.js";
+import { renderToggle } from "./edit-field/toggle.js";
 import type { Declaration } from "../types/declaration";
 import type { ValidationIssue } from "../validation";
 import type {
@@ -47,41 +42,6 @@ const editFieldIds = (): EditFieldIds => {
 	};
 };
 
-const validate = (
-	declaration: Declaration,
-	value: string,
-	defaultValue: string,
-	photos: PhotoSlotValue[],
-): ValidationIssue[] => {
-	switch (declaration.type) {
-		case "text":
-			return [
-				...validateUnset(value, defaultValue),
-				...validateText(value, declaration.pattern),
-			];
-		case "toggle":
-			return [
-				...validateUnset(value, defaultValue),
-				...validateOption(value, TOGGLE_VALUES),
-			];
-		case "picker":
-			return [
-				...validateUnset(value, defaultValue),
-				...(declaration.resource === "none"
-					? validateOption(value, pickerValues(declaration))
-					: []),
-			];
-		case "photos":
-			return validatePhotos(
-				photos.map(
-					(photo) =>
-						photo && { type: photo.file.type, category: photo.category },
-				),
-				declaration.pattern.slots,
-			);
-	}
-};
-
 /**
  * form-associated control rendered from a declaration
  *
@@ -94,6 +54,8 @@ export class EditField extends LitElement {
 	@property({ attribute: false }) declaration: Declaration | undefined;
 	@property({ attribute: "value" }) defaultValue = "";
 	@property({ reflect: true }) name = "";
+	/** dense controls: few static options as a select instead of cards */
+	@property({ type: Boolean, reflect: true }) compact = false;
 
 	@state() private _current = "";
 	/** photos are files, so they're kept apart from the string value */
@@ -132,7 +94,8 @@ export class EditField extends LitElement {
 	get changed(): boolean {
 		return this.declaration?.type === "photos"
 			? this._photos.some((photo) => photo !== null)
-			: this._current !== this.defaultValue;
+			: fieldValue(this.declaration, this._current) !==
+					fieldValue(this.declaration, this.defaultValue);
 	}
 
 	get form(): HTMLFormElement | null {
@@ -223,11 +186,19 @@ export class EditField extends LitElement {
 		}
 		// unchanged fields aren't submitted, so a stored value never blocks a proposal
 		this._issues = this.changed
-			? validate(
+			? validateField(
 					this.declaration,
-					this._current,
-					this.defaultValue,
-					this._photos,
+					// as it's submitted, without the spaces around text
+					fieldValue(this.declaration, this._current),
+					fieldValue(this.declaration, this.defaultValue),
+					this._photos.map(
+						(photo) =>
+							photo && {
+								type: photo.file.type,
+								size: photo.file.size,
+								category: photo.category,
+							},
+					),
 				)
 			: [];
 	}
@@ -240,7 +211,10 @@ export class EditField extends LitElement {
 		} else if (this.declaration?.type === "photos") {
 			internals.setFormValue(photosFormData(this.name, this._photos));
 		} else {
-			internals.setFormValue(this._current, this._current);
+			internals.setFormValue(
+				fieldValue(this.declaration, this._current),
+				this._current,
+			);
 		}
 
 		const [issue] = this._issues;
@@ -259,13 +233,14 @@ export class EditField extends LitElement {
 		this._toggleState("user-invalid", this._showIssue);
 	}
 
-	/** grouped controls (e.g. radios) anchor on their first input */
+	/** grouped controls (e.g. radios) anchor on their first input; the
+	 * compact select is a button acting as a combobox */
 	private get _anchor(): HTMLElement | undefined {
+		const controls = "input, textarea, select, [role='combobox']";
 		const control = this.querySelector<HTMLElement>(`#${this._ids.control}`);
-		return control?.matches("input, textarea, select")
+		return control?.matches(controls)
 			? control
-			: (control?.querySelector<HTMLElement>("input, textarea, select") ??
-					undefined);
+			: (control?.querySelector<HTMLElement>(controls) ?? undefined);
 	}
 
 	/** the host isn't focusable, so focus goes to the control */
@@ -392,6 +367,7 @@ export class EditField extends LitElement {
 				describedBy,
 				invalid: showIssue,
 				disabled: this._disabled,
+				compact: this.compact,
 				onInput: this._onInput,
 				onCommit: this._onCommit,
 			})}

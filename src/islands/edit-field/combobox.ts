@@ -10,6 +10,7 @@ import { defineElementOnce } from "../../utilities/define-element.js";
 import { isAbortError } from "../../utilities/is-abort-error.js";
 import { icon } from "../../utilities/presentation/icon.js";
 import { highlight } from "../../utilities/search.js";
+import { comboboxKeyAction } from "./combobox-keys";
 import { notifyChange } from "./events";
 
 export type ComboboxOption = {
@@ -40,6 +41,14 @@ export class EditFieldCombobox extends LitElement {
 	@property({ attribute: false }) describedBy: string | undefined;
 	@property({ attribute: false }) invalid = false;
 	@property({ attribute: false }) disabled = false;
+	/** a list's search (edit-field/chips.ts): */
+	@property({ attribute: false }) placeholder: string | undefined;
+	/** the input empties after a pick, ready for the next one */
+	@property({ attribute: false }) clearOnPick = false;
+	/** values left out of the options, e.g. those already picked */
+	@property({ attribute: false }) exclude: ReadonlySet<string> = new Set();
+	/** what the list opens under and takes its width from, the control by default */
+	@property({ attribute: false }) popoverAnchor: HTMLElement | undefined;
 
 	@state() private _open = false;
 	@state() private _term = "";
@@ -107,7 +116,7 @@ export class EditFieldCombobox extends LitElement {
 		const popover = this._popover.value;
 		if (typeof popover !== "undefined" && changed.has("_open")) {
 			if (this._open && !popover.matches(":popover-open")) {
-				const source = this._anchor.value;
+				const source = this.popoverAnchor ?? this._anchor.value;
 				popover.showPopover(
 					typeof source !== "undefined" ? { source } : undefined,
 				);
@@ -118,6 +127,8 @@ export class EditFieldCombobox extends LitElement {
 		if (changed.has("_active") && this._active !== -1) {
 			this.querySelector(`#${this._optionId(this._active)}`)?.scrollIntoView({
 				block: "nearest",
+				// the list follows the keys, whatever the page's scroll behaviour
+				behavior: "instant",
 			});
 		}
 	}
@@ -162,6 +173,8 @@ export class EditFieldCombobox extends LitElement {
 		// opens without fetching, the delayed fetch below covers it
 		this._open = true;
 		this._active = -1;
+		// the shown options are for the previous term until the fetch is back
+		this._status = "loading";
 		clearTimeout(this._timer);
 		this._timer = setTimeout(() => void this._fetch(), FETCH_DELAY_MS);
 	};
@@ -178,7 +191,7 @@ export class EditFieldCombobox extends LitElement {
 	private _pick(option: ComboboxOption): void {
 		this._labels.set(option.value, option.label);
 		this._dismiss();
-		this._showLabel(option.label);
+		this._showLabel(this.clearOnPick ? "" : option.label);
 		this.dispatchEvent(
 			new CustomEvent<string>("combobox-pick", { detail: option.value }),
 		);
@@ -206,7 +219,16 @@ export class EditFieldCombobox extends LitElement {
 			for (const option of result.options) {
 				this._labels.set(option.value, option.label);
 			}
-			this._result = result;
+			const options = result.options.filter(
+				({ value }) => !this.exclude.has(value),
+			);
+			this._result = {
+				options,
+				total: Math.max(
+					options.length,
+					result.total - (result.options.length - options.length),
+				),
+			};
 			this._status = "idle";
 			this._active = -1;
 		} catch (error) {
@@ -217,52 +239,47 @@ export class EditFieldCombobox extends LitElement {
 	}
 
 	private _onKeyDown = (e: KeyboardEvent): void => {
-		const count = this._options.length;
+		if (e.isComposing) {
+			return;
+		}
+		const action = comboboxKeyAction(
+			e.key,
+			{
+				open: this._open,
+				active: this._active,
+				// the shown options are for the previous term until the search is
+				// back, so none can be moved to or picked meanwhile
+				count: this._status === "loading" ? 0 : this._options.length,
+			},
+			e.altKey,
+		);
+		// the arrows never move the caret while the list is in charge
+		if (e.key === "ArrowDown" || (e.key === "ArrowUp" && this._open)) {
+			e.preventDefault();
+		}
 
-		switch (e.key) {
-			case "ArrowDown":
-				e.preventDefault();
-				if (!this._open) {
-					this._openPopup();
-				} else if (count > 0) {
-					this._active = Math.min(this._active + 1, count - 1);
-				}
+		switch (action.type) {
+			case "open":
+				this._openPopup();
 				break;
-			case "ArrowUp":
-				e.preventDefault();
-				if (this._open && count > 0) {
-					this._active = Math.max(this._active - 1, 0);
-				}
+			case "move":
+				this._active = action.index;
 				break;
-			case "Enter": {
-				if (!this._open) {
-					// lets the form submit
-					break;
-				}
+			case "pick": {
 				e.preventDefault();
-				const option = this._options[this._active];
+				const option = this._options[action.index];
 				if (typeof option !== "undefined") {
 					this._pick(option);
-				} else {
-					this._dismiss();
 				}
 				break;
 			}
-			case "Escape":
-				if (this._open) {
+			case "dismiss":
+				if (action.preventDefault) {
 					e.preventDefault();
-					this._dismiss();
 				}
+				this._dismiss();
 				break;
-			case "Tab":
-				// Tab moves through the options and only
-				// leaves the field when going past the last one
-				if (this._open && !e.shiftKey && this._active < count - 1) {
-					e.preventDefault();
-					this._active += 1;
-				} else {
-					this._dismiss();
-				}
+			case "none":
 				break;
 		}
 	};
@@ -316,6 +333,7 @@ export class EditFieldCombobox extends LitElement {
 					aria-invalid=${this.invalid ? "true" : nothing}
 					autocomplete="off"
 					spellcheck="false"
+					placeholder=${ifDefined(this.placeholder)}
 					.value=${live(this._term)}
 					.defaultValue=${this._valueLabel}
 					?disabled=${this.disabled}
@@ -335,6 +353,7 @@ export class EditFieldCombobox extends LitElement {
 					role="listbox"
 					id=${this._listboxId}
 					aria-labelledby=${this.labelId}
+					?hidden=${this._options.length === 0}
 				>
 					${this._options.map(
 						(option, index) => html`

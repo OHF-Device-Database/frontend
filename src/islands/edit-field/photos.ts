@@ -128,7 +128,7 @@ export const renderPhotos = (
 										<!-- covers the frame, so a click or a dropped file reaches it -->
 										<input
 											type="file"
-											accept="image/*"
+											accept=${declaration.pattern.types?.join(",") ?? "image/*"}
 											aria-labelledby=${titleId}
 											?disabled=${disabled}
 											@change=${onFile}
