@@ -1,0 +1,917 @@
+/*
+ * Device page in the new design, from the "details-page" frames in Figma.
+ * It sits in the old shell and its edit mode works on the same layout, so
+ * every rule is scoped to `.device-page` and reads `--ohf-*` tokens, loaded
+ * with `<Layout ohf>`. Headings reset the old design's global h1–h4.
+ */
+@import "./price-watch.css";
+@import "./device-edit-entry.css";
+
+.device-page {
+	--dp-wide: 1440px;
+	--dp-content: 1200px;
+	--dp-gutter: var(--ohf-space-16);
+	--dp-rule: var(--ohf-border-width-default) solid
+		var(--ohf-color-border-default);
+	/* Figma draws the hero's frame lines 0.5px wide: one device pixel */
+	--dp-hairline: 0.5px;
+	/* the cards' shadow in Figma, the same in both modes: a 1px drop and a
+	   warm and a cool inner edge */
+	--dp-card-shadow:
+		0 1px 1px rgb(0 0 0 / 5%), inset 0 -1px 2px rgb(255 100 10 / 8%),
+		inset 0 1px 2px rgb(47 10 255 / 8%);
+
+	/* the page's glow shows through, see `body:has(.device-page)` */
+	background: transparent;
+	color: var(--ohf-color-text-default);
+	font-family: var(--ohf-font-family-sans);
+	font-size: var(--ohf-font-size-14);
+	line-height: var(--ohf-line-height-20);
+}
+@media (min-width: 768px) {
+	.device-page {
+		--dp-gutter: var(--ohf-space-32);
+	}
+}
+/*
+ * the glow of Figma's "details-page" frames, from the very top of the window,
+ * behind the header. Figma fades the colour and its alpha to the canvas, so
+ * the tint falls off as (1 - t)^2, drawn here with stops at 25/50/75%. it
+ * ends at a share of the header and hero, as in Figma's frames (tabs 768px
+ * down), so a shorter hero gets a shorter glow:
+ * - view, light (438:238216): #2cb2ff at 30% in a 40% fill, out by 951px,
+ *   past the tabs at 796px: 951/796 = 119%, so it reaches the hero's end
+ * - edit, light: #9d2cff at 30% in a 30% fill, out by 396/768 = 52%
+ * - edit, dark: #a077ff at 50% in a 40% fill, out by 256/768 = 33%
+ * - view, dark, and edit, dark on phones (438:250574): none
+ */
+html:has(.device-page) {
+	--dp-glow: rgb(44 178 255 / 12%);
+	--dp-glow-share: 1.19;
+	--dp-glow-cap: 951px;
+}
+html[data-theme="dark"]:has(.device-page) {
+	--dp-glow: transparent;
+}
+html[data-device-editing]:has(.device-page) {
+	--dp-glow: rgb(157 44 255 / 9%);
+	--dp-glow-share: 0.52;
+	--dp-glow-cap: 396px;
+}
+html[data-theme="dark"][data-device-editing]:has(.device-page) {
+	--dp-glow: rgb(160 119 255 / 20%);
+	--dp-glow-share: 0.33;
+	--dp-glow-cap: 256px;
+}
+/* before the theme script runs, as the tokens do */
+@media (prefers-color-scheme: dark) {
+	html[data-theme="auto"]:has(.device-page) {
+		--dp-glow: transparent;
+	}
+	html[data-theme="auto"][data-device-editing]:has(.device-page) {
+		--dp-glow: rgb(160 119 255 / 20%);
+		--dp-glow-share: 0.33;
+		--dp-glow-cap: 256px;
+	}
+}
+@media (max-width: 599px) {
+	html[data-theme="dark"][data-device-editing]:has(.device-page) {
+		--dp-glow: transparent;
+	}
+}
+@media (max-width: 599px) and (prefers-color-scheme: dark) {
+	html[data-theme="auto"][data-device-editing]:has(.device-page) {
+		--dp-glow: transparent;
+	}
+}
+body:has(.device-page) {
+	background: var(--ohf-color-bg-canvas);
+}
+/* one glow for the hero and the header, each giving its own end: a share
+   of the glow box, which the hero knows as 100% and the header gets from
+   islands/device-header-glow.ts */
+.device-page .dp-hero,
+body:has(.device-page) .appnav {
+	--dp-glow-image: linear-gradient(
+		var(--dp-glow),
+		color-mix(in srgb, var(--dp-glow) 56%, transparent)
+			calc(var(--dp-glow-end) * 0.25),
+		color-mix(in srgb, var(--dp-glow) 25%, transparent)
+			calc(var(--dp-glow-end) * 0.5),
+		color-mix(in srgb, var(--dp-glow) 6%, transparent)
+			calc(var(--dp-glow-end) * 0.75),
+		transparent var(--dp-glow-end)
+	);
+}
+/* drawn by the hero, up behind the header and edge to edge of the window:
+   a border image's outset paints there without making the page wider */
+.device-page .dp-hero {
+	--dp-glow-end: min(calc(var(--dp-glow-share) * 100%), var(--dp-glow-cap));
+	border-image-source: var(--dp-glow-image);
+	border-image-slice: 0 fill;
+	border-image-outset: calc(var(--nav-h) + 2px) 100vw 0;
+}
+/*
+ * the header is the page's own canvas colour at every scroll position, so
+ * it blends into the page; once islands/device-header-glow.ts has measured
+ * it also paints the page's glow, lined up as the page scrolls. opaque, so
+ * nothing shows through; what separates it from content scrolling under it
+ * is each header's hairline (the old one fades its in once scrolled). only
+ * here: other pages' headers stay as they are
+ */
+body:has(.device-page) .appnav {
+	background: var(--ohf-color-bg-canvas);
+}
+body:has(.device-page) .appnav[data-dp-glow] {
+	--dp-glow-end: min(
+		calc(var(--dp-glow-share) * var(--dp-glow-box)),
+		var(--dp-glow-cap)
+	);
+	background:
+		var(--dp-glow-image) 0 var(--dp-glow-y) / 100% var(--dp-glow-box) no-repeat,
+		var(--ohf-color-bg-canvas);
+}
+
+.device-page :is(h1, h2, h3, h4) {
+	margin: 0;
+	color: var(--ohf-color-text-default);
+	font-family: inherit;
+	font-weight: var(--ohf-font-weight-medium);
+	letter-spacing: 0;
+	text-transform: none;
+}
+.device-page :is(a, button, summary):focus-visible {
+	outline: 0;
+	border-radius: var(--ohf-radius-sm);
+	box-shadow:
+		0 0 0 2px var(--ohf-color-bg-canvas),
+		0 0 0 4px var(--ohf-color-border-focus);
+}
+.device-page dl,
+.device-page dd {
+	margin: 0;
+}
+.dp-mono {
+	font-family: var(--ohf-font-family-mono);
+	font-size: var(--ohf-font-size-12);
+}
+.device-page .dp-link {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ohf-space-4);
+	color: var(--ohf-color-text-link-default);
+	font-weight: var(--ohf-font-weight-medium);
+	text-decoration: underline;
+	text-decoration-color: var(--ohf-color-border-control);
+	text-underline-offset: 3px;
+}
+.device-page .dp-link:hover {
+	color: var(--ohf-color-text-link-hover);
+	text-decoration-color: currentColor;
+}
+
+/* hero: photos on the left, the summary on the right; edit mode swaps the summary */
+.dp-hero {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	max-width: var(--dp-wide);
+	margin: 0 auto;
+}
+@media (min-width: 1024px) {
+	.dp-hero {
+		grid-template-columns: minmax(0, 1fr) minmax(360px, 503px);
+	}
+}
+
+/*
+ * Without photos the gallery is a short note: on phones and tablets a row
+ * above the name, on desktop a small tile centred in its column, which
+ * takes the summary's height rather than setting the hero's
+ */
+.dp-gallery {
+	display: grid;
+	padding: var(--ohf-space-16) var(--dp-gutter) 0;
+}
+.dp-gallery-main {
+	display: flex;
+	align-items: center;
+	gap: var(--ohf-space-12);
+	margin: 0;
+	padding: var(--ohf-space-8) var(--ohf-space-12) var(--ohf-space-8)
+		var(--ohf-space-8);
+	border: var(--ohf-border-width-default) dashed var(--ohf-color-border-control);
+	border-radius: var(--ohf-radius-l);
+	color: var(--ohf-color-text-subtle);
+	font-size: var(--ohf-font-size-13);
+	font-weight: var(--ohf-font-weight-medium);
+	line-height: var(--ohf-line-height-20);
+}
+.dp-gallery-glyph {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: var(--ohf-radius-md);
+	background: var(--ohf-color-alpha-7-2);
+	color: var(--ohf-color-icon-subtle);
+}
+.dp-gallery-glyph svg {
+	width: 22px;
+	height: 22px;
+}
+
+.dp-summary {
+	display: grid;
+	align-content: center;
+	gap: var(--ohf-space-24);
+	padding: var(--ohf-space-24) var(--dp-gutter) var(--ohf-space-32);
+}
+@media (min-width: 1024px) {
+	.dp-gallery {
+		place-items: center;
+		padding: var(--ohf-space-40) var(--ohf-space-32);
+	}
+	.dp-gallery-main {
+		flex-direction: column;
+		justify-content: center;
+		gap: var(--ohf-space-12);
+		box-sizing: border-box;
+		width: min(100%, 320px);
+		padding: var(--ohf-space-32) var(--ohf-space-24);
+		border-radius: var(--ohf-radius-xl);
+		text-align: center;
+	}
+	.dp-gallery-glyph {
+		width: 56px;
+		height: 56px;
+		border-radius: var(--ohf-radius-l);
+	}
+	.dp-gallery-glyph svg {
+		width: 32px;
+		height: 32px;
+	}
+	.dp-summary {
+		padding: var(--ohf-space-40) var(--ohf-space-32);
+		border-left: var(--dp-hairline) solid var(--ohf-color-border-control);
+	}
+}
+.dp-identity {
+	display: grid;
+	gap: var(--ohf-space-4);
+}
+/* brand and category on one line. the links are flex items, so the
+   template's whitespace adds no gaps or underlined spaces; a long brand wraps
+   inside its link and the dot follows its last word */
+.dp-brandline {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 var(--ohf-space-6);
+	margin: 0;
+	color: var(--ohf-color-text-subtle);
+	font-weight: var(--ohf-font-weight-medium);
+}
+/* drawn, not read: the empty alternative text keeps screen readers from
+   saying "middle dot" (older browsers ignore the second line, then read it).
+   an inline block isn't underlined with the link */
+.dp-brandline a:first-child:not(:last-child)::after {
+	content: "·";
+	content: "·" / "";
+	display: inline-block;
+	margin-inline-start: var(--ohf-space-6);
+	color: var(--ohf-color-text-subtle);
+}
+.dp-brandline a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: var(--ohf-color-border-control);
+	text-underline-offset: 3px;
+}
+.dp-brandline a:hover {
+	color: var(--ohf-color-text-default);
+}
+.device-page h1 {
+	margin-top: var(--ohf-space-4);
+	font-size: var(--ohf-font-size-28);
+	line-height: var(--ohf-line-height-36);
+	overflow-wrap: anywhere;
+}
+
+/* connection status, links to the explanation in the overview */
+.dp-connection {
+	display: flex;
+	align-items: center;
+	gap: var(--ohf-space-12);
+	min-height: 48px;
+	padding: 0 var(--ohf-space-12) 0 var(--ohf-space-8);
+	border: var(--dp-hairline) solid var(--ohf-color-border-control);
+	border-radius: var(--ohf-radius-l);
+	background: var(--ohf-color-bg-surface-raised);
+	box-shadow: 0 0 4px var(--ohf-color-black-alpha-8);
+	color: var(--ohf-color-text-default);
+	font-size: var(--ohf-font-size-13);
+	font-weight: var(--ohf-font-weight-medium);
+	text-decoration: none;
+}
+.device-page a.dp-connection:visited {
+	color: var(--ohf-color-text-default);
+}
+.dp-connection:hover {
+	border-color: var(--ohf-color-border-strong);
+}
+.dp-connection-label {
+	flex: 1;
+}
+.dp-connection .dp-connection-info {
+	color: var(--ohf-color-icon-subtle);
+}
+.dp-connection-icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: var(--ohf-radius-md);
+	background: var(--ohf-color-alpha-12);
+	color: var(--ohf-color-icon-default);
+}
+[data-connectivity="offline"] .dp-connection-icon {
+	background: var(--ohf-color-bg-accent-default);
+	color: var(--ohf-color-icon-on-accent);
+}
+/* the colours of the local connection options in edit mode */
+[data-connectivity="online"] .dp-connection-icon {
+	background: var(--ohf-color-amber-700);
+	color: var(--ohf-color-white);
+}
+
+/* key highlights, two columns of label and value */
+.dp-highlights {
+	display: grid;
+	gap: var(--ohf-space-16);
+	justify-items: start;
+}
+.dp-highlights h2 {
+	font-size: var(--ohf-font-size-14);
+	line-height: var(--ohf-line-height-20);
+}
+.dp-highlights dl {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--ohf-space-8) var(--ohf-space-16);
+	width: 100%;
+}
+.dp-highlights dl > div {
+	display: grid;
+	gap: var(--ohf-space-8);
+	padding: var(--ohf-space-12) 0;
+	border-bottom: var(--dp-hairline) solid var(--ohf-color-border-control);
+	font-size: var(--ohf-font-size-13);
+	font-weight: var(--ohf-font-weight-medium);
+}
+.dp-highlights dt {
+	color: var(--ohf-color-text-subtle);
+}
+.dp-highlights dd {
+	overflow-wrap: anywhere;
+}
+
+/*
+ * phones: the header scrolls away with the page and only the tabs stick, at
+ * the very top, so the header, the tabs and the dock don't take half the
+ * screen. `--dp-sticky-top` is what's stuck above the tabs, read by
+ * device-page-tabs.ts too
+ */
+html:has(.device-page) {
+	--dp-sticky-top: var(--nav-h, 0px);
+}
+@media (max-width: 599px) {
+	html:has(.device-page) {
+		--dp-sticky-top: 0px;
+		/* nothing stuck above the tabs; sections keep their own margin */
+		scroll-padding-top: 0;
+	}
+	body:has(.device-page) .appnav {
+		position: relative;
+	}
+}
+
+/* in-page navigation, sits right below the sticky header */
+.dp-tabs {
+	position: sticky;
+	top: var(--dp-sticky-top, var(--nav-h, 0px));
+	z-index: 5;
+	border-top: var(--dp-hairline) solid var(--ohf-color-border-control);
+	border-bottom: var(--dp-hairline) solid var(--ohf-color-border-control);
+	background: var(--ohf-color-bg-canvas);
+}
+.dp-tabs ul {
+	display: flex;
+	gap: var(--ohf-space-12);
+	max-width: var(--dp-content);
+	margin: 0 auto;
+	padding: 0 var(--dp-gutter);
+	overflow-x: auto;
+	list-style: none;
+	scrollbar-width: none;
+}
+device-page-tabs {
+	display: block;
+}
+.dp-tabs a {
+	display: flex;
+	align-items: center;
+	height: 52px;
+	padding: 0 var(--ohf-space-8);
+	color: var(--ohf-color-text-subtle);
+	font-weight: var(--ohf-font-weight-medium);
+	white-space: nowrap;
+	text-decoration: none;
+}
+.dp-tabs a:hover {
+	color: var(--ohf-color-text-default);
+}
+/* the section being read, from the "Tab" component: default text and a line
+   along the bottom, drawn inside so the bar doesn't grow */
+.device-page .dp-tabs a[aria-current="true"] {
+	color: var(--ohf-color-text-default);
+	box-shadow: inset 0 -2px 0 var(--ohf-color-text-default);
+}
+.dp-tabs a:focus-visible,
+.device-page .dp-tabs a[aria-current="true"]:focus-visible {
+	box-shadow: inset 0 0 0 2px var(--ohf-color-border-focus);
+}
+/* the section lands just under the 52px tabs bar. the header's height is
+   the root's scroll padding already (tokens.css) */
+.device-page :is(#overview, #ecosystems, #specifications, #where-to-buy) {
+	scroll-margin-top: 64px;
+}
+/* in-page jumps move focus to the section (device-page-tabs.ts), which is a
+   reading position, not a control: no ring around the whole section */
+.device-page .dp-section:focus {
+	outline: none;
+}
+/* in-page jumps glide, only for people who don't ask for less motion, and
+   only on the device page; find-in-page and keyboard scrolling stay as the
+   browser does them */
+@media (prefers-reduced-motion: no-preference) {
+	html:has(.device-page) {
+		scroll-behavior: smooth;
+	}
+}
+
+/* body: sections on the left, data source on the right */
+.dp-body {
+	display: grid;
+	gap: var(--ohf-space-48);
+	max-width: var(--dp-content);
+	margin: 0 auto;
+	padding: var(--ohf-space-40) var(--dp-gutter) var(--ohf-space-96);
+}
+@media (min-width: 1024px) {
+	.dp-body {
+		grid-template-columns: minmax(0, 800px) minmax(260px, 320px);
+		justify-content: space-between;
+		gap: var(--ohf-space-48);
+		padding-top: var(--ohf-space-48);
+	}
+}
+.dp-main {
+	display: grid;
+	gap: var(--ohf-space-48);
+	min-width: 0;
+}
+.dp-section {
+	display: grid;
+	gap: var(--ohf-space-16);
+}
+.dp-section + .dp-section {
+	padding-top: var(--ohf-space-48);
+	border-top: var(--dp-rule);
+}
+.dp-section > h2 {
+	font-size: var(--ohf-font-size-20);
+	line-height: var(--ohf-line-height-28);
+}
+.dp-section .price-watch {
+	gap: var(--ohf-space-24);
+}
+
+/* cards: local connection and the integration */
+.dp-card {
+	display: grid;
+	border: var(--ohf-border-width-default) solid var(--ohf-color-border-default);
+	border-radius: var(--ohf-radius-lg);
+	background: var(--ohf-color-bg-surface-raised);
+	box-shadow: var(--dp-card-shadow);
+	overflow: hidden;
+}
+.dp-card-head {
+	display: flex;
+	align-items: center;
+	gap: var(--ohf-space-16);
+	padding: var(--ohf-space-16) var(--ohf-space-16) var(--ohf-space-8);
+}
+.dp-card-head h3,
+.dp-integration-name {
+	flex: 1;
+	font-size: var(--ohf-font-size-15);
+	font-weight: var(--ohf-font-weight-medium);
+	line-height: var(--ohf-line-height-24);
+}
+.dp-card .dp-connection-icon {
+	width: 36px;
+	height: 36px;
+	border-radius: var(--ohf-radius-l);
+}
+.dp-card-text {
+	margin: 0;
+	padding: var(--ohf-space-8) var(--ohf-space-16) var(--ohf-space-16);
+	color: var(--ohf-color-text-subtle);
+	line-height: 1.5;
+}
+
+.dp-integration > summary {
+	padding: var(--ohf-space-12);
+	border-bottom: var(--dp-rule);
+	cursor: pointer;
+	list-style: none;
+}
+.dp-integration > summary::-webkit-details-marker {
+	display: none;
+}
+.dp-integration:not([open]) > summary {
+	border-bottom: 0;
+}
+.dp-integration-body {
+	display: grid;
+	gap: var(--ohf-space-16);
+	padding: var(--ohf-space-8) var(--ohf-space-16) var(--ohf-space-16);
+}
+.dp-integration-body .dp-card-text {
+	padding: var(--ohf-space-8) 0 0;
+}
+.dp-ha-logo {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: var(--ohf-radius-l);
+	background: #18bcf2;
+	color: #fff;
+}
+.dp-ha-logo svg {
+	width: 22px;
+	height: 22px;
+}
+.dp-ha-logo.is-small {
+	width: 28px;
+	height: 28px;
+	border-radius: var(--ohf-radius-md);
+}
+.dp-ha-logo.is-small svg {
+	width: 18px;
+	height: 18px;
+}
+.dp-chevron {
+	flex: none;
+	color: var(--ohf-color-icon-subtle);
+	transition: transform var(--ohf-duration-fast) var(--ohf-easing-standard);
+}
+details:not([open]) > summary .dp-chevron {
+	transform: rotate(-90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+	.dp-chevron {
+		transition: none;
+	}
+}
+
+/* label and value rows, in cards and specifications */
+.dp-rows {
+	display: grid;
+}
+.dp-rows > div {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--ohf-space-8);
+	align-items: center;
+	min-height: 48px;
+	padding: var(--ohf-space-8) 0;
+	border-top: var(--ohf-border-width-default) solid var(--ohf-color-alpha-12);
+	font-size: var(--ohf-font-size-13);
+	font-weight: var(--ohf-font-weight-medium);
+}
+@media (min-width: 520px) {
+	.dp-rows > div {
+		grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
+	}
+}
+.dp-integration .dp-rows > div {
+	grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 520px) {
+	.dp-integration .dp-rows > div {
+		grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+	}
+}
+.dp-rows dd {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.dp-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ohf-space-6);
+}
+.dp-chip {
+	display: inline-flex;
+	align-items: center;
+	min-height: 28px;
+	padding: 0 var(--ohf-space-10);
+	border: var(--ohf-border-width-default) solid var(--ohf-color-alpha-7-2);
+	border-radius: var(--ohf-radius-xs);
+	background: var(--ohf-color-alpha-7-2);
+	font-size: var(--ohf-font-size-12);
+	font-weight: var(--ohf-font-weight-regular);
+	line-height: var(--ohf-line-height-16);
+}
+.dp-chip.is-outline {
+	border-color: var(--ohf-color-alpha-16);
+	border-radius: var(--ohf-radius-md);
+	background: transparent;
+}
+.dp-ha-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ohf-space-12);
+}
+.dp-version {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--ohf-space-12);
+}
+
+.dp-specs {
+	display: grid;
+	gap: var(--ohf-space-24);
+	padding-top: var(--ohf-space-8);
+}
+.dp-spec {
+	display: grid;
+	gap: var(--ohf-space-12);
+}
+.dp-spec > summary {
+	display: flex;
+	align-items: center;
+	gap: var(--ohf-space-10);
+	min-height: 36px;
+	padding: 0 var(--ohf-space-16) 0 var(--ohf-space-12);
+	border-radius: var(--ohf-radius-md);
+	background: var(--ohf-color-alpha-7-2);
+	font-weight: var(--ohf-font-weight-medium);
+	cursor: pointer;
+	list-style: none;
+}
+.dp-spec > summary::-webkit-details-marker {
+	display: none;
+}
+.dp-spec > summary span {
+	flex: 1;
+}
+.dp-spec .dp-rows {
+	padding: 0 var(--ohf-space-12);
+}
+.dp-spec .dp-rows > div:first-child {
+	border-top: 0;
+}
+
+/* data source and the other side cards */
+.dp-aside {
+	display: grid;
+	align-content: start;
+	gap: var(--ohf-space-32);
+	min-width: 0;
+}
+.dp-aside-card {
+	display: grid;
+	gap: var(--ohf-space-8);
+	padding: 0 var(--ohf-space-12);
+}
+.dp-aside-card[hidden] {
+	display: none;
+}
+.dp-aside-card > h2 {
+	padding-bottom: var(--ohf-space-12);
+	border-bottom: var(--dp-rule);
+	font-size: var(--ohf-font-size-15);
+	line-height: var(--ohf-line-height-24);
+}
+.dp-aside-card > h2:focus {
+	outline: 0;
+}
+.dp-metrics {
+	display: grid;
+	gap: 6px;
+}
+.dp-metrics > div {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ohf-space-12);
+	min-height: 40px;
+	font-size: var(--ohf-font-size-13);
+}
+.dp-metrics dt {
+	display: flex;
+	align-items: center;
+	gap: var(--ohf-space-12);
+	font-weight: var(--ohf-font-weight-medium);
+}
+.dp-metrics dd {
+	color: var(--ohf-color-text-subtle);
+	font-variant-numeric: tabular-nums;
+}
+.dp-metric-icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: var(--ohf-radius-md);
+	background: var(--ohf-color-alpha-7-2);
+	color: var(--ohf-color-icon-default);
+}
+.dp-note {
+	margin: 0;
+	padding-top: var(--ohf-space-8);
+	color: var(--ohf-color-text-subtle);
+	font-size: var(--ohf-font-size-12);
+	line-height: var(--ohf-line-height-16);
+}
+.dp-aside-card .dp-link {
+	justify-self: start;
+	font-size: var(--ohf-font-size-13);
+}
+.dp-listings {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.dp-listings a {
+	display: flex;
+	align-items: center;
+	gap: var(--ohf-space-12);
+	min-height: 48px;
+	padding: 6px;
+	margin: 0 -6px;
+	border-radius: var(--ohf-radius-l);
+	color: var(--ohf-color-text-default);
+	font-size: var(--ohf-font-size-13);
+	font-weight: var(--ohf-font-weight-medium);
+	text-decoration: none;
+}
+.dp-listings a:hover {
+	background: var(--ohf-color-bg-neutral-subtle-hover);
+}
+.dp-listing-text {
+	display: grid;
+	flex: 1;
+	min-width: 0;
+}
+.dp-listing-sub {
+	color: var(--ohf-color-text-subtle);
+	font-size: var(--ohf-font-size-12);
+	font-weight: var(--ohf-font-weight-regular);
+}
+.dp-listing-count {
+	color: var(--ohf-color-text-subtle);
+	font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The dock: "Edit page" floats at the bottom of the window, and edit mode's
+ * action bar (device-edit.css) takes its place there. The page reserves the
+ * dock's height at its end, and while editing focus scrolls clear of it.
+ */
+:root:has(.dp-edit-entry) {
+	--dp-dock-bottom: max(
+		var(--ohf-space-16),
+		calc(env(safe-area-inset-bottom, 0px) + var(--ohf-space-8))
+	);
+	/* the tallest thing docked: the action bar, one row of buttons */
+	--dp-dock-height: 50px;
+}
+@media (max-width: 520px) {
+	:root:has(.dp-edit-entry) {
+		/* the action bar's buttons, then the change count under them */
+		--dp-dock-height: 80px;
+	}
+}
+body:has(.dp-edit-entry) {
+	padding-bottom: calc(
+		var(--dp-dock-bottom) + var(--dp-dock-height) + var(--ohf-space-16)
+	);
+}
+/* the top is the header's height already (tokens.css). whenever the dock is
+   there, so focus never lands under "Edit page" or the action bar */
+html:has(.dp-edit-entry) {
+	scroll-padding-bottom: calc(
+		var(--dp-dock-bottom) + var(--dp-dock-height) + var(--ohf-space-16)
+	);
+}
+
+.dp-edit-entry {
+	position: fixed;
+	bottom: var(--dp-dock-bottom);
+	left: 50%;
+	z-index: 40;
+	display: grid;
+	justify-items: center;
+	gap: var(--ohf-space-8);
+	translate: -50% 0;
+}
+.dp-edit-entry .dp-edit-button {
+	box-shadow: var(--ohf-shadow-lg);
+	animation: dp-dock-in var(--ohf-duration-normal) var(--ohf-easing-out);
+}
+.dp-edit-entry .detail-edit-status {
+	max-width: min(420px, calc(100vw - 32px));
+	padding: var(--ohf-space-8) var(--ohf-space-12);
+	border-radius: var(--ohf-radius-l);
+	background: var(--ohf-color-bg-inverse);
+	color: var(--ohf-color-text-inverse);
+	font-size: var(--ohf-font-size-13);
+	text-align: center;
+}
+html[data-device-editing] .dp-edit-button {
+	display: none;
+}
+/* rises into place, the action bar does the same when edit mode opens */
+@keyframes dp-dock-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.dp-edit-entry .dp-edit-button {
+		animation: none;
+	}
+}
+
+/*
+ * Phones, as Figma's mobile details frames: the button spans the gutter at
+ * 48px, over a fade from the page's canvas so text never runs under it.
+ * The fade grows to hold the action bar while editing.
+ */
+@media (max-width: 520px) {
+	.dp-edit-entry {
+		right: var(--dp-gutter);
+		left: var(--dp-gutter);
+		justify-items: stretch;
+		translate: none;
+	}
+	.dp-edit-entry .dp-edit-button {
+		--ui-button-height: 48px;
+		width: 100%;
+		border-radius: var(--ohf-radius-l);
+		font-size: var(--ohf-font-size-15);
+	}
+	.dp-edit-entry .detail-edit-status {
+		justify-self: center;
+	}
+	.dp-edit-entry::before {
+		content: "";
+		position: fixed;
+		inset: auto 0 0;
+		z-index: -1;
+		height: calc(var(--dp-dock-bottom) + 48px + var(--ohf-space-40));
+		background: linear-gradient(
+			to bottom,
+			transparent,
+			var(--ohf-color-bg-canvas) 65%
+		);
+		pointer-events: none;
+		transition: height var(--ohf-duration-normal) var(--ohf-easing-out);
+	}
+	html[data-device-editing] .dp-edit-entry::before {
+		height: calc(
+			var(--dp-dock-bottom) + var(--dp-dock-height) + var(--ohf-space-32)
+		);
+	}
+}
+@media (max-width: 520px) and (prefers-reduced-motion: reduce) {
+	.dp-edit-entry::before {
+		transition: none;
+	}
+}

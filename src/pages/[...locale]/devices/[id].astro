@@ -1,31 +1,59 @@
 ---
+import {
+	iconArrowUpRight,
+	iconCalendar,
+	iconChartLine,
+	iconChevronDown,
+	iconCircleHelp,
+	iconCloudExclamationPoint,
+	iconCpu,
+	iconInfo,
+	iconPencil,
+} from "@openhomefoundation/icons";
+
 import haLogo from "../../../assets/ha-logo.svg?raw";
 
 import PriceWatch from "../../../components/PriceWatch.astro";
+import Icon from "../../../components/ui/Icon.astro";
 import Layout from "../../../layouts/Layout.astro";
-import LegacyPriceWatch from "../../../legacy/components/PriceWatch.astro";
 
+// the device page has one design whatever the redesign flag, so it brings
+// its own styles rather than relying on either global stylesheet
+import "../../../styles/device-page.css";
+import "../../../styles/price-watch.css";
+import "../../../styles/version-history.css";
+
+import { proposalMode } from "../../../io/contribution";
 import { getDevice, getDeviceCount } from "../../../io/device";
 import { getDimensions } from "../../../io/dimension";
+import {
+	getDeviceEditFields,
+	getIndexDeviceOrNothing,
+} from "../../../io/proposal";
+import { GITHUB_AUTHORIZE_PATH } from "../../../io/vendor/github/routes";
 import { m } from "../../../paraglide/messages.js";
 import { getLocale, localizeHref } from "../../../paraglide/runtime.js";
 import { topLevelCategoryResolver } from "../../../types/category";
 import { deviceMonoMap, devicePolyMap } from "../../../types/device";
 import { Unknown } from "../../../types/unknown";
 import { cachePolicy } from "../../../utilities/cache";
+import { deviceEditFacts } from "../../../utilities/device-edit";
 import { feature } from "../../../utilities/feature";
+import { deviceLocalState } from "../../../utilities/local-operation";
 import * as presentation from "../../../utilities/presentation";
 import {
 	PresentationRenderPresetRoleGlyph,
 	PresentationRenderPresetRoleIcon,
 } from "../../../utilities/presentation/preset";
 import { priceWatchSearchTerm } from "../../../utilities/price-watch";
+import { newestFirst } from "../../../utilities/versions";
 import type { IoDevicePoly } from "../../../io/device";
 import type { DeviceCategoryTopLevelId } from "../../../types/category";
 
 export const prerender = false;
 
 const { id } = Astro.params;
+const INDEX_TIMEOUT_MS = 1500;
 const result = typeof id !== "undefined" ? await getDevice(id) : undefined;
 
 if (typeof result !== "undefined") {
@@ -35,9 +63,14 @@ if (typeof result !== "undefined") {
 	Astro.response.status = 404;
 }
 
-const [{ total }, { dimensions }] = await Promise.all([
+const [{ total }, { dimensions }, indexed] = await Promise.all([
 	getDeviceCount(),
 	getDimensions(),
+	// local operation and the edit fields come from the index. the page has a
+	// fallback for both, so a slow index costs little, not the full timeout
+	typeof result !== "undefined" && typeof id !== "undefined"
+		? getIndexDeviceOrNothing(id, AbortSignal.timeout(INDEX_TIMEOUT_MS))
+		: Promise.resolve(undefined),
 ]);
 const resolveCategory = topLevelCategoryResolver(dimensions.categories);
 
@@ -69,6 +102,7 @@ const view =
 	typeof result !== "undefined"
 		? (() => {
 				const device = deviceMonoMap(result.device);
+				const connectivity = deviceLocalState(indexed, device.connectivity);
 
 				const firstRawCategoryId = device.categories?.at(0);
 
@@ -82,6 +116,7 @@ const view =
 				return {
 					device,
 					derived: {
+						localState: connectivity === Unknown ? "unknown" : connectivity,
 						name,
 						categories: {
 							first:
@@ -92,12 +127,27 @@ const view =
 										} as const)
 									: undefined,
 						},
+						links: {
+							brand: localizeHref(
+								`/browse?manufacturer=${encodeURIComponent(device.manufacturer)}`,
+							),
+							category:
+								typeof firstCategoryId === "string"
+									? localizeHref(`/browse?category=${firstCategoryId}`)
+									: undefined,
+						},
 						connectivity: {
-							presented: presentation.device.connectivity(device.connectivity),
+							icon:
+								connectivity === "offline"
+									? iconCpu
+									: connectivity === "online"
+										? iconCloudExclamationPoint
+										: iconCircleHelp,
+							presented: presentation.device.connectivity(connectivity),
 							explanation:
-								device.connectivity === "online"
+								connectivity === "online"
 									? m.device_connectivity_online_explanation()
-									: device.connectivity === "offline"
+									: connectivity === "offline"
 										? m.device_connectivity_offline_explanation()
 										: m.device_connectivity_unknown_explanation(),
 						},
@@ -111,17 +161,38 @@ const view =
 							typeof result.device.canonical !== "undefined"
 								? listingRow(result.device.canonical)
 								: undefined,
+						// newest first, the first is the current one
 						versions: {
-							software: device.versions.software.toSorted(
-								(a, b) =>
-									a.firstEncountered.getTime() - b.firstEncountered.getTime(),
-							),
-							hardware: device.versions.hardware,
+							software: newestFirst(device.versions.software),
+							hardware: newestFirst(device.versions.hardware),
 						},
 					},
 				};
 			})()
 		: null;
+
+// edit mode needs an account, so it's only offered with sign-in enabled,
+// and only where proposals can be opened: without a data repository a
+// contributor would lose their changes at submit. what was proposed isn't
+// shown here, open pull requests come from the server later
+const edit =
+	view !== null &&
+	typeof id !== "undefined" &&
+	feature("account") &&
+	proposalMode() !== "unavailable"
+		? await (async () => {
+				const facts = await deviceEditFacts(view.device, dimensions.categories);
+				const fields = await getDeviceEditFields(id, facts, {
+					device: indexed,
+				});
+				const returnTo = `${localizeHref(`/devices/${id}`)}?edit`;
+
+				return {
+					fields,
+					signIn: `${GITHUB_AUTHORIZE_PATH}?${new URLSearchParams({ "return-to": returnTo })}`,
+				};
+			})()
+		: undefined;
 ---
 
 {
@@ -130,318 +201,363 @@ const view =
 			page="detail"
 			back="/browse"
 			title={`${view.device.manufacturer} ${view.derived.name}`}
+			ohf
 		>
-			<div class="container detail-wrap">
-				<nav class="breadcrumb" aria-label={m.device_breadcrumb_label()}>
-					<a href={localizeHref("/browse")}>{m.device_breadcrumb_devices()}</a>
-					{typeof view.derived.categories.first?.id === "string" ? (
-						<>
-							<span class="sep">›</span>
-							<a
-								href={localizeHref(
-									`/browse?category=${view.derived.categories.first.id}`,
-								)}
-							>
-								{view.derived.categories.first.presented.label}
-							</a>
-						</>
-					) : (
-						<p />
-					)}
-				</nav>
-
-				<header class="detail-head">
-					<div
-						class="detail-image"
-						set:html={presentation.render(
-							presentation.device.category(
-								view.derived.categories.first?.id ?? Unknown,
-							),
-							PresentationRenderPresetRoleGlyph,
-						)}
-					/>
-					<div class="detail-title">
-						<h1>{view.derived.name}</h1>
-						<div class="detail-manu">
-							{m.device_by()}{" "}
-							<a
-								href={localizeHref(
-									`/browse?manufacturer=${encodeURIComponent(view.device.manufacturer)}`,
-								)}
-							>
-								{view.device.manufacturer}
-							</a>
-						</div>
-						<div class="glance">
-							<span class="glance-key">{m.device_connectivity()}</span>
+			<div class="device-page">
+				<section class="dp-hero" aria-labelledby="dp-title" data-device-hero>
+					{/* no photos yet: a compact note rather than an empty frame, so
+					    the name comes early on phones and the hero stays as tall
+					    as its summary on desktop, in view and edit mode alike */}
+					<div class="dp-gallery">
+						<p class="dp-gallery-main">
 							<span
-								class={
-									"local-indicator " + view.derived.connectivity.presented.cls
-								}
-							>
-								<span class="dot" />
+								class="dp-gallery-glyph"
+								aria-hidden="true"
+								set:html={presentation.render(
+									presentation.device.category(
+										view.derived.categories.first?.id ?? Unknown,
+									),
+									PresentationRenderPresetRoleGlyph,
+								)}
+							/>
+							<span class="dp-gallery-empty">{m.device_no_photos()}</span>
+						</p>
+					</div>
+
+					<div class="dp-summary" data-device-summary>
+						<div class="dp-identity">
+							{/* "Signify · Lighting" as in Figma: two links, the dot between
+							    them is drawn by css and not read aloud */}
+							<p class="dp-brandline">
+								<a href={view.derived.links.brand}>
+									{view.device.manufacturer}
+								</a>
+								{typeof view.derived.categories.first?.id === "string" && (
+									<a href={view.derived.links.category}>
+										{view.derived.categories.first.presented.label}
+									</a>
+								)}
+							</p>
+							<h1 id="dp-title">{view.derived.name}</h1>
+						</div>
+
+						<a
+							class="dp-connection"
+							data-connectivity={view.derived.localState}
+							href="#overview"
+						>
+							<span class="dp-connection-icon" aria-hidden="true">
+								<Icon icon={view.derived.connectivity.icon} />
+							</span>
+							<span class="dp-connection-label">
 								{view.derived.connectivity.presented.label}
 							</span>
-							<span class="glance-key">{m.device_ha_integration()}</span>
-							<span>{view.device.integration.name}</span>
-						</div>
-					</div>
-				</header>
+							<Icon icon={iconInfo} class="dp-connection-info" />
+						</a>
 
-				<div class="detail-body">
-					<section class="detail-connectivity">
-						<figure class="detail-figure">
-							<div class="detail-figure-frame">
-								<div class="detail-connectivity connectivity-flush">
-									<span
-										class="detail-connectivity-dot"
-										style={`background: ${view.derived.connectivity.presented.color}`}
-									/>
-									<span class="detail-connectivity-text">
-										{view.derived.connectivity.presented.label}
-									</span>
+						<section
+							class="dp-highlights"
+							aria-labelledby="dp-highlights-title"
+						>
+							<h2 id="dp-highlights-title">{m.device_key_highlights()}</h2>
+							<dl>
+								<div>
+									<dt>{m.device_integration()}</dt>
+									<dd>{view.device.integration.name}</dd>
 								</div>
-								<p class="detail-connectivity-body">
+								{typeof view.device.modelId !== "undefined" && (
+									<div>
+										<dt>{m.device_model_number()}</dt>
+										<dd class="dp-mono">{view.device.modelId}</dd>
+									</div>
+								)}
+								{view.derived.versions.software.length > 0 && (
+									<div>
+										<dt>{m.device_software_version()}</dt>
+										<dd class="dp-mono">
+											{view.derived.versions.software.at(0)?.version}
+										</dd>
+									</div>
+								)}
+								{view.derived.versions.hardware.length > 0 && (
+									<div>
+										<dt>{m.device_hardware_version()}</dt>
+										<dd class="dp-mono">
+											{view.derived.versions.hardware.at(0)?.version}
+										</dd>
+									</div>
+								)}
+							</dl>
+							<a class="dp-link" href="#specifications">
+								{m.device_view_all_specs()}
+							</a>
+						</section>
+					</div>
+				</section>
+
+				{/* the first tab is current until a script follows the scroll */}
+				<nav class="dp-tabs" aria-label={m.device_on_this_page()}>
+					<device-page-tabs>
+						<ul>
+							<li>
+								<a href="#overview" aria-current="true">
+									{m.device_overview()}
+								</a>
+							</li>
+							<li>
+								<a href="#ecosystems">{m.device_ecosystems()}</a>
+							</li>
+							<li>
+								<a href="#specifications">{m.device_specifications()}</a>
+							</li>
+							<li>
+								<a href="#where-to-buy">{m.device_wtb_title()}</a>
+							</li>
+						</ul>
+					</device-page-tabs>
+				</nav>
+
+				<div class="dp-body">
+					<div class="dp-main">
+						<section
+							id="overview"
+							class="dp-section"
+							tabindex="-1"
+							aria-labelledby="overview-title"
+						>
+							<h2 id="overview-title">{m.device_overview()}</h2>
+							<div
+								class="dp-card dp-local"
+								data-connectivity={view.derived.localState}
+							>
+								<div class="dp-card-head">
+									<span class="dp-connection-icon" aria-hidden="true">
+										<Icon icon={view.derived.connectivity.icon} />
+									</span>
+									<h3>{view.derived.connectivity.presented.label}</h3>
+								</div>
+								<p class="dp-card-text">
 									{view.derived.connectivity.explanation}
 								</p>
 							</div>
-						</figure>
-					</section>
-
-					<main class="article">
-						<section class="article-section ha-connect">
-							<span
-								class="ha-connect-logo"
-								aria-hidden="true"
-								set:html={haLogo}
-							/>
-							<h2>{m.device_ha_connect_title()}</h2>
-
-							<p>{m.device_ha_connect_body()}</p>
-							<dl class="ha-meta">
-								<dt>{m.device_integration()}</dt>
-								<dd>{view.device.integration.name}</dd>
-								{view.derived.entityDomains.length > 0 && (
-									<>
-										<dt>{m.device_supported_entities()}</dt>
-										<dd class="ha-entity-chips">
-											{view.derived.entityDomains.map((domain) => (
-												<span class="ha-entity-chip mono">{domain}</span>
-											))}
-										</dd>
-									</>
-								)}
-							</dl>
-
-							<p class="ha-docs-link">
-								<a href={view.derived.docsUrl} target="_blank" rel="noopener">
-									{m.device_read_docs()}{" "}
-									<span
-										set:html={presentation.render(
-											presentation.generic("open"),
-											PresentationRenderPresetRoleIcon,
-										)}
-									/>
-								</a>
-							</p>
 						</section>
 
-						<section class="article-section">
-							<h2>{m.device_specifications()}</h2>
-							<div class="spec-accordions">
-								<details class="spec-acc" open>
-									<summary class="spec-acc-summary">
-										<span>{m.device_ecosystems()}</span>
-										<span
-											class="spec-acc-chevron"
-											set:html={presentation.render(
-												presentation.generic("chevronDown"),
-												PresentationRenderPresetRoleIcon,
-											)}
-										/>
-									</summary>
-									<div class="spec-acc-body">
-										<dl class="spec-dl">
-											<div class="trait-row">
-												<dt>{m.device_connects_with()}</dt>
-												<dd>
-													<span class="ha-chip">
-														<span
-															class="ha-chip-badge"
-															aria-hidden="true"
-															set:html={haLogo}
-														/>
-														{m.device_home_assistant()}
-													</span>
+						<section
+							id="ecosystems"
+							class="dp-section"
+							tabindex="-1"
+							aria-labelledby="ecosystems-title"
+						>
+							<h2 id="ecosystems-title">{m.device_connects_with()}</h2>
+							<details class="dp-card dp-integration" open>
+								<summary class="dp-card-head">
+									<span
+										class="dp-ha-logo"
+										aria-hidden="true"
+										set:html={haLogo}
+									/>
+									<span class="dp-integration-name">
+										{m.device_home_assistant()}
+									</span>
+									<Icon icon={iconChevronDown} class="dp-chevron" />
+								</summary>
+								<div class="dp-integration-body">
+									<p class="dp-card-text">{m.device_ha_connect_body()}</p>
+									<dl class="dp-rows">
+										<div>
+											<dt>{m.device_integration()}</dt>
+											<dd>{view.device.integration.name}</dd>
+										</div>
+										{view.derived.entityDomains.length > 0 && (
+											<div>
+												<dt>{m.device_supported_entities()}</dt>
+												<dd class="dp-chips">
+													{view.derived.entityDomains.map((domain) => (
+														<span class="dp-chip">{domain}</span>
+													))}
 												</dd>
 											</div>
-										</dl>
-									</div>
+										)}
+									</dl>
+									<a
+										class="dp-link"
+										href={view.derived.docsUrl}
+										target="_blank"
+										rel="noopener"
+									>
+										{m.device_read_docs()}
+										<Icon icon={iconArrowUpRight} size={14} />
+									</a>
+								</div>
+							</details>
+						</section>
+
+						<section
+							id="specifications"
+							class="dp-section"
+							tabindex="-1"
+							aria-labelledby="specifications-title"
+						>
+							<h2 id="specifications-title">{m.device_specifications()}</h2>
+							<div class="dp-specs">
+								<details class="dp-spec" open>
+									<summary>
+										<span>{m.device_ecosystems()}</span>
+										<Icon icon={iconChevronDown} class="dp-chevron" />
+									</summary>
+									<dl class="dp-rows">
+										<div>
+											<dt>{m.device_connects_with()}</dt>
+											<dd>
+												<span class="dp-ha-chip">
+													<span
+														class="dp-ha-logo is-small"
+														aria-hidden="true"
+														set:html={haLogo}
+													/>
+													{m.device_home_assistant()}
+												</span>
+											</dd>
+										</div>
+									</dl>
 								</details>
 
 								{view.derived.versions.software.length > 0 && (
-									<details class="spec-acc" open>
-										<summary class="spec-acc-summary">
+									<details class="dp-spec" open>
+										<summary>
 											<span>{m.device_software_version()}</span>
-											<span
-												class="spec-acc-chevron"
-												set:html={presentation.render(
-													presentation.generic("chevronDown"),
-													PresentationRenderPresetRoleIcon,
-												)}
-											/>
+											<Icon icon={iconChevronDown} class="dp-chevron" />
 										</summary>
-										<div class="spec-acc-body">
-											<dl class="spec-dl">
-												<div class="trait-row">
-													<dt>{m.device_current()}</dt>
-													<dd class="spec-version-dd">
-														<span class="mono">
-															{view.derived.versions.software.at(0)?.version}
-														</span>
-														{view.derived.versions.software.length > 1 && (
-															<version-history
-																entries={JSON.stringify(
-																	view.device.versions.software.map((v) => ({
-																		version: v.version,
-																		installs: v.active,
-																		current:
-																			v.version ===
-																			view.derived.versions.software.at(0)
-																				?.version,
-																	})),
-																)}
-															/>
-														)}
-													</dd>
-												</div>
-											</dl>
-										</div>
-									</details>
-								)}
-
-								{view.derived.versions.hardware.length > 0 && (
-									<details class="spec-acc" open>
-										<summary class="spec-acc-summary">
-											<span>{m.device_hardware_version()}</span>
-											<span
-												class="spec-acc-chevron"
-												set:html={presentation.render(
-													presentation.generic("chevronDown"),
-													PresentationRenderPresetRoleIcon,
-												)}
-											/>
-										</summary>
-										<div class="spec-acc-body">
-											<dl class="spec-dl">
-												<div class="trait-row">
-													{view.derived.versions.hardware.length > 1 && (
+										<dl class="dp-rows">
+											<div>
+												<dt>{m.device_current()}</dt>
+												<dd class="dp-version">
+													<span class="dp-mono">
+														{view.derived.versions.software.at(0)?.version}
+													</span>
+													{view.derived.versions.software.length > 1 && (
 														<version-history
 															entries={JSON.stringify(
-																view.device.versions.hardware.map((v) => ({
+																view.derived.versions.software.map((v) => ({
 																	version: v.version,
-																	current: false,
+																	installs: v.active,
+																	current:
+																		v.version ===
+																		view.derived.versions.software.at(0)
+																			?.version,
 																})),
 															)}
 														/>
 													)}
-												</div>
-											</dl>
-										</div>
+												</dd>
+											</div>
+										</dl>
 									</details>
 								)}
 
-								<details class="spec-acc" open>
-									<summary class="spec-acc-summary">
-										<span>{m.device_product_identifiers()}</span>
-										<span
-											class="spec-acc-chevron"
-											set:html={presentation.render(
-												presentation.generic("chevronDown"),
-												PresentationRenderPresetRoleIcon,
-											)}
-										/>
-									</summary>
-									{typeof view.device.modelId !== "undefined" && (
-										<div class="spec-acc-body">
-											<dl class="spec-dl">
-												<div class="trait-row">
-													<dt>{m.device_model_number()}</dt>
-													<dd>
-														<span class="spec-chip mono">
-															{view.device.modelId}
-														</span>
-													</dd>
+								{view.derived.versions.hardware.length > 0 && (
+									<details class="dp-spec" open>
+										<summary>
+											<span>{m.device_hardware_version()}</span>
+											<Icon icon={iconChevronDown} class="dp-chevron" />
+										</summary>
+										<dl class="dp-rows">
+											{view.derived.versions.hardware.map((v) => (
+												<div>
+													<dt>{m.device_hardware_version()}</dt>
+													<dd class="dp-mono">{v.version}</dd>
 												</div>
-											</dl>
-										</div>
-									)}
-								</details>
+											))}
+										</dl>
+									</details>
+								)}
+
+								{typeof view.device.modelId !== "undefined" && (
+									<details class="dp-spec" open>
+										<summary>
+											<span>{m.device_product_identifiers()}</span>
+											<Icon icon={iconChevronDown} class="dp-chevron" />
+										</summary>
+										<dl class="dp-rows">
+											<div>
+												<dt>{m.device_model_number()}</dt>
+												<dd>
+													<span class="dp-chip is-outline dp-mono">
+														{view.device.modelId}
+													</span>
+												</dd>
+											</div>
+										</dl>
+									</details>
+								)}
 							</div>
 						</section>
 
-						{feature("redesign") ? (
+						<div id="where-to-buy" class="dp-section" tabindex="-1">
 							<PriceWatch term={priceWatchSearchTerm(view.device)} />
-						) : (
-							<LegacyPriceWatch term={priceWatchSearchTerm(view.device)} />
-						)}
-					</main>
+						</div>
+					</div>
 
-					<aside>
-						<div class="aside-card aside-stats">
-							<h4>{m.device_real_world_data()}</h4>
-							<dl class="aside-stat-list">
-								<div class="aside-stat">
-									<dt>{m.device_reports()}</dt>
+					<aside class="dp-aside">
+						<section
+							class="dp-aside-card"
+							aria-labelledby="dp-data-source-title"
+						>
+							<h2 id="dp-data-source-title">{m.device_data_source()}</h2>
+							<dl class="dp-metrics">
+								<div>
+									<dt>
+										<span class="dp-metric-icon" aria-hidden="true">
+											<Icon icon={iconChartLine} />
+										</span>
+										{m.device_reports()}
+									</dt>
 									<dd>{view.device.count.toLocaleString(getLocale())}</dd>
 								</div>
-
-								<div class="aside-stat">
-									<dt>{m.device_first_seen()}</dt>
+								<div>
+									<dt>
+										<span class="dp-metric-icon" aria-hidden="true">
+											<Icon icon={iconCalendar} />
+										</span>
+										{m.device_first_seen()}
+									</dt>
 									<dd>{view.derived.firstEncountered}</dd>
 								</div>
 							</dl>
-							<p class="aside-stats-note">{m.device_stats_note()}</p>
-							<p class="aside-source-linkrow">
-								<a href={localizeHref("/how-it-works")}>
-									{m.device_methodology_link()}{" "}
-									<span
-										set:html={presentation.render(
-											presentation.generic("open"),
-											PresentationRenderPresetRoleIcon.withSize(12),
-										)}
-									/>
-								</a>
-							</p>
-						</div>
+							<p class="dp-note">{m.device_stats_note()}</p>
+							<a class="dp-link" href={localizeHref("/how-it-works")}>
+								{m.device_methodology_link()}
+							</a>
+						</section>
 
 						{typeof view.derived.canonical !== "undefined" && (
-							<div class="aside-card aside-duplicates">
-								<h4>{m.device_main_listing()}</h4>
-								<ul class="aside-duplicate-list">
+							<section
+								class="dp-aside-card"
+								aria-labelledby="dp-main-listing-title"
+							>
+								<h2 id="dp-main-listing-title">{m.device_main_listing()}</h2>
+								<ul class="dp-listings">
 									<li>
 										<a
-											class="aside-duplicate-row"
 											href={localizeHref(
 												`/devices/${view.derived.canonical.id}`,
 											)}
 										>
 											<span
-												class="aside-duplicate-icon"
+												class="dp-metric-icon"
+												aria-hidden="true"
 												set:html={presentation.render(
 													view.derived.canonical.presented,
 													PresentationRenderPresetRoleIcon.withSize(16),
 												)}
 											/>
-											<span class="aside-duplicate-main">
-												<span class="aside-duplicate-name">
-													{view.derived.canonical.name}
-												</span>
-												<span class="aside-duplicate-integration">
+											<span class="dp-listing-text">
+												<span>{view.derived.canonical.name}</span>
+												<span class="dp-listing-sub">
 													{view.derived.canonical.integration}
 												</span>
 											</span>
-											<span class="aside-duplicate-count">
+											<span class="dp-listing-count">
 												{view.derived.canonical.count.toLocaleString(
 													getLocale(),
 												)}
@@ -449,47 +565,75 @@ const view =
 										</a>
 									</li>
 								</ul>
-								<p class="aside-stats-note">{m.device_main_listing_note()}</p>
-							</div>
+								<p class="dp-note">{m.device_main_listing_note()}</p>
+							</section>
 						)}
 
 						{view.derived.duplicates.length > 0 && (
-							<div class="aside-card aside-duplicates">
-								<h4>{m.device_also_listed_as()}</h4>
-								<ul class="aside-duplicate-list">
+							<section
+								class="dp-aside-card"
+								aria-labelledby="dp-also-listed-title"
+							>
+								<h2 id="dp-also-listed-title">{m.device_also_listed_as()}</h2>
+								<ul class="dp-listings">
 									{view.derived.duplicates.map((duplicate) => (
 										<li>
-											<a
-												class="aside-duplicate-row"
-												href={localizeHref(`/devices/${duplicate.id}`)}
-											>
+											<a href={localizeHref(`/devices/${duplicate.id}`)}>
 												<span
-													class="aside-duplicate-icon"
+													class="dp-metric-icon"
+													aria-hidden="true"
 													set:html={presentation.render(
 														duplicate.presented,
 														PresentationRenderPresetRoleIcon.withSize(16),
 													)}
 												/>
-												<span class="aside-duplicate-main">
-													<span class="aside-duplicate-name">
-														{duplicate.name}
-													</span>
-													<span class="aside-duplicate-integration">
+												<span class="dp-listing-text">
+													<span>{duplicate.name}</span>
+													<span class="dp-listing-sub">
 														{duplicate.integration}
 													</span>
 												</span>
-												<span class="aside-duplicate-count">
+												<span class="dp-listing-count">
 													{duplicate.count.toLocaleString(getLocale())}
 												</span>
 											</a>
 										</li>
 									))}
 								</ul>
-								<p class="aside-stats-note">{m.device_also_listed_note()}</p>
-							</div>
+								<p class="dp-note">{m.device_also_listed_note()}</p>
+							</section>
 						)}
 					</aside>
 				</div>
+
+				{typeof edit !== "undefined" && (
+					<device-edit-entry
+						class="dp-edit-entry"
+						data-device-id={id}
+						data-device-name={view.derived.name}
+						data-fields={JSON.stringify(edit.fields)}
+					>
+						<p class="detail-edit-status" role="status" />
+						{/* signed out, works without js, sign-in returns to edit mode */}
+						<a
+							class="ui-button dp-edit-button detail-edit-sign-in"
+							data-variant="primary"
+							href={edit.signIn}
+							data-astro-reload
+						>
+							<Icon icon={iconPencil} />
+							{m.device_edit_page()}
+						</a>
+						<button
+							type="button"
+							class="ui-button dp-edit-button detail-edit-start"
+							data-variant="primary"
+						>
+							<Icon icon={iconPencil} />
+							{m.device_edit_page()}
+						</button>
+					</device-edit-entry>
+				)}
 			</div>
 		</Layout>
 	) : (
@@ -508,3 +652,7 @@ const view =
 		</Layout>
 	)
 }
+
+<script>
+	import "../../../islands/device-header-glow";
+</script>

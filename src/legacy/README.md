@@ -7,11 +7,13 @@ holds the old one, as it was at b004358.
 - `styles/global.css` is the old stylesheet. `Layout.astro` links it instead of
   `src/styles/global.css` while the flag is off, so a visitor only downloads
   one design. Files the redesign changed are copies here, the rest are shared.
-- `components/` and `pages/` are the old header, footer, account menu, price
-  watch and content pages.
+- `components/` and `pages/` are the old header, footer, account menu and
+  content pages. The device page has no old design any more: it's in the new
+  design whatever the flag (view and edit mode), with its own stylesheets, and
+  only the header and footer around it follow the flag.
 - `styles/ohf.css` adds the OHF tokens and `ui-*` components to the old shell,
   for pages that are in the new design either way (`<Layout ohf>`: /debug and
-  later the edit mode).
+  the device page).
 
 ## Gating new work
 

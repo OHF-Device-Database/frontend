@@ -11,7 +11,9 @@ import {
 	ChevronRight,
 	CircleQuestionMark,
 	Cloud,
+	CloudAlert,
 	CloudSun,
+	Cpu,
 	Droplet,
 	Droplets,
 	ExternalLink,
@@ -33,6 +35,7 @@ import {
 	Search,
 	Speaker,
 	Sprout,
+	Star,
 	Sun,
 	Thermometer,
 	ToggleRight,
@@ -177,6 +180,7 @@ const PRESENTATION_GENERIC = {
 	imagePlus: renderable(ImagePlus),
 	undo: renderable(Undo2),
 	logIn: renderable(LogIn),
+	star: renderable(Star),
 } as const;
 
 export const device = {
@@ -234,6 +238,50 @@ const PRESENTATION_DECLARATION_ICON = new Map<string, PresentationRenderable>([
 
 export const declarationIcon = (name: string): PresentationRenderable =>
 	PRESENTATION_DECLARATION_ICON.get(name) ?? renderable(CircleQuestionMark);
+
+type PresentationToggleState = PresentationLazyLabeled &
+	Partial<PresentationRenderable>;
+
+// the site's own words and icons for the two states of toggle traits it
+// knows; local operation reads like the device page's badge, so the summary
+// and the badge say the same
+const PRESENTATION_DECLARATION_TOGGLE: Record<
+	string,
+	Record<"true" | "false", PresentationToggleState>
+> = {
+	"v1-local-operation": {
+		true: { ...renderable(Cpu), label: m.connectivity_local },
+		false: {
+			...renderable(CloudAlert),
+			label: m.connectivity_requires_internet,
+		},
+	},
+};
+
+const PRESENTATION_TOGGLE_DEFAULT: Record<
+	"true" | "false",
+	PresentationToggleState
+> = {
+	true: { label: m.edit_field_toggle_yes },
+	false: { label: m.edit_field_toggle_no },
+};
+
+/** a state of a toggle field, with an icon for the traits the site knows */
+export const declarationToggle = (
+	declaration: string,
+	value: "true" | "false",
+): { label: string; icon: PresentationRenderable | undefined } => {
+	const state =
+		PRESENTATION_DECLARATION_TOGGLE[declaration]?.[value] ??
+		PRESENTATION_TOGGLE_DEFAULT[value];
+	return {
+		label: state.label(),
+		icon:
+			typeof state.renderable !== "undefined"
+				? { renderable: state.renderable }
+				: undefined,
+	};
+};
 
 export const render = (
 	renderable: PresentationRenderable,
