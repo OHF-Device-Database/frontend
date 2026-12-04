@@ -77,7 +77,7 @@
 				"icon": "cloud"
 			}
 		],
-		"hint": { "en": "Local operation" },
+		"hint": { "en": "Whether the device works without cloud access" },
 		"description": {
 			"en": "Whether a device keeps working without cloud access."
 		}
@@ -126,7 +126,12 @@
 				{ "constrained": true, "categories": ["packaging"] },
 				{ "constrained": false },
 				{ "constrained": false }
-			]
+			],
+			"types": ["image/jpeg", "image/png", "image/webp"],
+			"maxBytes": 10485760
+		},
+		"acknowledgement": {
+			"en": "I took these photos myself or have the right to share them, and I license them under CC BY 4.0."
 		}
 	}
 ]

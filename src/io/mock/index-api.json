@@ -1,0 +1,4247 @@
+{
+	"revision": "7bf1735883d7283767602faa9469561842872918",
+	"traits": [
+		{
+			"id": "v1-name",
+			"url": "/api/unstable/index/traits/device/v1-name",
+			"entity": "device",
+			"type": "text",
+			"pattern": {
+				"multiline": false,
+				"length": {
+					"min": 3,
+					"max": 64
+				}
+			},
+			"translations": {
+				"en": {
+					"label": "Name",
+					"description": "The name of the device, usually its model name and number.",
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"revision": "7bf1735883d7283767602faa9469561842872918"
+		},
+		{
+			"id": "v1-brand",
+			"url": "/api/unstable/index/traits/device/v1-brand",
+			"entity": "device",
+			"type": "picker",
+			"resource": {
+				"type": "internal",
+				"id": "entity-brand"
+			},
+			"pattern": {
+				"multiple": false
+			},
+			"translations": {
+				"en": {
+					"label": "Brand",
+					"description": "The brand the device is sold under.",
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"revision": "7bf1735883d7283767602faa9469561842872918"
+		},
+		{
+			"id": "v1-categories",
+			"url": "/api/unstable/index/traits/device/v1-categories",
+			"entity": "device",
+			"type": "picker",
+			"resource": {
+				"type": "internal",
+				"id": "entity-category"
+			},
+			"pattern": {
+				"multiple": true
+			},
+			"translations": {
+				"en": {
+					"label": "Categories",
+					"description": "The categories the device belongs to, most relevant first.",
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"revision": "7bf1735883d7283767602faa9469561842872918"
+		},
+		{
+			"id": "v1-local-operation",
+			"url": "/api/unstable/index/traits/device/v1-local-operation",
+			"entity": "device",
+			"type": "toggle",
+			"translations": {
+				"en": {
+					"label": "Local operation",
+					"description": "The device can be controlled over the local network, without relying on the manufacturer's cloud.",
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"revision": "7bf1735883d7283767602faa9469561842872918"
+		},
+		{
+			"id": "v1-name",
+			"url": "/api/unstable/index/traits/brand/v1-name",
+			"entity": "brand",
+			"type": "text",
+			"pattern": {
+				"multiline": false
+			},
+			"translations": {
+				"en": {
+					"label": "Name",
+					"description": "The name the brand is known by.",
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"revision": "7bf1735883d7283767602faa9469561842872918"
+		},
+		{
+			"id": "v1-name",
+			"url": "/api/unstable/index/traits/category/v1-name",
+			"entity": "category",
+			"type": "text",
+			"translated": true,
+			"pattern": {
+				"multiline": false
+			},
+			"translations": {
+				"en": {
+					"label": "Name",
+					"description": "The name of the category.",
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"revision": "7bf1735883d7283767602faa9469561842872918"
+		},
+		{
+			"id": "v1-parent",
+			"url": "/api/unstable/index/traits/category/v1-parent",
+			"entity": "category",
+			"type": "picker",
+			"resource": {
+				"type": "internal",
+				"id": "entity-category"
+			},
+			"pattern": {
+				"multiple": false
+			},
+			"translations": {
+				"en": {
+					"label": "Parent",
+					"description": "The broader category this category belongs to, top-level categories have none.",
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"revision": "7bf1735883d7283767602faa9469561842872918"
+		}
+	],
+	"devices": [
+		{
+			"id": "58218caf-73c2-4f61-bce3-2bdfc329bbe8",
+			"url": "/api/unstable/index/entities/devices/58218caf-73c2-4f61-bce3-2bdfc329bbe8",
+			"kind": "entity-device",
+			"traits": {
+				"v1-brand": {
+					"value": {
+						"id": "edff7924-c276-558f-b9b3-b287d677999d",
+						"url": "/api/unstable/index/entities/brands/edff7924-c276-558f-b9b3-b287d677999d",
+						"kind": "entity-brand",
+						"traits": {
+							"v1-name": {
+								"value": "Signify",
+								"source": {
+									"kind": "ha-telemetry"
+								},
+								"revision": "7bf1735883d7283767602faa9469561842872918"
+							}
+						}
+					},
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-categories": {
+					"value": [
+						{
+							"id": "lighting",
+							"url": "/api/unstable/index/entities/categories/lighting",
+							"kind": "entity-category",
+							"traits": {
+								"v1-name": {
+									"translations": {
+										"en": {
+											"value": "Lighting",
+											"source": {
+												"kind": "community"
+											},
+											"revision": "7bf1735883d7283767602faa9469561842872918"
+										}
+									}
+								}
+							}
+						}
+					],
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-connectivity": {
+					"value": ["zigbee"],
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-local-operation": {
+					"value": true,
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-matter-certificate-id": {
+					"value": "CSA26002SWC60240-M2",
+					"source": {
+						"kind": "database",
+						"value": "csa"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-name": {
+					"value": "Hue Bridge (BSB003)",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-product-url": {
+					"value": "https://www.philips-hue.com/en-us/p/hue-bridge-pro/046677582111",
+					"source": {
+						"kind": "database",
+						"value": "csa"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-setup-requires-vendor-app": {
+					"value": true,
+					"source": {
+						"kind": "database",
+						"value": "csa"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-support-url": {
+					"value": "https://www.philips-hue.com/en-us/explore-hue/works-with/matter",
+					"source": {
+						"kind": "database",
+						"value": "csa"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"derived": {
+				"integration": {
+					"name": "Philips Hue",
+					"domain": "hue"
+				},
+				"first_encountered": "2025-12-01T17:59:02.000Z",
+				"versions": {
+					"software": [
+						{
+							"version": "1.77.2071318010",
+							"active": 3,
+							"first_encountered": "2026-05-10T07:58:27.000Z"
+						},
+						{
+							"version": "1.77.2071353020",
+							"active": 30,
+							"first_encountered": "2026-06-01T07:58:27.000Z"
+						},
+						{
+							"version": "1.77.2071353021",
+							"active": 6,
+							"first_encountered": "2026-07-01T02:03:31.000Z"
+						},
+						{
+							"version": "1.78.2071401000",
+							"active": 4,
+							"first_encountered": "2026-06-27T07:58:27.000Z"
+						},
+						{
+							"version": "1.78.2071401010",
+							"active": 39,
+							"first_encountered": "2026-07-16T07:58:27.000Z"
+						},
+						{
+							"version": "1.78.2071442000",
+							"active": 1,
+							"first_encountered": "2026-07-31T07:58:28.000Z"
+						},
+						{
+							"version": "1.78.2071476000",
+							"active": 1,
+							"first_encountered": "2026-08-15T04:35:46.000Z"
+						},
+						{
+							"version": "1.78.2071476020",
+							"active": 34,
+							"first_encountered": "2026-09-12T04:58:39.000Z"
+						},
+						{
+							"version": "6.1.2071524010",
+							"active": 1,
+							"first_encountered": "2026-09-20T07:58:27.000Z"
+						},
+						{
+							"version": "6.1.2071524030",
+							"active": 2056,
+							"first_encountered": "2026-09-26T07:58:27.000Z"
+						},
+						{
+							"version": "6.1.2071524040",
+							"active": 294,
+							"first_encountered": "2026-10-07T19:23:38.000Z"
+						},
+						{
+							"version": "6.2.2071537020",
+							"active": 41,
+							"first_encountered": "2026-10-04T21:43:38.000Z"
+						}
+					],
+					"hardware": []
+				},
+				"entities": [
+					{
+						"domain": "sensor",
+						"original_device_class": "enum"
+					},
+					{
+						"domain": "binary_sensor",
+						"original_device_class": "running"
+					},
+					{
+						"domain": "event",
+						"original_device_class": "button"
+					},
+					{
+						"domain": "switch",
+						"original_device_class": "switch"
+					},
+					{
+						"domain": "binary_sensor",
+						"original_device_class": "motion"
+					},
+					{
+						"domain": "light"
+					}
+				]
+			}
+		},
+		{
+			"id": "862b960f-447d-4b69-bb2f-1c66ec8a9403",
+			"url": "/api/unstable/index/entities/devices/862b960f-447d-4b69-bb2f-1c66ec8a9403",
+			"kind": "entity-device",
+			"traits": {
+				"v1-brand": {
+					"value": {
+						"id": "edff7924-c276-558f-b9b3-b287d677999d",
+						"url": "/api/unstable/index/entities/brands/edff7924-c276-558f-b9b3-b287d677999d",
+						"kind": "entity-brand",
+						"traits": {
+							"v1-name": {
+								"value": "Signify",
+								"source": {
+									"kind": "ha-telemetry"
+								},
+								"revision": "7bf1735883d7283767602faa9469561842872918"
+							}
+						}
+					},
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-categories": {
+					"value": [
+						{
+							"id": "lighting",
+							"url": "/api/unstable/index/entities/categories/lighting",
+							"kind": "entity-category",
+							"traits": {
+								"v1-name": {
+									"translations": {
+										"en": {
+											"value": "Lighting",
+											"source": {
+												"kind": "community"
+											},
+											"revision": "7bf1735883d7283767602faa9469561842872918"
+										}
+									}
+								}
+							}
+						}
+					],
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-connectivity": {
+					"value": ["zigbee", "matter-over-ethernet"],
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-local-operation": {
+					"value": true,
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-matter-certificate-id": {
+					"value": "CSA26002SWC60240-M2",
+					"source": {
+						"kind": "database",
+						"value": "csa"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-name": {
+					"value": "Hue Bridge (BSB002)",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-product-url": {
+					"value": "https://www.philips-hue.com/en-us/p/hue-bridge/046677458478",
+					"source": {
+						"kind": "database",
+						"value": "csa"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-support-url": {
+					"value": "https://www.philips-hue.com/en-us/explore-hue/works-with/matter",
+					"source": {
+						"kind": "database",
+						"value": "csa"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"derived": {
+				"integration": {
+					"name": "Philips Hue",
+					"domain": "hue"
+				},
+				"first_encountered": "2025-12-01T17:28:56.000Z",
+				"versions": {
+					"software": [
+						{
+							"version": "1.75.1975134020",
+							"active": 23,
+							"first_encountered": "2026-02-05T15:07:24.000Z"
+						},
+						{
+							"version": "1.75.1975170000",
+							"active": 32,
+							"first_encountered": "2026-03-04T09:55:57.000Z"
+						},
+						{
+							"version": "1.76.1976081000",
+							"active": 10,
+							"first_encountered": "2026-03-19T01:43:41.000Z"
+						},
+						{
+							"version": "1.76.1976124000",
+							"active": 33,
+							"first_encountered": "2026-03-29T04:15:58.000Z"
+						},
+						{
+							"version": "1.76.1976154040",
+							"active": 16,
+							"first_encountered": "2026-04-26T00:54:57.000Z"
+						},
+						{
+							"version": "1.77.1977090000",
+							"active": 33,
+							"first_encountered": "2026-05-13T12:34:26.000Z"
+						},
+						{
+							"version": "1.77.1977138000",
+							"active": 42,
+							"first_encountered": "2026-06-29T05:35:53.000Z"
+						},
+						{
+							"version": "1.78.1978074000",
+							"active": 195,
+							"first_encountered": "2026-07-24T23:52:15.000Z"
+						},
+						{
+							"version": "1.78.1978293000",
+							"active": 9153,
+							"first_encountered": "2026-09-12T05:41:41.000Z"
+						},
+						{
+							"version": "6.1.1978418030",
+							"active": 1141,
+							"first_encountered": "2026-10-05T12:18:46.000Z"
+						},
+						{
+							"version": "6.2.1978485610",
+							"active": 62,
+							"first_encountered": "2026-10-06T11:21:53.000Z"
+						},
+						{
+							"version": "6.3.1978545000",
+							"active": 1,
+							"first_encountered": "2026-10-06T18:21:08.000Z"
+						}
+					],
+					"hardware": []
+				},
+				"entities": [
+					{
+						"domain": "sensor",
+						"original_device_class": "enum"
+					},
+					{
+						"domain": "sensor"
+					},
+					{
+						"domain": "binary_sensor",
+						"original_device_class": "running"
+					},
+					{
+						"domain": "event",
+						"original_device_class": "button"
+					},
+					{
+						"domain": "switch",
+						"original_device_class": "switch"
+					}
+				]
+			}
+		},
+		{
+			"id": "a72ffeba-86a8-48e0-8585-6fa9c86966da",
+			"url": "/api/unstable/index/entities/devices/a72ffeba-86a8-48e0-8585-6fa9c86966da",
+			"kind": "entity-device",
+			"traits": {
+				"v1-brand": {
+					"value": {
+						"id": "edff7924-c276-558f-b9b3-b287d677999d",
+						"url": "/api/unstable/index/entities/brands/edff7924-c276-558f-b9b3-b287d677999d",
+						"kind": "entity-brand",
+						"traits": {
+							"v1-name": {
+								"value": "Signify",
+								"source": {
+									"kind": "ha-telemetry"
+								},
+								"revision": "7bf1735883d7283767602faa9469561842872918"
+							}
+						}
+					},
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-categories": {
+					"value": [
+						{
+							"id": "lighting",
+							"url": "/api/unstable/index/entities/categories/lighting",
+							"kind": "entity-category",
+							"traits": {
+								"v1-name": {
+									"translations": {
+										"en": {
+											"value": "Lighting",
+											"source": {
+												"kind": "community"
+											},
+											"revision": "7bf1735883d7283767602faa9469561842872918"
+										}
+									}
+								}
+							}
+						}
+					],
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-connectivity": {
+					"value": ["zigbee"],
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-local-operation": {
+					"value": true,
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-name": {
+					"value": "Hue dimmer switch (RWL021)",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"derived": {
+				"integration": {
+					"name": "Philips Hue",
+					"domain": "hue"
+				},
+				"first_encountered": "2025-12-06T10:18:34.000Z",
+				"versions": {
+					"software": [
+						{
+							"version": "1.1.28573",
+							"active": 611,
+							"first_encountered": "2026-09-12T05:41:41.000Z"
+						},
+						{
+							"version": "2.44.0",
+							"active": 1,
+							"first_encountered": "2026-09-08T07:11:58.000Z"
+						},
+						{
+							"version": "45.1.16265",
+							"active": 5,
+							"first_encountered": "2026-04-11T08:40:29.000Z"
+						},
+						{
+							"version": "45.1.17846",
+							"active": 67,
+							"first_encountered": "2026-04-07T18:34:06.000Z"
+						},
+						{
+							"version": "67.11",
+							"active": 1,
+							"first_encountered": "2026-08-10T21:51:33.000Z"
+						},
+						{
+							"version": "67.115.5",
+							"active": 722,
+							"first_encountered": "2026-09-12T05:41:41.000Z"
+						},
+						{
+							"version": "67.116.1",
+							"active": 4426,
+							"first_encountered": "2026-08-21T06:15:39.000Z"
+						}
+					],
+					"hardware": []
+				},
+				"entities": [
+					{
+						"domain": "sensor",
+						"original_device_class": "enum"
+					},
+					{
+						"domain": "sensor"
+					},
+					{
+						"domain": "event",
+						"original_device_class": "button"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "battery"
+					}
+				]
+			}
+		},
+		{
+			"id": "58eb2152-f75a-40c8-9ea0-f8591c97f20e",
+			"url": "/api/unstable/index/entities/devices/58eb2152-f75a-40c8-9ea0-f8591c97f20e",
+			"kind": "entity-device",
+			"traits": {
+				"v1-brand": {
+					"value": {
+						"id": "a86e88a3-9092-5a4e-8c71-a5b665875066",
+						"url": "/api/unstable/index/entities/brands/a86e88a3-9092-5a4e-8c71-a5b665875066",
+						"kind": "entity-brand",
+						"traits": {
+							"v1-name": {
+								"value": "Google",
+								"source": {
+									"kind": "ha-telemetry"
+								},
+								"revision": "7bf1735883d7283767602faa9469561842872918"
+							}
+						}
+					},
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-categories": {
+					"value": [
+						{
+							"id": "entertainment",
+							"url": "/api/unstable/index/entities/categories/entertainment",
+							"kind": "entity-category",
+							"traits": {
+								"v1-name": {
+									"translations": {
+										"en": {
+											"value": "Entertainment",
+											"source": {
+												"kind": "community"
+											},
+											"revision": "7bf1735883d7283767602faa9469561842872918"
+										}
+									}
+								}
+							}
+						},
+						{
+							"id": "speaker",
+							"url": "/api/unstable/index/entities/categories/speaker",
+							"kind": "entity-category",
+							"traits": {
+								"v1-name": {
+									"translations": {
+										"en": {
+											"value": "Speaker",
+											"source": {
+												"kind": "community"
+											},
+											"revision": "7bf1735883d7283767602faa9469561842872918"
+										}
+									}
+								}
+							}
+						}
+					],
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-local-operation": {
+					"value": true,
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-name": {
+					"value": "Chromecast",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"derived": {
+				"integration": {
+					"name": "Google Cast",
+					"domain": "cast"
+				},
+				"first_encountered": "2025-12-30T00:58:37.000Z",
+				"versions": {
+					"software": [],
+					"hardware": []
+				},
+				"entities": [
+					{
+						"domain": "media_player"
+					},
+					{
+						"domain": "media_player",
+						"original_device_class": "speaker"
+					}
+				]
+			}
+		},
+		{
+			"id": "c78e41e4-f631-47c2-8e8b-19cd249e6040",
+			"url": "/api/unstable/index/entities/devices/c78e41e4-f631-47c2-8e8b-19cd249e6040",
+			"kind": "entity-device",
+			"traits": {
+				"v1-brand": {
+					"value": {
+						"id": "eb055c00-3680-5938-b528-aeb39a5cd07c",
+						"url": "/api/unstable/index/entities/brands/eb055c00-3680-5938-b528-aeb39a5cd07c",
+						"kind": "entity-brand",
+						"traits": {
+							"v1-name": {
+								"value": "Shelly",
+								"source": {
+									"kind": "ha-telemetry"
+								},
+								"revision": "7bf1735883d7283767602faa9469561842872918"
+							}
+						}
+					},
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-categories": {
+					"value": [
+						{
+							"id": "bulb",
+							"url": "/api/unstable/index/entities/categories/bulb",
+							"kind": "entity-category",
+							"traits": {
+								"v1-name": {
+									"translations": {
+										"en": {
+											"value": "Bulb",
+											"source": {
+												"kind": "community"
+											},
+											"revision": "7bf1735883d7283767602faa9469561842872918"
+										}
+									}
+								}
+							}
+						},
+						{
+							"id": "metering",
+							"url": "/api/unstable/index/entities/categories/metering",
+							"kind": "entity-category",
+							"traits": {
+								"v1-name": {
+									"translations": {
+										"en": {
+											"value": "Metering",
+											"source": {
+												"kind": "community"
+											},
+											"revision": "7bf1735883d7283767602faa9469561842872918"
+										}
+									}
+								}
+							}
+						}
+					],
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-connectivity": {
+					"value": ["matter-over-wifi", "bluetooth-le"],
+					"source": {
+						"kind": "database",
+						"value": "csa"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-local-operation": {
+					"value": true,
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-matter-certificate-id": {
+					"value": "CSA25014MAT44902-24",
+					"source": {
+						"kind": "database",
+						"value": "csa"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-name": {
+					"value": "Shelly 1 Mini Gen3 (S3SW-001X8EU)",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-product-url": {
+					"value": "https://www.shelly.com/products/shelly-1-mini-gen3",
+					"source": {
+						"kind": "database",
+						"value": "csa"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-support-url": {
+					"value": "https://www.shelly.com/blogs/documentation/shelly-1-mini-gen3",
+					"source": {
+						"kind": "database",
+						"value": "csa"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-user-manual-url": {
+					"value": "https://kb.shelly.cloud/__attachments/391315459/Shelly%201%20Mini%20Gen3%20multilingual%20printed%20user%20and%20safety%20guide.pdf?inst-v=f1b500c5-7e33-462b-81dc-d7cc3d199b84",
+					"source": {
+						"kind": "database",
+						"value": "csa"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"derived": {
+				"integration": {
+					"name": "Shelly",
+					"domain": "shelly"
+				},
+				"first_encountered": "2025-12-05T22:24:59.000Z",
+				"versions": {
+					"software": [
+						{
+							"version": "20250924-062720/1.7.1-gd336f31",
+							"active": 110,
+							"first_encountered": "2026-07-05T04:29:17.000Z"
+						},
+						{
+							"version": "20251218-123228/1.7.4-beta2-g9f7f41f",
+							"active": 3,
+							"first_encountered": "2026-02-13T00:48:31.000Z"
+						},
+						{
+							"version": "20260120-145303/1.7.4-gf9878b6",
+							"active": 66,
+							"first_encountered": "2026-02-20T23:40:01.000Z"
+						},
+						{
+							"version": "20260226-111100/1.7.5-beta1-gf460490",
+							"active": 1,
+							"first_encountered": "2026-03-29T04:24:01.000Z"
+						},
+						{
+							"version": "20260311-095839/1.7.5-g9979d16",
+							"active": 164,
+							"first_encountered": "2026-06-09T17:24:57.000Z"
+						},
+						{
+							"version": "20260423-102521/2.0.0-beta1-g8c7700a",
+							"active": 6,
+							"first_encountered": "2026-05-30T22:31:13.000Z"
+						},
+						{
+							"version": "20260701-130350/2.0.0-beta3-g794ffdf",
+							"active": 2,
+							"first_encountered": "2026-07-06T09:42:57.000Z"
+						},
+						{
+							"version": "20260710-101122/2.0.0-g87fbfa4",
+							"active": 415,
+							"first_encountered": "2026-09-25T17:45:48.000Z"
+						},
+						{
+							"version": "20260819-101722/2.0.1-beta1-g8a88c73",
+							"active": 2,
+							"first_encountered": "2026-09-15T15:29:38.000Z"
+						},
+						{
+							"version": "20260910-125903/2.0.1-beta2-g5e8db8e",
+							"active": 4,
+							"first_encountered": "2026-09-18T04:24:00.000Z"
+						},
+						{
+							"version": "20260917-100701/2.0.1-beta3-g31658db",
+							"active": 4,
+							"first_encountered": "2026-09-19T13:13:48.000Z"
+						},
+						{
+							"version": "20260923-075459/2.0.1-ge1a198b",
+							"active": 2790,
+							"first_encountered": "2026-09-25T17:45:48.000Z"
+						}
+					],
+					"hardware": [
+						{
+							"version": "gen3",
+							"first_encountered": "2026-02-09T12:17:37.000Z"
+						}
+					]
+				},
+				"entities": [
+					{
+						"domain": "sensor",
+						"original_device_class": "energy"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "timestamp"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "frequency"
+					},
+					{
+						"domain": "number"
+					},
+					{
+						"domain": "sensor"
+					},
+					{
+						"domain": "binary_sensor"
+					},
+					{
+						"domain": "event"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "signal_strength"
+					},
+					{
+						"domain": "switch"
+					},
+					{
+						"domain": "button"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "enum"
+					},
+					{
+						"domain": "event",
+						"original_device_class": "button"
+					},
+					{
+						"domain": "binary_sensor",
+						"original_device_class": "power"
+					},
+					{
+						"domain": "text"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "current"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "uptime"
+					},
+					{
+						"domain": "binary_sensor",
+						"original_device_class": "connectivity"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "temperature"
+					},
+					{
+						"domain": "button",
+						"original_device_class": "restart"
+					},
+					{
+						"domain": "update",
+						"original_device_class": "firmware"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "voltage"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "power"
+					},
+					{
+						"domain": "light"
+					}
+				]
+			}
+		},
+		{
+			"id": "6103d3b3-851e-46bd-8ef0-c6c4ac259113",
+			"url": "/api/unstable/index/entities/devices/6103d3b3-851e-46bd-8ef0-c6c4ac259113",
+			"kind": "entity-device",
+			"traits": {
+				"v1-brand": {
+					"value": {
+						"id": "eb055c00-3680-5938-b528-aeb39a5cd07c",
+						"url": "/api/unstable/index/entities/brands/eb055c00-3680-5938-b528-aeb39a5cd07c",
+						"kind": "entity-brand",
+						"traits": {
+							"v1-name": {
+								"value": "Shelly",
+								"source": {
+									"kind": "ha-telemetry"
+								},
+								"revision": "7bf1735883d7283767602faa9469561842872918"
+							}
+						}
+					},
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-categories": {
+					"value": [
+						{
+							"id": "networking",
+							"url": "/api/unstable/index/entities/categories/networking",
+							"kind": "entity-category",
+							"traits": {
+								"v1-name": {
+									"translations": {
+										"en": {
+											"value": "Networking",
+											"source": {
+												"kind": "community"
+											},
+											"revision": "7bf1735883d7283767602faa9469561842872918"
+										}
+									}
+								}
+							}
+						},
+						{
+							"id": "device-tracker",
+							"url": "/api/unstable/index/entities/categories/device-tracker",
+							"kind": "entity-category",
+							"traits": {
+								"v1-name": {
+									"translations": {
+										"en": {
+											"value": "Device tracker",
+											"source": {
+												"kind": "community"
+											},
+											"revision": "7bf1735883d7283767602faa9469561842872918"
+										}
+									}
+								}
+							}
+						}
+					],
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-duplicate-of": {
+					"value": {
+						"id": "d4003b1e-3aea-4bff-bd7d-128e78971f13",
+						"url": "/api/unstable/index/entities/devices/d4003b1e-3aea-4bff-bd7d-128e78971f13",
+						"kind": "entity-device",
+						"traits": {
+							"v1-name": {
+								"value": "Shelly Vintage (SHVIN-1)",
+								"source": {
+									"kind": "ha-telemetry"
+								},
+								"revision": "7bf1735883d7283767602faa9469561842872918"
+							}
+						}
+					},
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-local-operation": {
+					"value": true,
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-name": {
+					"value": "Shelly Vintage (SHVIN-1)",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"derived": {
+				"integration": {
+					"name": "UniFi Network",
+					"domain": "unifi"
+				},
+				"first_encountered": "2026-08-03T02:18:47.000Z",
+				"versions": {
+					"software": [
+						{
+							"version": "20211109-124657/v1.11.7-g682a0db",
+							"active": 1,
+							"first_encountered": "2026-10-05T15:05:05.000Z"
+						},
+						{
+							"version": "20230913-111730/v1.14.0-gcb84623",
+							"active": 32,
+							"first_encountered": "2026-10-01T00:21:24.000Z"
+						},
+						{
+							"version": "20231107-162609/v1.14.1-rc1-g0617c15",
+							"active": 3,
+							"first_encountered": "2026-08-29T06:42:54.000Z"
+						}
+					],
+					"hardware": [
+						{
+							"version": "gen1",
+							"first_encountered": "2026-08-13T09:15:53.000Z"
+						}
+					]
+				},
+				"entities": [
+					{
+						"domain": "sensor"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "timestamp"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "data_rate"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "uptime"
+					},
+					{
+						"domain": "device_tracker"
+					},
+					{
+						"domain": "switch",
+						"original_device_class": "switch"
+					}
+				]
+			}
+		},
+		{
+			"id": "9bb78ea3-4376-4d75-bce6-9b786db084c5",
+			"url": "/api/unstable/index/entities/devices/9bb78ea3-4376-4d75-bce6-9b786db084c5",
+			"kind": "entity-device",
+			"traits": {
+				"v1-brand": {
+					"value": {
+						"id": "85c13b72-1015-543a-8e6f-edc7bf8fa97c",
+						"url": "/api/unstable/index/entities/brands/85c13b72-1015-543a-8e6f-edc7bf8fa97c",
+						"kind": "entity-brand",
+						"traits": {
+							"v1-name": {
+								"value": "Nabu Casa",
+								"source": {
+									"kind": "ha-telemetry"
+								},
+								"revision": "7bf1735883d7283767602faa9469561842872918"
+							}
+						}
+					},
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-connectivity": {
+					"value": ["zigbee"],
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-local-operation": {
+					"value": true,
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-name": {
+					"value": "Home Assistant Connect ZBT-1",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"derived": {
+				"integration": {
+					"name": "Zigbee Home Automation",
+					"domain": "zha"
+				},
+				"first_encountered": "2026-02-04T11:29:26.000Z",
+				"versions": {
+					"software": [],
+					"hardware": []
+				},
+				"entities": [
+					{
+						"domain": "sensor"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "signal_strength"
+					},
+					{
+						"domain": "switch"
+					},
+					{
+						"domain": "update",
+						"original_device_class": "firmware"
+					},
+					{
+						"domain": "light"
+					}
+				]
+			}
+		},
+		{
+			"id": "61860912-0a51-4a77-8265-ffcee4570e19",
+			"url": "/api/unstable/index/entities/devices/61860912-0a51-4a77-8265-ffcee4570e19",
+			"kind": "entity-device",
+			"traits": {
+				"v1-brand": {
+					"value": {
+						"id": "55c4734e-593f-5772-9054-5dda9c60af53",
+						"url": "/api/unstable/index/entities/brands/55c4734e-593f-5772-9054-5dda9c60af53",
+						"kind": "entity-brand",
+						"traits": {
+							"v1-name": {
+								"value": "Ecovacs",
+								"source": {
+									"kind": "ha-telemetry"
+								},
+								"revision": "7bf1735883d7283767602faa9469561842872918"
+							}
+						}
+					},
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-categories": {
+					"value": [
+						{
+							"id": "vacuum",
+							"url": "/api/unstable/index/entities/categories/vacuum",
+							"kind": "entity-category",
+							"traits": {
+								"v1-name": {
+									"translations": {
+										"en": {
+											"value": "Vacuum",
+											"source": {
+												"kind": "community"
+											},
+											"revision": "7bf1735883d7283767602faa9469561842872918"
+										}
+									}
+								}
+							}
+						}
+					],
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-local-operation": {
+					"value": false,
+					"source": {
+						"kind": "inferred"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				},
+				"v1-name": {
+					"value": "DEEBOT OZMO T8 AIVI+ (w16crm)",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			},
+			"derived": {
+				"integration": {
+					"name": "Ecovacs",
+					"domain": "ecovacs"
+				},
+				"first_encountered": "2026-02-05T14:46:59.000Z",
+				"versions": {
+					"software": [],
+					"hardware": []
+				},
+				"entities": [
+					{
+						"domain": "image"
+					},
+					{
+						"domain": "sensor"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "duration"
+					},
+					{
+						"domain": "select"
+					},
+					{
+						"domain": "number"
+					},
+					{
+						"domain": "binary_sensor"
+					},
+					{
+						"domain": "button"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "battery"
+					},
+					{
+						"domain": "sensor",
+						"original_device_class": "area"
+					},
+					{
+						"domain": "switch"
+					},
+					{
+						"domain": "vacuum"
+					},
+					{
+						"domain": "event"
+					}
+				]
+			}
+		}
+	],
+	"brands": [
+		{
+			"id": "f6d4892b-284a-5a85-ab5a-0f59617d4d73",
+			"url": "/api/unstable/index/entities/brands/f6d4892b-284a-5a85-ab5a-0f59617d4d73",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "Amazon",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "fa8a0eb2-413f-5dec-bde1-00a96f1dd46f",
+			"url": "/api/unstable/index/entities/brands/fa8a0eb2-413f-5dec-bde1-00a96f1dd46f",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "Aqara",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "55c4734e-593f-5772-9054-5dda9c60af53",
+			"url": "/api/unstable/index/entities/brands/55c4734e-593f-5772-9054-5dda9c60af53",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "Ecovacs",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "e6b781b4-8a78-55b2-a301-02fa6b336d1c",
+			"url": "/api/unstable/index/entities/brands/e6b781b4-8a78-55b2-a301-02fa6b336d1c",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "Espressif",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "a86e88a3-9092-5a4e-8c71-a5b665875066",
+			"url": "/api/unstable/index/entities/brands/a86e88a3-9092-5a4e-8c71-a5b665875066",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "Google",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "cb8a06f3-1463-538e-8e2f-159ff0cd5b19",
+			"url": "/api/unstable/index/entities/brands/cb8a06f3-1463-538e-8e2f-159ff0cd5b19",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "LUMI",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "85c13b72-1015-543a-8e6f-edc7bf8fa97c",
+			"url": "/api/unstable/index/entities/brands/85c13b72-1015-543a-8e6f-edc7bf8fa97c",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "Nabu Casa",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "f6656b6b-b159-5b83-8c56-9d8a0607d1ac",
+			"url": "/api/unstable/index/entities/brands/f6656b6b-b159-5b83-8c56-9d8a0607d1ac",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "Netatmo",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "400d0469-329a-50be-8eae-5344e1982e13",
+			"url": "/api/unstable/index/entities/brands/400d0469-329a-50be-8eae-5344e1982e13",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "Reolink",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "eb055c00-3680-5938-b528-aeb39a5cd07c",
+			"url": "/api/unstable/index/entities/brands/eb055c00-3680-5938-b528-aeb39a5cd07c",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "Shelly",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "edff7924-c276-558f-b9b3-b287d677999d",
+			"url": "/api/unstable/index/entities/brands/edff7924-c276-558f-b9b3-b287d677999d",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "Signify",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "b5b077d1-e223-51c3-86ca-73171ef04637",
+			"url": "/api/unstable/index/entities/brands/b5b077d1-e223-51c3-86ca-73171ef04637",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "Sonos",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "a57c2dd3-5e62-502e-96f1-693964d8db92",
+			"url": "/api/unstable/index/entities/brands/a57c2dd3-5e62-502e-96f1-693964d8db92",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "Ubiquiti",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "47240aff-d576-5c55-83a5-7b6c6461b568",
+			"url": "/api/unstable/index/entities/brands/47240aff-d576-5c55-83a5-7b6c6461b568",
+			"kind": "entity-brand",
+			"traits": {
+				"v1-name": {
+					"value": "Xiaomi",
+					"source": {
+						"kind": "ha-telemetry"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		}
+	],
+	"categories": [
+		{
+			"id": "3d-printer",
+			"url": "/api/unstable/index/entities/categories/3d-printer",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "3D printer",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "printing",
+						"url": "/api/unstable/index/entities/categories/printing",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Printing",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "air-conditioner",
+			"url": "/api/unstable/index/entities/categories/air-conditioner",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Air conditioner",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "climate-control",
+						"url": "/api/unstable/index/entities/categories/climate-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Climate control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "air-purifier",
+			"url": "/api/unstable/index/entities/categories/air-purifier",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Air purifier",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "climate-control",
+						"url": "/api/unstable/index/entities/categories/climate-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Climate control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "air-quality-sensor",
+			"url": "/api/unstable/index/entities/categories/air-quality-sensor",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Air quality sensor",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "monitoring",
+						"url": "/api/unstable/index/entities/categories/monitoring",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Monitoring",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "alarm-and-siren",
+			"url": "/api/unstable/index/entities/categories/alarm-and-siren",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Alarm and siren",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "security-and-access-control",
+						"url": "/api/unstable/index/entities/categories/security-and-access-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Security and access control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "awning",
+			"url": "/api/unstable/index/entities/categories/awning",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Awning",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "cover",
+						"url": "/api/unstable/index/entities/categories/cover",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Cover",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "blind",
+			"url": "/api/unstable/index/entities/categories/blind",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Blind",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "cover",
+						"url": "/api/unstable/index/entities/categories/cover",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Cover",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "bulb",
+			"url": "/api/unstable/index/entities/categories/bulb",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Bulb",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "lighting",
+						"url": "/api/unstable/index/entities/categories/lighting",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Lighting",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "button",
+			"url": "/api/unstable/index/entities/categories/button",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Button",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "button-switch-and-control",
+						"url": "/api/unstable/index/entities/categories/button-switch-and-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Button, Switch, and Control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "button-switch-and-control",
+			"url": "/api/unstable/index/entities/categories/button-switch-and-control",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Button, Switch, and Control",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "camera",
+			"url": "/api/unstable/index/entities/categories/camera",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Camera",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "security-and-access-control",
+						"url": "/api/unstable/index/entities/categories/security-and-access-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Security and access control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "car",
+			"url": "/api/unstable/index/entities/categories/car",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Car",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "vehicle-and-mobility",
+						"url": "/api/unstable/index/entities/categories/vehicle-and-mobility",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Vehicle and mobility",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "cleaning",
+			"url": "/api/unstable/index/entities/categories/cleaning",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Cleaning",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "climate-control",
+			"url": "/api/unstable/index/entities/categories/climate-control",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Climate control",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "contact-sensor",
+			"url": "/api/unstable/index/entities/categories/contact-sensor",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Contact sensor",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "monitoring",
+						"url": "/api/unstable/index/entities/categories/monitoring",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Monitoring",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "control-panel",
+			"url": "/api/unstable/index/entities/categories/control-panel",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Control panel",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "button-switch-and-control",
+						"url": "/api/unstable/index/entities/categories/button-switch-and-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Button, Switch, and Control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "cover",
+			"url": "/api/unstable/index/entities/categories/cover",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Cover",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "curtain",
+			"url": "/api/unstable/index/entities/categories/curtain",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Curtain",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "cover",
+						"url": "/api/unstable/index/entities/categories/cover",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Cover",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "deadbolt",
+			"url": "/api/unstable/index/entities/categories/deadbolt",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Deadbolt",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "security-and-access-control",
+						"url": "/api/unstable/index/entities/categories/security-and-access-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Security and access control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "dehumidifier",
+			"url": "/api/unstable/index/entities/categories/dehumidifier",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Dehumidifier",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "climate-control",
+						"url": "/api/unstable/index/entities/categories/climate-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Climate control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "device-tracker",
+			"url": "/api/unstable/index/entities/categories/device-tracker",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Device tracker",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "monitoring",
+						"url": "/api/unstable/index/entities/categories/monitoring",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Monitoring",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "door-lock",
+			"url": "/api/unstable/index/entities/categories/door-lock",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Door lock",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "security-and-access-control",
+						"url": "/api/unstable/index/entities/categories/security-and-access-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Security and access control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "doorbell",
+			"url": "/api/unstable/index/entities/categories/doorbell",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Doorbell",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "security-and-access-control",
+						"url": "/api/unstable/index/entities/categories/security-and-access-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Security and access control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "entertainment",
+			"url": "/api/unstable/index/entities/categories/entertainment",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Entertainment",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "environment-sensor",
+			"url": "/api/unstable/index/entities/categories/environment-sensor",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Environment sensor",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "monitoring",
+						"url": "/api/unstable/index/entities/categories/monitoring",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Monitoring",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "ev-charging",
+			"url": "/api/unstable/index/entities/categories/ev-charging",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "EV charging",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "vehicle-and-mobility",
+						"url": "/api/unstable/index/entities/categories/vehicle-and-mobility",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Vehicle and mobility",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "fan",
+			"url": "/api/unstable/index/entities/categories/fan",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Fan",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "climate-control",
+						"url": "/api/unstable/index/entities/categories/climate-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Climate control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "garage-door",
+			"url": "/api/unstable/index/entities/categories/garage-door",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Garage door",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "security-and-access-control",
+						"url": "/api/unstable/index/entities/categories/security-and-access-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Security and access control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "garden",
+			"url": "/api/unstable/index/entities/categories/garden",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Garden",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "gate-controller",
+			"url": "/api/unstable/index/entities/categories/gate-controller",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Gate controller",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "security-and-access-control",
+						"url": "/api/unstable/index/entities/categories/security-and-access-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Security and access control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "heat-pump",
+			"url": "/api/unstable/index/entities/categories/heat-pump",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Heat pump",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "climate-control",
+						"url": "/api/unstable/index/entities/categories/climate-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Climate control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "heater",
+			"url": "/api/unstable/index/entities/categories/heater",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Heater",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "climate-control",
+						"url": "/api/unstable/index/entities/categories/climate-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Climate control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "humidifier",
+			"url": "/api/unstable/index/entities/categories/humidifier",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Humidifier",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "climate-control",
+						"url": "/api/unstable/index/entities/categories/climate-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Climate control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "hvac",
+			"url": "/api/unstable/index/entities/categories/hvac",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "HVAC",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "climate-control",
+						"url": "/api/unstable/index/entities/categories/climate-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Climate control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "ink-printer",
+			"url": "/api/unstable/index/entities/categories/ink-printer",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Ink printer",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "printing",
+						"url": "/api/unstable/index/entities/categories/printing",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Printing",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "irrigation",
+			"url": "/api/unstable/index/entities/categories/irrigation",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Irrigation",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "keypad",
+			"url": "/api/unstable/index/entities/categories/keypad",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Keypad",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "security-and-access-control",
+						"url": "/api/unstable/index/entities/categories/security-and-access-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Security and access control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "kitchen-and-household",
+			"url": "/api/unstable/index/entities/categories/kitchen-and-household",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Kitchen and household",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "lawn-mower",
+			"url": "/api/unstable/index/entities/categories/lawn-mower",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Lawn mower",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "garden",
+						"url": "/api/unstable/index/entities/categories/garden",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Garden",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "lighting",
+			"url": "/api/unstable/index/entities/categories/lighting",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Lighting",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "metering",
+			"url": "/api/unstable/index/entities/categories/metering",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Metering",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "power-and-energy",
+						"url": "/api/unstable/index/entities/categories/power-and-energy",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Power and energy",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "monitoring",
+			"url": "/api/unstable/index/entities/categories/monitoring",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Monitoring",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "motion-and-presence-sensor",
+			"url": "/api/unstable/index/entities/categories/motion-and-presence-sensor",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Motion and presence sensor",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "monitoring",
+						"url": "/api/unstable/index/entities/categories/monitoring",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Monitoring",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "networking",
+			"url": "/api/unstable/index/entities/categories/networking",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Networking",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "pet-feeder",
+			"url": "/api/unstable/index/entities/categories/pet-feeder",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Pet feeder",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "pets",
+						"url": "/api/unstable/index/entities/categories/pets",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Pets",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "pets",
+			"url": "/api/unstable/index/entities/categories/pets",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Pets",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "plug-and-outlet",
+			"url": "/api/unstable/index/entities/categories/plug-and-outlet",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Plug and outlet",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "power-and-energy",
+						"url": "/api/unstable/index/entities/categories/power-and-energy",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Power and energy",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "pool-and-spa",
+			"url": "/api/unstable/index/entities/categories/pool-and-spa",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Pool and spa",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "power-and-energy",
+			"url": "/api/unstable/index/entities/categories/power-and-energy",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Power and energy",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "printing",
+			"url": "/api/unstable/index/entities/categories/printing",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Printing",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "refrigerator",
+			"url": "/api/unstable/index/entities/categories/refrigerator",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Refrigerator",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "kitchen-and-household",
+						"url": "/api/unstable/index/entities/categories/kitchen-and-household",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Kitchen and household",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "remote",
+			"url": "/api/unstable/index/entities/categories/remote",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Remote",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "button-switch-and-control",
+						"url": "/api/unstable/index/entities/categories/button-switch-and-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Button, Switch, and Control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "router",
+			"url": "/api/unstable/index/entities/categories/router",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Router",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "networking",
+						"url": "/api/unstable/index/entities/categories/networking",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Networking",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "scale",
+			"url": "/api/unstable/index/entities/categories/scale",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Scale",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "kitchen-and-household",
+						"url": "/api/unstable/index/entities/categories/kitchen-and-household",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Kitchen and household",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "security-and-access-control",
+			"url": "/api/unstable/index/entities/categories/security-and-access-control",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Security and access control",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "shade",
+			"url": "/api/unstable/index/entities/categories/shade",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Shade",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "cover",
+						"url": "/api/unstable/index/entities/categories/cover",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Cover",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "smart-home-hub",
+			"url": "/api/unstable/index/entities/categories/smart-home-hub",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Smart home hub",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "networking",
+						"url": "/api/unstable/index/entities/categories/networking",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Networking",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "sous-vide",
+			"url": "/api/unstable/index/entities/categories/sous-vide",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Sous vide",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "kitchen-and-household",
+						"url": "/api/unstable/index/entities/categories/kitchen-and-household",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Kitchen and household",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "speaker",
+			"url": "/api/unstable/index/entities/categories/speaker",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Speaker",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "entertainment",
+						"url": "/api/unstable/index/entities/categories/entertainment",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Entertainment",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "streaming",
+			"url": "/api/unstable/index/entities/categories/streaming",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Streaming",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "entertainment",
+						"url": "/api/unstable/index/entities/categories/entertainment",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Entertainment",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "switch",
+			"url": "/api/unstable/index/entities/categories/switch",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Switch",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "button-switch-and-control",
+						"url": "/api/unstable/index/entities/categories/button-switch-and-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Button, Switch, and Control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "thermostat",
+			"url": "/api/unstable/index/entities/categories/thermostat",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Thermostat",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "climate-control",
+						"url": "/api/unstable/index/entities/categories/climate-control",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Climate control",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "tv",
+			"url": "/api/unstable/index/entities/categories/tv",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "TV",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "entertainment",
+						"url": "/api/unstable/index/entities/categories/entertainment",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Entertainment",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "vacuum",
+			"url": "/api/unstable/index/entities/categories/vacuum",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Vacuum",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "cleaning",
+						"url": "/api/unstable/index/entities/categories/cleaning",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Cleaning",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "valve",
+			"url": "/api/unstable/index/entities/categories/valve",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Valve",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "water-management",
+						"url": "/api/unstable/index/entities/categories/water-management",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Water management",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "vehicle-and-mobility",
+			"url": "/api/unstable/index/entities/categories/vehicle-and-mobility",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Vehicle and mobility",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "water-heater",
+			"url": "/api/unstable/index/entities/categories/water-heater",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Water heater",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				},
+				"v1-parent": {
+					"value": {
+						"id": "water-management",
+						"url": "/api/unstable/index/entities/categories/water-management",
+						"kind": "entity-category",
+						"traits": {
+							"v1-name": {
+								"translations": {
+									"en": {
+										"value": "Water management",
+										"source": {
+											"kind": "community"
+										},
+										"revision": "7bf1735883d7283767602faa9469561842872918"
+									}
+								}
+							}
+						}
+					},
+					"source": {
+						"kind": "community"
+					},
+					"revision": "7bf1735883d7283767602faa9469561842872918"
+				}
+			}
+		},
+		{
+			"id": "water-management",
+			"url": "/api/unstable/index/entities/categories/water-management",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Water management",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "weather",
+			"url": "/api/unstable/index/entities/categories/weather",
+			"kind": "entity-category",
+			"traits": {
+				"v1-name": {
+					"translations": {
+						"en": {
+							"value": "Weather",
+							"source": {
+								"kind": "community"
+							},
+							"revision": "7bf1735883d7283767602faa9469561842872918"
+						}
+					}
+				}
+			}
+		}
+	],
+	"dimensions": {
+		"device": {
+			"v1-brand": {
+				"kind": "options",
+				"options": {
+					"edff7924-c276-558f-b9b3-b287d677999d": {
+						"count": 1269
+					},
+					"e6b781b4-8a78-55b2-a301-02fa6b336d1c": {
+						"count": 491
+					},
+					"eb055c00-3680-5938-b528-aeb39a5cd07c": {
+						"count": 771
+					},
+					"a57c2dd3-5e62-502e-96f1-693964d8db92": {
+						"count": 813
+					},
+					"fa8a0eb2-413f-5dec-bde1-00a96f1dd46f": {
+						"count": 53
+					},
+					"55c4734e-593f-5772-9054-5dda9c60af53": {
+						"count": 205
+					},
+					"400d0469-329a-50be-8eae-5344e1982e13": {
+						"count": 614
+					},
+					"47240aff-d576-5c55-83a5-7b6c6461b568": {
+						"count": 211
+					},
+					"f6d4892b-284a-5a85-ab5a-0f59617d4d73": {
+						"count": 319
+					},
+					"b5b077d1-e223-51c3-86ca-73171ef04637": {
+						"count": 421
+					},
+					"85c13b72-1015-543a-8e6f-edc7bf8fa97c": {
+						"count": 24
+					},
+					"f6656b6b-b159-5b83-8c56-9d8a0607d1ac": {
+						"count": 22
+					},
+					"a86e88a3-9092-5a4e-8c71-a5b665875066": {
+						"count": 106
+					},
+					"cb8a06f3-1463-538e-8e2f-159ff0cd5b19": {
+						"count": 124
+					}
+				}
+			},
+			"v1-categories": {
+				"kind": "options",
+				"options": {
+					"camera": {
+						"count": 1835
+					},
+					"entertainment": {
+						"count": 3082
+					},
+					"lighting": {
+						"count": 1661
+					},
+					"cleaning": {
+						"count": 140
+					},
+					"networking": {
+						"count": 5890
+					},
+					"device-tracker": {
+						"count": 6045
+					},
+					"printing": {
+						"count": 971
+					},
+					"environment-sensor": {
+						"count": 192
+					},
+					"speaker": {
+						"count": 1916
+					},
+					"vacuum": {
+						"count": 135
+					},
+					"router": {
+						"count": 677
+					},
+					"power-and-energy": {
+						"count": 661
+					},
+					"climate-control": {
+						"count": 306
+					},
+					"bulb": {
+						"count": 672
+					},
+					"smart-home-hub": {
+						"count": 417
+					},
+					"kitchen-and-household": {
+						"count": 1238
+					},
+					"cover": {
+						"count": 352
+					},
+					"doorbell": {
+						"count": 660
+					},
+					"ink-printer": {
+						"count": 255
+					},
+					"pool-and-spa": {
+						"count": 29
+					},
+					"water-management": {
+						"count": 24
+					},
+					"monitoring": {
+						"count": 151
+					},
+					"security-and-access-control": {
+						"count": 192
+					},
+					"air-quality-sensor": {
+						"count": 45
+					},
+					"metering": {
+						"count": 425
+					},
+					"garden": {
+						"count": 92
+					},
+					"pets": {
+						"count": 34
+					},
+					"fan": {
+						"count": 72
+					},
+					"button-switch-and-control": {
+						"count": 60
+					},
+					"car": {
+						"count": 129
+					},
+					"hvac": {
+						"count": 20
+					},
+					"air-conditioner": {
+						"count": 70
+					},
+					"alarm-and-siren": {
+						"count": 50
+					},
+					"ev-charging": {
+						"count": 72
+					},
+					"water-heater": {
+						"count": 12
+					},
+					"weather": {
+						"count": 57
+					},
+					"scale": {
+						"count": 2
+					},
+					"heat-pump": {
+						"count": 4
+					},
+					"motion-and-presence-sensor": {
+						"count": 1
+					},
+					"plug-and-outlet": {
+						"count": 2
+					},
+					"vehicle-and-mobility": {
+						"count": 1
+					},
+					"sous-vide": {
+						"count": 1
+					}
+				}
+			}
+		}
+	}
+}

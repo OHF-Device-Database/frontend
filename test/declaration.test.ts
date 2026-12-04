@@ -1,10 +1,21 @@
 import { describe, test, vi } from "vitest";
 
-import { getDeclarations, IoDeclarations } from "../src/io/declaration";
+import {
+	declarationOf,
+	getCategoryOptions,
+	getDeclarations,
+	getExampleDeclarations,
+	getResourceName,
+	IoDeclarations,
+	searchBrandOptions,
+} from "../src/io/declaration";
 import { Declaration } from "../src/types/declaration";
 import { localized } from "../src/utilities/localized";
 
-vi.mock("astro:env/server", () => ({ API_AUTHORITY: "https://example.com" }));
+vi.mock("astro:env/server", () => ({
+	API_AUTHORITY: "https://example.com",
+	INDEX_API_MOCK: true,
+}));
 
 const NAME = {
 	id: "name",
@@ -19,8 +30,136 @@ const NAME = {
 };
 
 describe("getDeclarations", () => {
-	test("mock parses into every declaration type", async (t) => {
+	test("come from the editable trait definitions, in order", async (t) => {
 		const { declarations } = await getDeclarations();
+		t.expect(
+			declarations.map((declaration) => [
+				declaration.id,
+				declaration.type,
+				declaration.type === "picker" ? declaration.resource : undefined,
+			]),
+		).toEqual([
+			["v1-brand", "picker", "brand"],
+			["v1-categories", "picker", "category"],
+			["v1-name", "text", undefined],
+			["v1-local-operation", "toggle", undefined],
+		]);
+	});
+	test("mark the categories as a list in order", async (t) => {
+		const { declarations } = await getDeclarations();
+		const categories = declarations.find(({ id }) => id === "v1-categories");
+		const brand = declarations.find(({ id }) => id === "v1-brand");
+		t.expect(categories).toMatchObject({ multiple: true });
+		t.expect(brand).not.toHaveProperty("multiple");
+	});
+
+	test("keeps the definition's text pattern", async (t) => {
+		const { declarations } = await getDeclarations();
+		const name = declarations.find(({ id }) => id === "v1-name");
+		t.expect(name?.type === "text" && name.pattern).toEqual({
+			multiline: false,
+			length: { min: 3, max: 64 },
+			kind: "letter",
+			regex: "[^\\p{C}]",
+		});
+	});
+
+	test("labels local operation from its trait definition", async (t) => {
+		const { declarations } = await getDeclarations();
+		const operation = declarations.find(
+			({ id }) => id === "v1-local-operation",
+		);
+		t.expect(operation?.type).toBe("toggle");
+		t.expect(operation?.label.en).toBe("Local operation");
+	});
+});
+
+describe("declarationOf", () => {
+	const definition = {
+		id: "v1-width-mm",
+		url: "https://example.com/traits/device/v1-width-mm",
+		entity: "device" as const,
+		type: "picker",
+		resource: "none",
+		options: [{ id: "a" }],
+		translations: {
+			en: { label: "Width", options: { a: { title: "A" } }, revision: "r" },
+			de: {
+				label: "Breite",
+				options: { a: { title: "A-de" } },
+				revision: "r",
+			},
+		},
+		revision: "r",
+	};
+
+	test("keeps every language of the definition", (t) => {
+		const declaration = Declaration.parse(declarationOf(definition));
+		t.expect(declaration.label).toEqual({ en: "Width", de: "Breite" });
+	});
+
+	test("takes the placeholder of a text trait", (t) => {
+		const declaration = Declaration.parse(
+			declarationOf({
+				...definition,
+				type: "text",
+				translations: {
+					en: {
+						label: "Product page",
+						placeholder: "https://example.com/product",
+						revision: "r",
+					},
+				},
+			}),
+		);
+		t.expect(declaration.placeholder).toEqual({
+			en: "https://example.com/product",
+		});
+	});
+
+	test("leaves unsupported types for the parser to skip", (t) => {
+		t.expect(
+			IoDeclarations.parse([declarationOf({ ...definition, type: "range" })]),
+		).toEqual([]);
+	});
+});
+
+describe("searchBrandOptions", () => {
+	test("searches the index by term, counted from the dimensions", async (t) => {
+		const { options, total } = await searchBrandOptions("sign", 20);
+		t.expect(options.map(({ name }) => name)).toEqual(["Signify"]);
+		t.expect(total).toBe(1);
+		t.expect(options[0]?.id).toBe("edff7924-c276-558f-b9b3-b287d677999d");
+		t.expect(options[0]?.count).toBeGreaterThan(0);
+	});
+
+	test("lists a page of brands without a term, with the total", async (t) => {
+		const { options, total } = await searchBrandOptions("", 5);
+		t.expect(options).toHaveLength(5);
+		t.expect(total).toBe(14);
+	});
+});
+
+describe("getResourceName", () => {
+	test("names a brand by id, nothing for an unknown one", async (t) => {
+		t.expect(
+			await getResourceName("brand", "edff7924-c276-558f-b9b3-b287d677999d"),
+		).toBe("Signify");
+		t.expect(await getResourceName("brand", "nobody")).toBeUndefined();
+	});
+});
+
+describe("getCategoryOptions", () => {
+	test("categories follow their parent", async (t) => {
+		const ids = (await getCategoryOptions()).map(({ id }) => id);
+		t.expect(ids.indexOf("bulb")).toBeGreaterThan(ids.indexOf("lighting"));
+		t.expect(ids).toHaveLength(69);
+	});
+});
+
+describe("getExampleDeclarations", () => {
+	test("mock parses into every declaration type", async (t) => {
+		const { declarations } = await getExampleDeclarations();
 		t.expect(new Set(declarations.map(({ type }) => type))).toEqual(
 			new Set(["text", "toggle", "picker", "photos"]),
 		);

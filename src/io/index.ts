@@ -81,13 +81,15 @@ export const ioFetch = async <
 	searchParams?: URLSearchParams,
 	accept: "application/json" | "text/plain" = "application/json",
 	signal?: AbortSignal,
+	/** answers in place of the network, e.g. a mocked api */
+	fetcher: typeof fetch = fetch,
 ): Promise<{ body: OutputBody; headers: OutputHeaders }> => {
 	const url = typeof path === "string" ? new URL(path, ioBaseUrl()) : path;
 	if (searchParams) {
 		url.search = searchParams.toString();
 	}
 
-	const res = await fetch(url, {
+	const res = await fetcher(url, {
 		headers: { accept },
 		signal: signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 	});
