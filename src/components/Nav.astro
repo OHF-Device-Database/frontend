@@ -224,6 +224,15 @@ const links = [
 <script>
 	import "./theme-switch";
 
+	// marks the header once the page scrolls under it: the device page lets
+	// its glow through the header only at the top (device-page.css)
+	const syncScrolled = () =>
+		document
+			.querySelector("[data-appnav]")
+			?.classList.toggle("is-scrolled", window.scrollY > 0);
+	window.addEventListener("scroll", syncScrolled, { passive: true });
+	document.addEventListener("astro:page-load", syncScrolled);
+
 	// the menu shows its main view or the list of categories
 	document.addEventListener("click", (event) => {
 		const control =
