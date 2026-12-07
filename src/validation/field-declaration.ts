@@ -22,9 +22,5 @@ export type FieldDeclaration =
 	  }
 	| {
 			type: "photos";
-			pattern: {
-				slots: ValidationPhotoSlot[];
-				types?: readonly string[] | undefined;
-				maxBytes?: number | undefined;
-			};
+			pattern: { slots: ValidationPhotoSlot[] };
 	  };

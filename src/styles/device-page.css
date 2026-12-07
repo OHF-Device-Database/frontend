@@ -342,7 +342,6 @@ body:has(.device-page) .appnav[data-dp-glow] {
 	background: var(--ohf-color-bg-accent-default);
 	color: var(--ohf-color-icon-on-accent);
 }
-/* the colours of the local connection options in edit mode */
 [data-connectivity="online"] .dp-connection-icon {
 	background: var(--ohf-color-amber-700);
 	color: var(--ohf-color-white);
@@ -382,8 +381,7 @@ body:has(.device-page) .appnav[data-dp-glow] {
 /*
  * phones: the header scrolls away with the page and only the tabs stick, at
  * the very top, so the header, the tabs and the dock don't take half the
- * screen. `--dp-sticky-top` is what's stuck above the tabs, read by
- * device-page-tabs.ts too
+ * screen. `--dp-sticky-top` is what's stuck above the tabs
  */
 html:has(.device-page) {
 	--dp-sticky-top: var(--nav-h, 0px);

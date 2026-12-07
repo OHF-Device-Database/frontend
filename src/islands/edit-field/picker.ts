@@ -11,7 +11,6 @@ import * as presentation from "../../utilities/presentation";
 import { icon } from "../../utilities/presentation/icon.js";
 import { rank } from "../../utilities/search.js";
 import { renderRadioGroup } from "./radio-group";
-import { renderCompactSelect } from "./select";
 import type { IoResourceOption } from "../../io/declaration";
 import type {
 	DeclarationPickerDynamic,
@@ -25,26 +24,10 @@ import type { RadioOption } from "./radio-group";
 import "./chips.js";
 import "./combobox.js";
 
-export { pickerValues } from "../../validation";
-
 // few static options read better all at once than behind a combobox
 export const renderStaticPicker = (
 	ctx: EditFieldRenderContext<DeclarationPickerStatic>,
 ) => {
-	if (ctx.compact) {
-		return renderCompactSelect(
-			ctx,
-			ctx.declaration.options.map((option) => ({
-				id: option.id,
-				title: localized(option.title),
-				subtitle:
-					typeof option.subtitle !== "undefined"
-						? localized(option.subtitle)
-						: undefined,
-				icon: presentation.declarationIcon(option.icon ?? ""),
-			})),
-		);
-	}
 	const { declaration, ids } = ctx;
 
 	const options: RadioOption[] = declaration.options.map((option, index) => {

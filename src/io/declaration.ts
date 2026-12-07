@@ -25,11 +25,6 @@ const IoDeclarationBase = {
 	/** example value shown in an empty field */
 	placeholder: z.optional(IoDeclarationLocalized),
 	description: z.optional(IoDeclarationLocalized),
-	/**
-	 * text a contributor has to agree to before a change to this field is
-	 * submitted, e.g. the image licence
-	 */
-	acknowledgement: z.optional(IoDeclarationLocalized),
 };
 
 const IoDeclarationTextPatternBase = {
@@ -143,13 +138,7 @@ export const IoDeclarationPhotos = z
 			.refine((categories) => Object.keys(categories).length > 0, {
 				message: "no categories",
 			}),
-		pattern: z.object({
-			slots: z.array(IoDeclarationPhotosSlot).min(1),
-			/** accepted media types, any image when missing */
-			types: z.optional(z.array(z.string().regex(/^image\/[\w.+-]+$/)).min(1)),
-			/** largest accepted file, per photo */
-			maxBytes: z.optional(z.int().positive()),
-		}),
+		pattern: z.object({ slots: z.array(IoDeclarationPhotosSlot).min(1) }),
 	})
 	.superRefine(({ categories, pattern }, ctx) => {
 		for (const [index, slot] of pattern.slots.entries()) {
@@ -253,34 +242,16 @@ export const declarationOf = (definition: IndexTraitDefinition): unknown => {
 			return {
 				...base,
 				type: "text",
-				pattern:
-					pattern["kind"] === "ean"
-						? { multiline: false, ...pattern }
-						: {
-								multiline: false,
-								kind: "letter",
-								regex: ANY_CHARACTER,
-								...pattern,
-							},
+				pattern: {
+					multiline: false,
+					kind: "letter",
+					regex: ANY_CHARACTER,
+					...pattern,
+				},
 			};
 		case "toggle":
 			return { ...base, type: "toggle" };
 		case "picker": {
-			if (traitResource(definition) === "none") {
-				return {
-					...base,
-					type: "picker",
-					resource: "none",
-					options: (definition.options ?? []).map(({ id, icon }) => ({
-						id,
-						title:
-							localizedOf(definition, (t) => t.options?.[id]?.title) ??
-							({ en: id } as const),
-						subtitle: localizedOf(definition, (t) => t.options?.[id]?.subtitle),
-						icon,
-					})),
-				};
-			}
 			const resource = RESOURCES[traitResource(definition) ?? ""];
 			if (typeof resource === "undefined") {
 				return definition;
@@ -294,9 +265,6 @@ export const declarationOf = (definition: IndexTraitDefinition): unknown => {
 	}
 };
 
-const withoutUndefined = (value: unknown): unknown =>
-	JSON.parse(JSON.stringify(value));
-
 /** the editable device traits as declarations, from their definitions in the index */
 export const getDeclarations = async () => {
 	try {
@@ -306,11 +274,7 @@ export const getDeclarations = async () => {
 		);
 
 		return {
-			declarations: IoDeclarations.parse(
-				editable.map((definition) =>
-					withoutUndefined(declarationOf(definition)),
-				),
-			),
+			declarations: IoDeclarations.parse(editable.map(declarationOf)),
 		};
 	} catch (error) {
 		// the device page renders without edit fields rather than failing
@@ -413,7 +377,7 @@ const cached = <T>(key: string, load: () => Promise<T>): Promise<T> => {
 
 /**
  * every category at once, the picker filters as you type. brands are too
- * many for that, they're searched with {@link searchResourceOptions}
+ * many for that, they're searched with {@link searchBrandOptions}
  */
 export const getCategoryOptions = (): Promise<IoResourceOption[]> =>
 	cached("category", loadCategoryOptions);

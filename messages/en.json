@@ -71,15 +71,9 @@
 	"browse_previous": "Previous",
 	"browse_next": "Next",
 	"browse_page_number": "Page {number}",
-	"device_breadcrumb_label": "Breadcrumb",
-	"device_breadcrumb_devices": "Devices",
-	"device_by": "by",
-	"device_connectivity": "Connectivity",
-	"device_ha_integration": "Home Assistant Integration",
 	"device_connectivity_online_explanation": "This device requires an active internet connection to function. Setup, day-to-day control, or both rely on a manufacturer service. If the manufacturer's servers go offline or the product is discontinued, the device may stop working.",
 	"device_connectivity_offline_explanation": "This device can be controlled locally on your home network. Keep in mind that \"without the cloud\" isn't always absolute: some devices may still need internet, a manufacturer account for setup, or the cloud for certain features.",
 	"device_connectivity_unknown_explanation": "We don't yet have connectivity data for this device, so we can't say whether it depends on the manufacturer's cloud. This page will update as more reports come in.",
-	"device_ha_connect_title": "Connects with Home Assistant",
 	"device_ha_connect_body": "Home Assistant is free software for running your smart home from a single app. To add this device, open Home Assistant, go to Settings > Devices and services, and click Add integration.",
 	"device_integration": "Integration",
 	"device_supported_entities": "Supported entities",
@@ -93,7 +87,6 @@
 	"device_hardware_version": "Hardware version",
 	"device_product_identifiers": "Product identifiers",
 	"device_model_number": "Model number",
-	"device_real_world_data": "Real-world data",
 	"device_reports": "Reports",
 	"device_first_seen": "First seen",
 	"device_stats_note": "Anonymized telemetry from opt-in Home Assistant users. No accounts, no personal data, no tracking.",
@@ -226,7 +219,6 @@
 	"device_wtb_all_sites": "All comparison sites we link to, by country",
 	"edit_field_about": "About {label}",
 	"edit_field_unset": "Not set",
-	"edit_field_select_placeholder": "Choose one",
 	"edit_field_not_set_yet": "Not set yet",
 	"edit_field_option_devices": [
 		{
@@ -270,9 +262,6 @@
 	"edit_field_issue_unset": "A value that was set can't be removed",
 	"edit_field_issue_photo_type": "Photo {number} is not an image",
 	"edit_field_issue_photo_category": "Choose a category for photo {number}",
-	"edit_field_issue_photo_size": "Photo {number} is larger than {max}",
-	"device_edit": "Edit",
-	"device_edit_label": "Edit {name}",
 	"device_edit_loading": "Opening the editor…",
 	"device_edit_load_error": "Couldn't open the editor. Check your connection and try again.",
 	"device_edit_title": "Editing {name}",
@@ -292,36 +281,17 @@
 			}
 		}
 	],
-	"device_edit_pending": "Already proposed: {value}",
-	"device_edit_pending_link": "View proposal",
-	"device_edit_pending_link_label": "View the proposal for {label}",
 	"device_edit_summary_title": "Review your proposal",
 	"device_edit_summary_intro": "Each change becomes its own pull request under your GitHub account. Adding a source helps reviewers.",
 	"device_edit_summary_current": "Current",
 	"device_edit_summary_proposed": "Proposed",
-	"device_edit_summary_photos": [
-		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural",
-				"local countNumber = count: number"
-			],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{countNumber} new photo",
-				"countPlural=other": "{countNumber} new photos"
-			}
-		}
-	],
 	"device_edit_summary_source": "Source (optional)",
 	"device_edit_summary_source_hint": "A link or a short note on where this comes from",
-	"device_edit_summary_acknowledge_required": "Agree to this to submit the change",
 	"device_edit_summary_submit": "Submit",
 	"device_edit_summary_submitting": "Submitting…",
 	"device_edit_summary_back": "Keep editing",
 	"device_edit_summary_close": "Close",
 	"device_edit_error_session": "Your sign-in has expired. Sign in again, then make your changes again.",
-	"device_edit_error_sign_in": "Sign in",
 	"device_edit_error_permission": "GitHub didn't let the Device Database open pull requests for you. Your changes weren't submitted.",
 	"device_edit_error_unavailable": "Proposing changes isn't available yet. Your changes weren't submitted.",
 	"device_edit_error_generic": "Couldn't submit your proposal. Try again in a moment.",

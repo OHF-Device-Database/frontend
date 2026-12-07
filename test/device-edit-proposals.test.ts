@@ -17,30 +17,6 @@ vi.mock("../src/utilities/feature", async (original) => ({
 	feature: (name: string) => (name === "account" ? state.account : false),
 }));
 
-vi.mock("../src/io/device", async (original) => ({
-	...(await original<typeof import("../src/io/device")>()),
-	getDevice: (id: string) =>
-		Promise.resolve(
-			id === HUE_BRIDGE_PRO || id === CHROMECAST
-				? {
-						device: {
-							manufacturer: "Signify",
-							model: "Hue White A19",
-							model_id: "LWB010",
-							categories: [{ id: "bulb" }],
-							connectivity: "offline",
-							count: 10,
-							integration: { name: "Philips Hue", domain: "hue" },
-							entities: [],
-							versions: { software: [], hardware: [] },
-							first_encountered: new Date("2026-01-01"),
-						},
-						caching: {},
-					}
-				: undefined,
-		),
-}));
-
 vi.mock("astro:env/server", () => ({
 	API_AUTHORITY: "https://example.com",
 	INDEX_API_MOCK: true,
@@ -56,7 +32,7 @@ const TOKEN = JSON.stringify({
 
 const post = (
 	id: string,
-	entries: [string, string | File][],
+	entries: [string, string][],
 	cookies: Record<string, string> = { "github-token": TOKEN },
 ) => {
 	const body = new FormData();
@@ -76,9 +52,6 @@ const post = (
 		},
 	} as unknown as APIContext);
 };
-
-const image = (bytes = 10, type = "image/jpeg") =>
-	new File([new Uint8Array(bytes)], "photo.jpg", { type });
 
 describe("POST /api/devices/[id]/proposals", () => {
 	beforeEach(() => {
@@ -265,13 +238,8 @@ describe("POST /api/devices/[id]/proposals", () => {
 	});
 
 	test("ignores fields that aren't editable", async (t) => {
-		t.expect(
-			(
-				await post(HUE_BRIDGE_PRO, [
-					["photos.0", image()],
-					["v1-width-mm", "80"],
-				])
-			).status,
-		).toBe(400);
+		t.expect((await post(HUE_BRIDGE_PRO, [["v1-width-mm", "80"]])).status).toBe(
+			400,
+		);
 	});
 });

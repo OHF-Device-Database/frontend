@@ -55,7 +55,7 @@ export class EditField extends LitElement {
 	@property({ attribute: "value" }) defaultValue = "";
 	@property({ reflect: true }) name = "";
 	/** dense controls: few static options as a select instead of cards */
-	@property({ type: Boolean, reflect: true }) compact = false;
+	@property({ type: Boolean }) compact = false;
 
 	@state() private _current = "";
 	/** photos are files, so they're kept apart from the string value */

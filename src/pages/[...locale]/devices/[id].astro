@@ -20,7 +20,6 @@ import Layout from "../../../layouts/Layout.astro";
 // the device page has one design whatever the redesign flag, so it brings
 // its own styles rather than relying on either global stylesheet
 import "../../../styles/device-page.css";
-import "../../../styles/price-watch.css";
 import "../../../styles/version-history.css";
 
 import { proposalMode } from "../../../io/contribution";
@@ -37,7 +36,6 @@ import { topLevelCategoryResolver } from "../../../types/category";
 import { deviceMonoMap, devicePolyMap } from "../../../types/device";
 import { Unknown } from "../../../types/unknown";
 import { cachePolicy } from "../../../utilities/cache";
-import { deviceEditFacts } from "../../../utilities/device-edit";
 import { feature } from "../../../utilities/feature";
 import { deviceLocalState } from "../../../utilities/local-operation";
 import * as presentation from "../../../utilities/presentation";
@@ -66,8 +64,9 @@ if (typeof result !== "undefined") {
 const [{ total }, { dimensions }, indexed] = await Promise.all([
 	getDeviceCount(),
 	getDimensions(),
-	// local operation and the edit fields come from the index. the page has a
-	// fallback for both, so a slow index costs little, not the full timeout
+	// local operation and the edit fields come from the index. without it the
+	// page falls back to the reported connectivity and offers no edit mode, so
+	// a slow index costs little, not the full timeout
 	typeof result !== "undefined" && typeof id !== "undefined"
 		? getIndexDeviceOrNothing(id, AbortSignal.timeout(INDEX_TIMEOUT_MS))
 		: Promise.resolve(undefined),
@@ -172,26 +171,21 @@ const view =
 		: null;
 
 // edit mode needs an account, so it's only offered with sign-in enabled,
-// and only where proposals can be opened: without a data repository a
-// contributor would lose their changes at submit. what was proposed isn't
-// shown here, open pull requests come from the server later
+// only where proposals can be opened (without a data repository a
+// contributor would lose their changes at submit) and only for devices in
+// the index, whose traits the proposals change
 const edit =
 	view !== null &&
 	typeof id !== "undefined" &&
+	typeof indexed !== "undefined" &&
 	feature("account") &&
 	proposalMode() !== "unavailable"
-		? await (async () => {
-				const facts = await deviceEditFacts(view.device, dimensions.categories);
-				const fields = await getDeviceEditFields(id, facts, {
-					device: indexed,
-				});
-				const returnTo = `${localizeHref(`/devices/${id}`)}?edit`;
-
-				return {
-					fields,
-					signIn: `${GITHUB_AUTHORIZE_PATH}?${new URLSearchParams({ "return-to": returnTo })}`,
-				};
-			})()
+		? {
+				fields: getDeviceEditFields(indexed),
+				signIn: `${GITHUB_AUTHORIZE_PATH}?${new URLSearchParams({
+					"return-to": `${localizeHref(`/devices/${id}`)}?edit`,
+				})}`,
+			}
 		: undefined;
 ---
 

@@ -9,14 +9,10 @@ import type {
 import type { ValidationIssue, ValidationPhoto } from "./types";
 
 /** empty means not set, it's never submitted since it can't be picked */
-export const TOGGLE_VALUES: ReadonlySet<string> = new Set([
-	"true",
-	"false",
-	"",
-]);
+const TOGGLE_VALUES: ReadonlySet<string> = new Set(["true", "false", ""]);
 
 /** empty means not set, it's never submitted since it can't be picked */
-export const pickerValues = (declaration: DeclarationPickerStatic) =>
+const pickerValues = (declaration: DeclarationPickerStatic) =>
 	new Set(["", ...declaration.options.map(({ id }) => id)]);
 
 /** a list's ids, comma-joined in order, each only once */
@@ -61,9 +57,6 @@ export const validateField = (
 						: []),
 			];
 		case "photos":
-			return validatePhotos(photos, declaration.pattern.slots, {
-				types: declaration.pattern.types,
-				maxBytes: declaration.pattern.maxBytes,
-			});
+			return validatePhotos(photos, declaration.pattern.slots);
 	}
 };

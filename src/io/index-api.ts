@@ -217,37 +217,6 @@ export const IndexEntityDevice = z.object({
 });
 export type IndexEntityDevice = z.infer<typeof IndexEntityDevice>;
 
-export const IndexEntityDeviceDetailed = IndexEntityDevice.extend({
-	derived: z.object({
-		integration: z.object({ domain: z.string(), name: z.string() }),
-		first_encountered: z.coerce.date(),
-		versions: z.object({
-			software: z.array(
-				z.object({
-					version: z.string(),
-					first_encountered: z.coerce.date(),
-					active: z.number(),
-				}),
-			),
-			hardware: z.array(
-				z.object({
-					version: z.string(),
-					first_encountered: z.optional(z.coerce.date()),
-				}),
-			),
-		}),
-		entities: z.array(
-			z.object({
-				domain: z.string(),
-				original_device_class: z.optional(z.string()),
-			}),
-		),
-	}),
-});
-export type IndexEntityDeviceDetailed = z.infer<
-	typeof IndexEntityDeviceDetailed
->;
-
 export const IndexEntityBrand = z.object({
 	...SnippetRef.shape,
 	kind: z.literal("entity-brand"),
@@ -410,25 +379,11 @@ export const getIndexTraits = async (entity?: IndexEntityKind) => {
 	};
 };
 
-export const getIndexTrait = (entity: IndexEntityKind, trait: string) =>
-	getOne(
-		`/api/unstable/index/traits/${entity}/${encodeURIComponent(trait)}`,
-		IndexTraitDefinition,
-	);
-
 /** `undefined` when the index doesn't know the device */
 export const getIndexDevice = (id: string, signal?: AbortSignal) =>
 	getOne(
 		`/api/unstable/index/entities/devices/${encodeURIComponent(id)}`,
-		IndexEntityDeviceDetailed,
-		signal,
-	);
-
-export const getIndexDevices = (query: IndexPageQuery, signal?: AbortSignal) =>
-	getPage(
-		"/api/unstable/index/entities/devices",
 		IndexEntityDevice,
-		query,
 		signal,
 	);
 
@@ -442,23 +397,6 @@ export const getIndexBrands = (query: IndexPageQuery, signal?: AbortSignal) =>
 	getPage(
 		"/api/unstable/index/entities/brands",
 		IndexEntityBrand,
-		query,
-		signal,
-	);
-
-export const getIndexCategory = (id: string) =>
-	getOne(
-		`/api/unstable/index/entities/categories/${encodeURIComponent(id)}`,
-		IndexEntityCategory,
-	);
-
-export const getIndexCategories = (
-	query: IndexPageQuery & { parent?: string },
-	signal?: AbortSignal,
-) =>
-	getPage(
-		"/api/unstable/index/entities/categories",
-		IndexEntityCategory,
 		query,
 		signal,
 	);

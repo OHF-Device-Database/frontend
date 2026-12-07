@@ -565,12 +565,6 @@ html[data-device-editing] .appnav {
 	line-height: var(--ohf-line-height-20);
 	overflow-wrap: anywhere;
 }
-.device-edit-summary-ack .ui-checkbox {
-	align-items: flex-start;
-	font-size: var(--ohf-font-size-14);
-	line-height: var(--ohf-line-height-20);
-}
-.device-edit-error,
 .device-edit-summary-error p {
 	display: flex;
 	align-items: center;
@@ -580,7 +574,6 @@ html[data-device-editing] .appnav {
 	font-size: var(--ohf-font-size-13);
 	line-height: var(--ohf-line-height-20);
 }
-.device-edit-error:empty,
 .device-edit-summary-error:empty {
 	display: none;
 }
@@ -682,9 +675,6 @@ html[data-device-editing] .appnav {
 }
 .device-edit-summary .ui-modal-header:has(.ui-modal-title) + .ui-modal-body {
 	padding-top: var(--ohf-space-4);
-}
-.device-edit-summary-ack .ui-checkbox-input {
-	margin-top: 2px;
 }
 
 /*

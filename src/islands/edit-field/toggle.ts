@@ -4,8 +4,6 @@ import { renderCompactSelect } from "./select";
 import type { DeclarationToggle } from "../../types/declaration";
 import type { EditFieldRenderContext } from "./context";
 
-export { TOGGLE_VALUES } from "../../validation";
-
 const STATES = ["true", "false"] as const;
 
 // without a value neither is checked, like native radios. compact, the two

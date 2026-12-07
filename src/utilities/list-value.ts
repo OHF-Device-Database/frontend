@@ -43,7 +43,3 @@ export const moveItem = (
 	const index = Math.max(0, Math.min(to, rest.length));
 	return [...rest.slice(0, index), id, ...rest.slice(index)];
 };
-
-/** whether an item appears twice */
-export const hasDuplicates = (items: readonly string[]): boolean =>
-	new Set(items).size !== items.length;

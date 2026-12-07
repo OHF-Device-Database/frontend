@@ -3,7 +3,7 @@ import { defineElementOnce } from "../utilities/define-element.js";
 import type { IoDeviceEditField } from "../io/proposal";
 
 /** `?edit` opens edit mode right away, e.g. when coming back from sign-in */
-export const EDIT_PARAM = "edit";
+const EDIT_PARAM = "edit";
 
 const parse = <T>(value: string | undefined, fallback: T): T => {
 	try {
@@ -38,7 +38,7 @@ export class DeviceEditEntry extends HTMLElement {
 	}
 
 	/** announced to screen readers, e.g. while the editor loads */
-	announce(message: string): void {
+	private _announce(message: string): void {
 		const status = this.querySelector(".detail-edit-status");
 		if (status !== null) {
 			status.textContent = message;
@@ -73,14 +73,14 @@ export class DeviceEditEntry extends HTMLElement {
 		this._opening = true;
 		const button = this.button;
 		button?.setAttribute("aria-busy", "true");
-		this.announce(m.device_edit_loading());
+		this._announce(m.device_edit_loading());
 		try {
 			const { openDeviceEdit } = await import("./device-edit.js");
 			await openDeviceEdit(this);
-			this.announce("");
+			this._announce("");
 		} catch (error) {
 			console.error(error);
-			this.announce(m.device_edit_load_error());
+			this._announce(m.device_edit_load_error());
 		} finally {
 			button?.removeAttribute("aria-busy");
 			this._opening = false;

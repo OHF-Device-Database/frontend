@@ -1,39 +1,32 @@
-import { navigate } from "astro:transitions/client";
 import { html, LitElement, nothing, render } from "lit";
 import { property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import type { TransitionBeforePreparationEvent } from "astro:transitions/client";
-import type { TemplateResult } from "lit";
 
-import { getDeclarations, getResourceName } from "../io/declaration";
+import { getDeclarations } from "../io/declaration";
 import { IoProposalsResponse } from "../io/proposal";
 import { GitHubOperation } from "../io/vendor/github/operations";
 import { GitHubSession } from "../io/vendor/github/session";
 import { m } from "../paraglide/messages.js";
-import deviceEditStylesheet from "../styles/device-edit.css?url";
 import { defineElementOnce } from "../utilities/define-element.js";
-import { saveEditDraft, takeEditDraft } from "../utilities/edit-draft.js";
-import { fieldValue } from "../utilities/field-value.js";
-import { parseList } from "../utilities/list-value.js";
+import { displayValue } from "../utilities/display-value.js";
 import { localized } from "../utilities/localized.js";
-import * as presentation from "../utilities/presentation";
 import { icon } from "../utilities/presentation/icon.js";
-import { EDIT_PARAM } from "./device-edit-entry";
-import { notifyChange } from "./edit-field/events";
 import { renderSubmittedToast } from "./submitted-toast";
 import type { IoDeviceEditField, IoProposal } from "../io/proposal";
 import type { Declaration } from "../types/declaration";
-import type { EditDraft } from "../utilities/edit-draft.js";
 import type { DeviceEditEntry } from "./device-edit-entry";
 import type { EditForm } from "./edit-form.js";
 
+// loaded with this module, only once the user enters edit mode
+import "../styles/device-edit.css";
 import "./edit-form.js";
 
 /** a changed field as the summary shows it */
 type SummaryRow = {
 	declaration: Declaration;
 	current: string;
-	proposed: TemplateResult | string;
+	proposed: string;
 };
 
 type SubmitError =
@@ -41,49 +34,8 @@ type SubmitError =
 
 let instances = 0;
 
-// edit mode styles, fetched only when the user enters edit mode
-/** marks edit mode's history entry, see `DeviceEdit` */
-const GUARD = "deviceEditGuard";
-const atGuard = (): boolean =>
-	(history.state as Record<string, unknown> | null)?.[GUARD] === true;
-
-/**
- * steps back off edit mode's entry, onto the one under it, and gives that its
- * client router state back (the router leaves the step alone, it has none)
- */
-const unwindGuard = (base: Record<string, unknown>): void => {
-	const settle = () => {
-		window.removeEventListener("popstate", settle);
-		if (history.state === null) {
-			history.replaceState(base, "");
-		}
-	};
-	window.addEventListener("popstate", settle);
-	history.back();
-};
-
-const stylesheet = (href: string): Promise<void> => {
-	const existing = document.querySelector<HTMLLinkElement>(
-		`link[rel="stylesheet"][href="${CSS.escape(href)}"]`,
-	);
-	if (existing !== null) {
-		return Promise.resolve();
-	}
-
-	return new Promise((resolve, reject) => {
-		const link = document.createElement("link");
-		link.rel = "stylesheet";
-		link.href = href;
-		link.dataset["deviceEdit"] = "";
-		link.addEventListener("load", () => resolve(), { once: true });
-		link.addEventListener(
-			"error",
-			() => reject(new Error(`couldn't load <${href}>`)),
-			{ once: true },
-		);
-		document.head.append(link);
-	});
-};
+const text = (value: FormDataEntryValue | null): string =>
+	typeof value === "string" ? value : "";
 
 /**
  * edit mode of a device page, in place of the page's header. the fields and
@@ -98,8 +50,6 @@ export class DeviceEdit extends LitElement {
 	@state() private _summary: SummaryRow[] = [];
 	@state() private _submitting = false;
 	@state() private _submitError: SubmitError;
-	/** fields whose acknowledgement is missing after a submit attempt */
-	@state() private _unacknowledged: ReadonlySet<string> = new Set();
 	/**
 	 * after a partly failed submit: the pull requests that were opened, their
 	 * fields leave the form, and the fields to submit again
@@ -107,7 +57,7 @@ export class DeviceEdit extends LitElement {
 	@state() private _opened: IoProposal[] = [];
 	@state() private _failed: ReadonlySet<string> = new Set();
 
-	/** called with the new proposals once submitted, or without when cancelled */
+	/** called with the proposals opened in this edit, once it's left */
 	onExit: ((proposals?: IoProposal[]) => void) | undefined;
 	/** called after a partly failed submit, the editor stays open */
 	onPartial:
@@ -115,11 +65,14 @@ export class DeviceEdit extends LitElement {
 
 	private readonly _id = `device-edit-${instances++}`;
 	private _formData: FormData | undefined;
-	/** per-field source text and acknowledgements, keyed by declaration id */
+	/** per-field source text, keyed by declaration id */
 	private _sources = new Map<string, string>();
-	private _acknowledged = new Set<string>();
 	/** set once changes were submitted or discarded, the guards let go */
 	private _leaving = false;
+	/** the page's place in the session history (astro's router keeps an index) */
+	private _historyIndex: unknown;
+	/** the router's navigation of stepping back to the page */
+	private _returning = false;
 
 	protected override createRenderRoot(): HTMLElement {
 		return this;
@@ -141,23 +94,12 @@ export class DeviceEdit extends LitElement {
 			header.append(pill);
 			this._pill = pill;
 		}
+		this._historyIndex = (history.state as { index?: unknown } | null)?.index;
 		window.addEventListener("beforeunload", this._onBeforeUnload);
 		document.addEventListener(
 			"astro:before-preparation",
 			this._onBeforePreparation,
 		);
-		// a history entry of its own, so Back leaves edit mode here first and
-		// can ask before dropping changes. same address, so the tabs and the
-		// address stay as they are. the entry under it holds no state while
-		// editing: the client router then leaves Back to it alone instead of
-		// loading the page again; its state comes back when edit mode ends
-		const base = { ...(history.state as Record<string, unknown> | null) };
-		Reflect.deleteProperty(base, GUARD);
-		this._baseState = base;
-		// every editor its own pair, also over a guard left in Forward history
-		history.replaceState(null, "");
-		history.pushState({ ...base, [GUARD]: true }, "");
-		window.addEventListener("popstate", this._onPopState);
 	}
 
 	override disconnectedCallback(): void {
@@ -170,46 +112,7 @@ export class DeviceEdit extends LitElement {
 			"astro:before-preparation",
 			this._onBeforePreparation,
 		);
-		window.removeEventListener("popstate", this._onPopState);
 	}
-
-	/**
-	 * edit mode ends on this page (cancel, submit): its history entry goes
-	 * too, so Back in view mode leaves the page as before. not on the way to
-	 * another page, whose entry the client router is about to add
-	 */
-	releaseHistory(): void {
-		if (!this._historyReleased && atGuard()) {
-			unwindGuard(this._baseState);
-		}
-		this._historyReleased = true;
-	}
-	private _historyReleased = false;
-
-	/** the client router's state of the entry under edit mode's own */
-	private _baseState: Record<string, unknown> = {};
-
-	private _onPopState = (): void => {
-		// only the entry under edit mode's own has no state (see above): any
-		// other, e.g. a tab's jump or Back to edit mode's entry, keeps editing
-		if (history.state !== null) {
-			return;
-		}
-		if (this._dirty) {
-			// stays, and asks; discarding goes back from there
-			history.pushState({ ...this._baseState, [GUARD]: true }, "");
-			this._pendingNavigation = undefined;
-			this._pendingBack = true;
-			this._dialog("discard")?.showModal();
-			return;
-		}
-		// nothing to lose: leave edit mode and go back as Back would have
-		history.replaceState(this._baseState, "");
-		this._historyReleased = true;
-		this._leaving = true;
-		this.onExit?.(this._opened);
-		history.back();
-	};
 
 	private get _form(): EditForm | null {
 		return this.querySelector("edit-form");
@@ -225,27 +128,10 @@ export class DeviceEdit extends LitElement {
 
 	/**
 	 * brings the fields into view, e.g. when opened scrolled down or on a
-	 * phone, where the photos come first, then moves focus to the heading,
+	 * phone, then moves focus to the heading,
 	 * which says where the user is. the scroll leaves room for the header
 	 * and the docked actions (scroll padding in device-page.css)
 	 */
-	/** puts back edits kept across a sign-in */
-	async restore(draft: EditDraft | undefined): Promise<void> {
-		const form = this._form;
-		if (typeof draft === "undefined" || form === null) {
-			return;
-		}
-		await form.updateComplete;
-		for (const [id, value] of Object.entries(draft.values)) {
-			const field = form.field(id);
-			if (typeof field !== "undefined") {
-				field.value = value;
-				notifyChange(field);
-			}
-		}
-		this._sources = new Map(Object.entries(draft.sources));
-	}
-
 	reveal(): void {
 		const reduce = window.matchMedia(
 			"(prefers-reduced-motion: reduce)",
@@ -265,136 +151,110 @@ export class DeviceEdit extends LitElement {
 		}
 	};
 
-	// links on the page are soft navigations, ask before dropping changes.
-	// back and forward can't be held up, the history entry already changed
-	private _pendingNavigation: URL | undefined;
-	/** Back was pressed with changes, the discard dialog asks */
-	private _pendingBack = false;
+	/** asks before dropping the changes, `true` when the user discards them */
+	private _confirmDiscard(): Promise<boolean> {
+		const dialog = this._dialog("discard");
+		if (dialog === null) {
+			return Promise.resolve(true);
+		}
+		dialog.returnValue = "";
+		dialog.showModal();
+		return new Promise((resolve) => {
+			dialog.addEventListener(
+				"close",
+				() => {
+					const discard = dialog.returnValue === "discard";
+					this._leaving = discard;
+					resolve(discard);
+				},
+				{ once: true },
+			);
+		});
+	}
+
+	// `preventDefault` would turn a soft navigation into a full page load, so
+	// the loader waits for the answer instead. a loader that never settles
+	// keeps the page, the next navigation drops it
 	private _onBeforePreparation = (e: Event): void => {
 		const event = e as TransitionBeforePreparationEvent;
-		if (!this._dirty || event.navigationType === "traverse") {
+		if (!this._dirty) {
 			return;
 		}
-		event.preventDefault();
-		this._pendingNavigation = event.to;
-		this._dialog("discard")?.showModal();
+		const load = event.loader;
+		const keep = () => new Promise<void>(() => {});
+		if (event.navigationType !== "traverse") {
+			event.loader = async () => {
+				await ((await this._confirmDiscard()) ? load() : keep());
+			};
+			return;
+		}
+		// back and forward already moved in history: step back to the page
+		// first, then ask
+		if (this._returning) {
+			this._returning = false;
+			event.loader = keep;
+			return;
+		}
+		const index = (history.state as { index?: unknown } | null)?.index;
+		if (typeof index !== "number" || typeof this._historyIndex !== "number") {
+			return;
+		}
+		const delta = index - this._historyIndex;
+		this._returning = true;
+		history.go(-delta);
+		// a step onto a section of the page isn't prepared, nothing to drop
+		window.addEventListener(
+			"popstate",
+			() => {
+				this._returning = false;
+			},
+			{ once: true },
+		);
+		event.loader = async () => {
+			if (await this._confirmDiscard()) {
+				history.go(delta);
+			}
+			await keep();
+		};
 	};
 
 	private _values(): Record<string, string> {
 		return Object.fromEntries(this.fields.map(({ id, value }) => [id, value]));
 	}
 
-	private async _proposedDisplay(
-		declaration: Declaration,
-		value: string,
-	): Promise<TemplateResult | string> {
-		switch (declaration.type) {
-			case "text":
-				return value;
-			case "toggle":
-				return value === "true" || value === "false"
-					? presentation.declarationToggle(declaration.id, value).label
-					: value;
-			case "picker": {
-				if (declaration.resource === "none") {
-					const option = declaration.options.find(({ id }) => id === value);
-					return typeof option !== "undefined"
-						? localized(option.title)
-						: value;
-				}
-				const { resource } = declaration;
-				const name = async (id: string) =>
-					(await getResourceName(resource, id).catch(() => undefined)) ?? id;
-				// a list in order, the main one first, as the current value reads
-				return declaration.multiple === true
-					? (await Promise.all(parseList(value).map(name))).join(", ")
-					: name(value);
-			}
-			// not offered in this version, see `joinFields`
-			case "photos":
-				return value;
-		}
-	}
-
-	private _currentDisplay(declaration: Declaration): string {
+	private async _currentDisplay(declaration: Declaration): Promise<string> {
 		const field = this.fields.find(({ id }) => id === declaration.id);
 		if (typeof field === "undefined" || field.value === "") {
 			return m.edit_field_unset();
 		}
-		if (declaration.type === "picker" && declaration.resource === "none") {
-			const option = declaration.options.find(({ id }) => id === field.value);
-			return typeof option !== "undefined"
-				? localized(option.title)
-				: field.value;
-		}
-		if (
-			declaration.type === "toggle" &&
-			(field.value === "true" || field.value === "false")
-		) {
-			return presentation.declarationToggle(declaration.id, field.value).label;
-		}
-		return field.label ?? field.value;
+		return field.label ?? displayValue(declaration, field.value);
 	}
 
 	// valid changes, shown for a last look before they're submitted
 	private _onSubmit = async (e: CustomEvent<FormData>): Promise<void> => {
-		const form = this._form;
-		if (form === null) {
-			return;
-		}
-		this._formData = e.detail;
-		const changed = this.declarations.filter(({ id }) => form.changed.has(id));
+		// only changed fields are in it, as they're submitted
+		const data = e.detail;
+		this._formData = data;
+		const changed = this.declarations.filter(({ id }) => data.has(id));
 		this._summary = await Promise.all(
 			changed.map(async (declaration) => ({
 				declaration,
-				current: this._currentDisplay(declaration),
-				proposed: await this._proposedDisplay(
+				current: await this._currentDisplay(declaration),
+				proposed: await displayValue(
 					declaration,
-					fieldValue(declaration, form.field(declaration.id)?.value ?? ""),
+					text(data.get(declaration.id)),
 				),
 			})),
 		);
 		this._submitError = undefined;
-		this._unacknowledged = new Set();
 		await this.updateComplete;
 		this._dialog("summary")?.showModal();
 	};
 
-	private _onCancel = (): void => {
-		if (this._dirty) {
-			this._pendingNavigation = undefined;
-			this._dialog("discard")?.showModal();
-		} else {
+	private _onCancel = async (): Promise<void> => {
+		if (!this._dirty || (await this._confirmDiscard())) {
 			this.onExit?.(this._opened);
 		}
-	};
-
-	private _discard = (): void => {
-		const to = this._pendingNavigation;
-		const back = this._pendingBack;
-		this._pendingNavigation = undefined;
-		this._pendingBack = false;
-		this._dialog("discard")?.close();
-		this._leaving = true;
-		if (back) {
-			// one step past edit mode's entry and the one under it, as Back
-			// would have gone
-			this._historyReleased = true;
-			this.onExit?.(this._opened);
-			history.go(-2);
-			return;
-		}
-		if (typeof to !== "undefined") {
-			void navigate(to.href);
-			return;
-		}
-		this.onExit?.(this._opened);
-	};
-
-	private _keepEditing = (): void => {
-		this._pendingNavigation = undefined;
-		this._pendingBack = false;
-		this._dialog("discard")?.close();
 	};
 
 	private _submitSummary = async (e: SubmitEvent): Promise<void> => {
@@ -402,39 +262,13 @@ export class DeviceEdit extends LitElement {
 		if (this._submitting || typeof this._formData === "undefined") {
 			return;
 		}
-		const summaryForm = e.currentTarget as HTMLFormElement;
-		const extra = new FormData(summaryForm);
-
-		const unacknowledged = new Set(
-			this._summary.flatMap(({ declaration }) =>
-				typeof declaration.acknowledgement !== "undefined" &&
-				extra.get(`acknowledge.${declaration.id}`) !== "true"
-					? [declaration.id]
-					: [],
-			),
-		);
-		this._unacknowledged = unacknowledged;
-		if (unacknowledged.size > 0) {
-			await this.updateComplete;
-			summaryForm
-				.querySelector<HTMLInputElement>(
-					`[name="acknowledge.${CSS.escape([...unacknowledged][0] ?? "")}"]`,
-				)
-				?.focus();
-			return;
-		}
-
-		// only what changed, the server compares the rest anyway
-		const changed = new Set(
-			this._summary.map(({ declaration }) => declaration.id),
-		);
 		const body = new FormData();
 		for (const [key, value] of this._formData) {
-			if (changed.has(key)) {
-				body.append(key, value);
-			}
+			body.append(key, value);
 		}
-		for (const [key, value] of extra) {
+		for (const [key, value] of new FormData(
+			e.currentTarget as HTMLFormElement,
+		)) {
 			if (typeof value === "string" && value.trim() !== "") {
 				body.append(key, value.trim());
 			}
@@ -482,8 +316,8 @@ export class DeviceEdit extends LitElement {
 				this._submitError = "generic";
 				return;
 			}
-			const { proposals, failed = [] } = result.data;
-			// a retry answers with the pull requests opened before, once each
+			const { proposals, failed } = result.data;
+			// a retry submits only the fields that failed
 			const opened = [
 				...this._opened.filter(
 					({ field }) =>
@@ -522,24 +356,6 @@ export class DeviceEdit extends LitElement {
 		}
 	};
 
-	private _signIn = (): void => {
-		// the edits come back after signing in (openDeviceEdit)
-		const form = this._form;
-		saveEditDraft(sessionStorage, this.deviceId, {
-			values: Object.fromEntries(
-				[...(form?.changed ?? [])].map((id) => [
-					id,
-					form?.field(id)?.value ?? "",
-				]),
-			),
-			sources: Object.fromEntries(this._sources),
-		});
-		this._leaving = true;
-		const url = new URL(window.location.href);
-		url.searchParams.set(EDIT_PARAM, "");
-		GitHubSession.signIn(url.pathname + url.search);
-	};
-
 	private _renderSummary() {
 		const titleId = `${this._id}-summary-title`;
 		const errorId = `${this._id}-summary-error`;
@@ -548,7 +364,6 @@ export class DeviceEdit extends LitElement {
 			id="${this._id}-summary"
 			class="ui-modal device-edit-summary"
 			aria-labelledby=${titleId}
-			aria-busy=${this._submitting ? "true" : nothing}
 			@cancel=${(e: Event) => {
 				// the response decides what stays in the form, so no edits meanwhile
 				if (this._submitting) {
@@ -584,8 +399,6 @@ export class DeviceEdit extends LitElement {
 							({ declaration, current, proposed }) => {
 								const label = localized(declaration.label);
 								const rowId = `${this._id}-summary-${declaration.id}`;
-								const ackErrorId = `${rowId}-ack-error`;
-								const unacknowledged = this._unacknowledged.has(declaration.id);
 								return html`<li
 									class="device-edit-summary-row"
 									aria-labelledby="${rowId}-label"
@@ -628,48 +441,6 @@ export class DeviceEdit extends LitElement {
 											/>
 										</div>
 									</div>
-									${
-										typeof declaration.acknowledgement !== "undefined"
-											? html`<div class="device-edit-summary-ack">
-													<label class="ui-checkbox">
-														<input
-															type="checkbox"
-															class="ui-checkbox-input"
-															name="acknowledge.${declaration.id}"
-															value="true"
-															required
-															.checked=${this._acknowledged.has(declaration.id)}
-															aria-invalid=${unacknowledged ? "true" : nothing}
-															aria-describedby=${unacknowledged ? ackErrorId : nothing}
-															@change=${(e: Event) => {
-																const checked = (
-																	e.currentTarget as HTMLInputElement
-																).checked;
-																if (checked) {
-																	this._acknowledged.add(declaration.id);
-																	const rest = new Set(this._unacknowledged);
-																	rest.delete(declaration.id);
-																	this._unacknowledged = rest;
-																} else {
-																	this._acknowledged.delete(declaration.id);
-																}
-															}}
-														/>
-														<span
-															>${localized(declaration.acknowledgement)}</span
-														>
-													</label>
-													<p class="device-edit-error" id=${ackErrorId}>
-														${
-															unacknowledged
-																? html`${icon("warning")}
-																	${m.device_edit_summary_acknowledge_required()}`
-																: nothing
-														}
-													</p>
-												</div>`
-											: nothing
-									}
 								</li>`;
 							},
 						)}
@@ -678,16 +449,8 @@ export class DeviceEdit extends LitElement {
 						${
 							this._submitError === "session"
 								? html`<p>
-											${icon("warning")} ${m.device_edit_error_session()}
-										</p>
-										<button
-											type="button"
-											class="ui-button"
-											data-variant="ghost"
-											@click=${this._signIn}
-										>
-											${m.device_edit_error_sign_in()}
-										</button>`
+										${icon("warning")} ${m.device_edit_error_session()}
+									</p>`
 								: this._submitError === "permission"
 									? html`<p>
 											${icon("warning")} ${m.device_edit_error_permission()}
@@ -749,10 +512,6 @@ export class DeviceEdit extends LitElement {
 			role="alertdialog"
 			aria-labelledby=${titleId}
 			aria-describedby=${bodyId}
-			@cancel=${() => {
-				this._pendingNavigation = undefined;
-				this._pendingBack = false;
-			}}
 		>
 			<header class="ui-modal-header">
 				<h2 class="ui-modal-title" id=${titleId}>
@@ -768,14 +527,14 @@ export class DeviceEdit extends LitElement {
 					class="ui-button"
 					data-variant="tonal"
 					autofocus
-					@click=${this._keepEditing}
+					@click=${() => this._dialog("discard")?.close()}
 				>
 					${m.device_edit_discard_keep()}
 				</button>
 				<button
 					type="button"
 					class="ui-button device-edit-discard"
-					@click=${this._discard}
+					@click=${() => this._dialog("discard")?.close("discard")}
 				>
 					${m.device_edit_discard_confirm()}
 				</button>
@@ -817,10 +576,7 @@ export class DeviceEdit extends LitElement {
 
 defineElementOnce("device-edit", DeviceEdit);
 
-/**
- * declarations in the order of the device's fields, unknown ids are skipped.
- * photos aren't edited in this version, the gallery stays view only
- */
+/** declarations in the order of the device's fields, unknown ids are skipped */
 const joinFields = (
 	fields: readonly IoDeviceEditField[],
 	declarations: readonly Declaration[],
@@ -831,7 +587,7 @@ const joinFields = (
 			console.warn(`skipping field <${id}> without a declaration`);
 			return [];
 		}
-		return declaration.type === "photos" ? [] : [declaration];
+		return [declaration];
 	});
 
 let toasts = 0;
@@ -940,10 +696,7 @@ export const openDeviceEdit = async (entry: DeviceEditEntry): Promise<void> => {
 		return;
 	}
 
-	const [{ declarations }] = await Promise.all([
-		getDeclarations(),
-		stylesheet(deviceEditStylesheet),
-	]);
+	const { declarations } = await getDeclarations();
 
 	// a new edit replaces what was submitted before
 	hideSubmittedToast(entry);
@@ -954,7 +707,6 @@ export const openDeviceEdit = async (entry: DeviceEditEntry): Promise<void> => {
 	editor.fields = entry.fields;
 	editor.declarations = joinFields(entry.fields, declarations);
 	editor.onExit = (proposals) => {
-		editor.releaseHistory();
 		editor.remove();
 		summary.hidden = false;
 		if (typeof proposals !== "undefined" && proposals.length > 0) {
@@ -973,7 +725,6 @@ export const openDeviceEdit = async (entry: DeviceEditEntry): Promise<void> => {
 	summary.hidden = true;
 	summary.after(editor);
 	await editor.updateComplete;
-	await editor.restore(takeEditDraft(sessionStorage, entry.deviceId));
 	editor.reveal();
 };
 

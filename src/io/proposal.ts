@@ -2,13 +2,8 @@ import { z } from "astro/zod";
 
 import { serializeList } from "../utilities/list-value";
 import { EDITABLE_TRAITS } from "./declaration";
-import {
-	entityName,
-	getIndexBrands,
-	getIndexDevice,
-	traitValue,
-} from "./index-api";
-import type { IndexEntityDeviceDetailed } from "./index-api";
+import { entityName, getIndexDevice, traitValue } from "./index-api";
+import type { IndexEntityDevice } from "./index-api";
 
 /*
  * contributions from the device page's edit mode
@@ -20,14 +15,13 @@ import type { IndexEntityDeviceDetailed } from "./index-api";
  */
 
 /** an editable field of a device, joined with its declaration by `id` */
-export const IoDeviceEditField = z.object({
-	id: z.string().min(1),
+export type IoDeviceEditField = {
+	id: string;
 	/** empty means not set */
-	value: z.string(),
+	value: string;
 	/** display name of a resource value, e.g. a category name for its id */
-	label: z.optional(z.string()),
-});
-export type IoDeviceEditField = z.infer<typeof IoDeviceEditField>;
+	label?: string | undefined;
+};
 
 export const IoProposal = z.object({
 	/** declaration id */
@@ -42,7 +36,7 @@ export type IoProposal = z.infer<typeof IoProposal>;
 export const IoProposalsResponse = z.object({
 	proposals: z.array(IoProposal),
 	/** fields whose pull request couldn't be opened (`502`), submitting again retries them */
-	failed: z.optional(z.array(z.string())),
+	failed: z.array(z.string()),
 });
 export type IoProposalsResponse = z.infer<typeof IoProposalsResponse>;
 
@@ -64,17 +58,10 @@ export type IoProposalSubmission = {
 	/** github access token of the contributor, pull requests are opened as them */
 	token: string;
 	changes: readonly IoProposalChange[];
-	/** for the pull requests, the index's name is used when it knows the device */
-	deviceName?: string;
+	/** for the pull requests */
+	deviceName: string;
 	/** the device page, linked from the pull requests */
 	pageUrl?: string;
-};
-
-/** what the device page knows of a device without the index */
-type DeviceFacts = {
-	name: string;
-	manufacturer: string;
-	category?: { id: string; label: string } | undefined;
 };
 
 /**
@@ -82,7 +69,7 @@ type DeviceFacts = {
  * `undefined` when the trait isn't set
  */
 export const deviceLocalOperation = (
-	device: Pick<IndexEntityDeviceDetailed, "traits">,
+	device: Pick<IndexEntityDevice, "traits">,
 ): boolean | undefined => {
 	const value = traitValue(device.traits["v1-local-operation"]);
 	return typeof value === "boolean" ? value : undefined;
@@ -100,7 +87,7 @@ const linked = (value: unknown): Linked | undefined =>
 
 /** the device's categories in order, the first is its primary one */
 export const deviceCategories = (
-	device: Pick<IndexEntityDeviceDetailed, "traits"> | undefined,
+	device: Pick<IndexEntityDevice, "traits"> | undefined,
 ): Linked[] => {
 	const value = traitValue(device?.traits["v1-categories"]);
 	return Array.isArray(value)
@@ -108,21 +95,34 @@ export const deviceCategories = (
 		: [];
 };
 
-const fromIndex = (
-	device: IndexEntityDeviceDetailed,
-): Record<string, IoDeviceEditField> => {
+/**
+ * the device in the index, `undefined` when it isn't there or can't be
+ * reached. `signal` gives up early, e.g. a page that can do without it
+ */
+export const getIndexDeviceOrNothing = (
+	deviceId: string,
+	signal?: AbortSignal,
+): Promise<IndexEntityDevice | undefined> =>
+	getIndexDevice(deviceId, signal).then(
+		(device) => device?.body,
+		(error: unknown) => {
+			console.error(error);
+			return undefined;
+		},
+	);
+
+/** the editable traits of a device with their current values, in declaration order */
+export const getDeviceEditFields = (
+	device: IndexEntityDevice,
+): IoDeviceEditField[] => {
 	const name = traitValue(device.traits["v1-name"]);
 	const brand = linked(traitValue(device.traits["v1-brand"]));
 	const categories = deviceCategories(device);
 	const localOperation = deviceLocalOperation(device);
 
-	return {
+	const fields: Record<string, IoDeviceEditField> = {
 		"v1-name": { id: "v1-name", value: typeof name === "string" ? name : "" },
-		"v1-brand": {
-			id: "v1-brand",
-			value: brand?.id ?? "",
-			label: brand?.label,
-		},
+		"v1-brand": { id: "v1-brand", value: brand?.id ?? "", label: brand?.label },
 		// every category in order, the first is the main one
 		"v1-categories": {
 			id: "v1-categories",
@@ -138,81 +138,5 @@ const fromIndex = (
 			value: typeof localOperation === "boolean" ? String(localOperation) : "",
 		},
 	};
-};
-
-// a device the index doesn't know (yet): the brand is matched by name
-const fromFacts = async (
-	facts: DeviceFacts,
-): Promise<Record<string, IoDeviceEditField>> => {
-	const brand = await getIndexBrands({
-		term: facts.manufacturer,
-		select: ["v1-name"],
-		size: 20,
-	})
-		.then(({ items }) =>
-			items
-				.map((item) => ({ id: item.id, name: entityName(item) }))
-				.find(({ name }) => name === facts.manufacturer),
-		)
-		.catch(() => undefined);
-
-	return {
-		"v1-name": { id: "v1-name", value: facts.name },
-		"v1-brand": { id: "v1-brand", value: brand?.id ?? "", label: brand?.name },
-		"v1-categories": {
-			id: "v1-categories",
-			value: facts.category?.id ?? "",
-			label: facts.category?.label,
-		},
-		"v1-local-operation": { id: "v1-local-operation", value: "" },
-	};
-};
-
-/**
- * the device in the index, `undefined` when it isn't there or can't be
- * reached. `signal` gives up early, e.g. a page that has a fallback
- */
-export const getIndexDeviceOrNothing = (
-	deviceId: string,
-	signal?: AbortSignal,
-): Promise<IndexEntityDeviceDetailed | undefined> =>
-	getIndexDevice(deviceId, signal).then(
-		(device) => device?.body,
-		(error: unknown) => {
-			console.error(error);
-			return undefined;
-		},
-	);
-
-/**
- * the editable traits of a device with their current values, keyed by trait
- * id like the declarations. `facts` stand in when the index doesn't know the
- * device. `indexed` is the device as already read from the index, if it was
- */
-export const getDeviceEditFields = async (
-	deviceId: string,
-	facts?: DeviceFacts,
-	indexed?: { device: IndexEntityDeviceDetailed | undefined },
-): Promise<IoDeviceEditField[]> => {
-	const device =
-		typeof indexed !== "undefined"
-			? indexed.device
-			: await getIndexDeviceOrNothing(deviceId);
-	const fields =
-		typeof device !== "undefined"
-			? fromIndex(device)
-			: typeof facts !== "undefined"
-				? await fromFacts(facts)
-				: undefined;
-
-	return typeof fields !== "undefined"
-		? EDITABLE_TRAITS.flatMap((id) => {
-				const field = fields[id];
-				if (typeof field === "undefined") {
-					return [];
-				}
-				// no `label: undefined` in the page's json
-				return [JSON.parse(JSON.stringify(field)) as IoDeviceEditField];
-			})
-		: [];
+	return EDITABLE_TRAITS.flatMap((id) => fields[id] ?? []);
 };

@@ -69,13 +69,13 @@ export type GitHubFile = {
 };
 
 export type GitHubPullRequestDraft = {
-	/** in the fork, reused when the same change is proposed again */
+	/** a new branch in the fork */
 	branch: string;
 	title: string;
 	body: string;
 	/** commit message */
 	message: string;
-	files: readonly GitHubFile[];
+	file: GitHubFile;
 };
 
 export type GitHubContributionOptions = {
@@ -95,11 +95,11 @@ const Ref = z.object({ object: z.object({ sha: z.string() }) });
 const Content = z.object({ sha: z.string() });
 const PullRequest = z.object({ html_url: z.url() });
 
+/** each segment encoded, `a/b` stays two segments */
 const path = (...segments: string[]) =>
-	segments.map((segment) => encodeURIComponent(segment)).join("/");
-
-const filePath = (value: string) =>
-	value.split("/").map(encodeURIComponent).join("/");
+	segments
+		.flatMap((segment) => segment.split("/").map(encodeURIComponent))
+		.join("/");
 
 const base64 = (value: string): string =>
 	btoa(
@@ -113,11 +113,12 @@ export class GitHubContribution {
 	private readonly _wait: (ms: number) => Promise<void>;
 	private _prepared:
 		| Promise<{
-				login: string;
 				fork: GitHubRepository;
 				base: { branch: string; sha: string };
 		  }>
 		| undefined;
+	/** an older fork catches up with upstream once, for all pull requests */
+	private _synced: Promise<unknown> | undefined;
 
 	constructor(private readonly options: GitHubContributionOptions) {
 		this._fetch = options.fetch ?? fetch;
@@ -133,7 +134,7 @@ export class GitHubContribution {
 		method: string,
 		resource: string,
 		body?: unknown,
-	): Promise<{ status: number; json: unknown }> {
+	): Promise<{ json: unknown }> {
 		const response = await this._fetch(`${API_ENDPOINT}/${resource}`, {
 			method,
 			headers: {
@@ -153,7 +154,7 @@ export class GitHubContribution {
 			throw new GitHubApiError(method, resource, response.status, text);
 		}
 
-		return { status: response.status, json: text ? JSON.parse(text) : null };
+		return { json: text ? JSON.parse(text) : null };
 	}
 
 	private _repo(repository: GitHubRepository, ...rest: string[]): string {
@@ -167,26 +168,11 @@ export class GitHubContribution {
 			const repository = Repository.parse(
 				(await this._request("GET", this._repo(upstream))).json,
 			);
-			// answers with the existing fork when there is one. a token without
-			// `public_repo` gets 403 or 404 here, signing in again grants it
+			// answers with the existing fork when there is one
 			const fork = Repository.parse(
 				(
 					await this._request("POST", this._repo(upstream, "forks"), {
 						default_branch_only: true,
-					}).catch((error: unknown) => {
-						if (
-							error instanceof GitHubApiError &&
-							!error.permission &&
-							(error.status === 403 || error.status === 404)
-						) {
-							throw new GitHubApiError(
-								error.method,
-								error.path,
-								401,
-								error.received,
-							);
-						}
-						throw error;
 					})
 				).json,
 			);
@@ -197,14 +183,13 @@ export class GitHubContribution {
 						this._repo(
 							upstream,
 							"git/ref/heads",
-							filePath(repository.default_branch),
+							path(repository.default_branch),
 						),
 					)
 				).json,
 			);
 
 			return {
-				login: fork.owner.login,
 				fork: { owner: fork.owner.login, name: fork.name },
 				base: { branch: repository.default_branch, sha: head.object.sha },
 			};
@@ -216,52 +201,32 @@ export class GitHubContribution {
 		return this._prepared;
 	}
 
-	private async _existingPullRequest(
-		login: string,
-		branch: string,
-	): Promise<string | undefined> {
-		const query = new URLSearchParams({
-			head: `${login}:${branch}`,
-			state: "open",
-		});
-		const { json } = await this._request(
-			"GET",
-			`${this._repo(this.options.upstream, "pulls")}?${query}`,
-		);
-		return z.array(PullRequest).parse(json)[0]?.html_url;
-	}
-
-	/** points the branch at the upstream head, `false` when it already exists */
+	/** points a new branch at the upstream head */
 	private async _createBranch(
 		fork: GitHubRepository,
 		branch: string,
 		base: { branch: string; sha: string },
-	): Promise<boolean> {
-		const { sha } = base;
+	): Promise<void> {
 		let synced = false;
 		for (let attempt = 1; ; attempt++) {
 			try {
 				await this._request("POST", this._repo(fork, "git/refs"), {
 					ref: `refs/heads/${branch}`,
-					sha,
+					sha: base.sha,
 				});
-				return true;
+				return;
 			} catch (error) {
 				if (!(error instanceof GitHubApiError)) {
 					throw error;
 				}
-				if (
-					error.status === 422 &&
-					/already exists/i.test(error.received ?? "")
-				) {
-					return false;
-				}
 				// an older fork may not have the upstream head yet
 				if (error.status === 422 && !synced) {
 					synced = true;
-					await this._request("POST", this._repo(fork, "merge-upstream"), {
-						branch: base.branch,
-					});
+					await (this._synced ??= this._request(
+						"POST",
+						this._repo(fork, "merge-upstream"),
+						{ branch: base.branch },
+					));
 					continue;
 				}
 				// the fork is still being created
@@ -283,7 +248,7 @@ export class GitHubContribution {
 		file: GitHubFile,
 		message: string,
 	): Promise<void> {
-		const resource = this._repo(fork, "contents", filePath(file.path));
+		const resource = this._repo(fork, "contents", path(file.path));
 		let sha: string | undefined;
 		try {
 			const { json } = await this._request(
@@ -305,49 +270,22 @@ export class GitHubContribution {
 		});
 	}
 
-	/** the pull request's url; proposing the same change again answers with the open one */
+	/** the pull request's url */
 	async open(draft: GitHubPullRequestDraft): Promise<string> {
-		const { login, fork, base } = await this.prepare();
-
-		const created = await this._createBranch(fork, draft.branch, base);
-		if (!created) {
-			const existing = await this._existingPullRequest(login, draft.branch);
-			if (typeof existing !== "undefined") {
-				return existing;
-			}
-			// left over from an attempt that didn't get to the pull request
-			await this._request(
-				"PATCH",
-				this._repo(fork, "git/refs/heads", filePath(draft.branch)),
-				{ sha: base.sha, force: true },
-			);
-		}
-
-		for (const file of draft.files) {
-			await this._writeFile(fork, draft.branch, file, draft.message);
-		}
-
-		try {
-			const { json } = await this._request(
-				"POST",
-				this._repo(this.options.upstream, "pulls"),
-				{
-					title: draft.title,
-					body: draft.body,
-					head: `${login}:${draft.branch}`,
-					base: base.branch,
-					maintainer_can_modify: true,
-				},
-			);
-			return PullRequest.parse(json).html_url;
-		} catch (error) {
-			if (error instanceof GitHubApiError && error.status === 422) {
-				const existing = await this._existingPullRequest(login, draft.branch);
-				if (typeof existing !== "undefined") {
-					return existing;
-				}
-			}
-			throw error;
-		}
+		const { fork, base } = await this.prepare();
+		await this._createBranch(fork, draft.branch, base);
+		await this._writeFile(fork, draft.branch, draft.file, draft.message);
+		const { json } = await this._request(
+			"POST",
+			this._repo(this.options.upstream, "pulls"),
+			{
+				title: draft.title,
+				body: draft.body,
+				head: `${fork.owner}:${draft.branch}`,
+				base: base.branch,
+				maintainer_can_modify: true,
+			},
+		);
+		return PullRequest.parse(json).html_url;
 	}
 }

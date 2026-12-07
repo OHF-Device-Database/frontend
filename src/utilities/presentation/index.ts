@@ -35,7 +35,6 @@ import {
 	Search,
 	Speaker,
 	Sprout,
-	Star,
 	Sun,
 	Thermometer,
 	ToggleRight,
@@ -180,7 +179,6 @@ const PRESENTATION_GENERIC = {
 	imagePlus: renderable(ImagePlus),
 	undo: renderable(Undo2),
 	logIn: renderable(LogIn),
-	star: renderable(Star),
 } as const;
 
 export const device = {

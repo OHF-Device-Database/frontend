@@ -6,13 +6,15 @@ import {
 	proposalMode,
 	ProposalPermissionError,
 	ProposalSessionError,
-	ProposalsUnavailableError,
 	submitProposals,
-	traitFiles,
+	traitFile,
 	traitSource,
 } from "../src/io/contribution";
 import { getIndexTraits } from "../src/io/index-api";
-import { parseRepository } from "../src/io/vendor/github/contribution";
+import {
+	GitHubApiError,
+	parseRepository,
+} from "../src/io/vendor/github/contribution";
 import type { IoProposalChange } from "../src/io/proposal";
 
 const env = vi.hoisted(() => ({ PROPOSALS_MOCK: false }));
@@ -67,79 +69,50 @@ describe("traitSource", () => {
 	});
 });
 
-describe("traitFiles", () => {
+describe("traitFile", () => {
 	const source = { kind: "community" } as const;
+	const file = async (trait: string, value: string) =>
+		traitFile(await definition(trait), HUE_BRIDGE_PRO, value, source);
 
 	test("writes a value next to the others", async (t) => {
-		const files = traitFiles(
-			await definition("v1-name"),
-			HUE_BRIDGE_PRO,
-			"Hue Bridge Pro",
-			source,
-		);
-		t.expect(files.map(({ path }) => path)).toEqual([`${DIR}/v1-name.json`]);
-		t.expect(files[0]?.content).toBe(
-			'{\n  "value": "Hue Bridge Pro",\n  "source": {\n    "kind": "community"\n  }\n}\n',
-		);
+		t.expect(await file("v1-name", "Hue Bridge Pro")).toEqual({
+			path: `${DIR}/v1-name.json`,
+			content:
+				'{\n  "value": "Hue Bridge Pro",\n  "source": {\n    "kind": "community"\n  }\n}\n',
+		});
+	});
+
+	test("writes a toggle as a boolean", async (t) => {
+		const { content } = await file("v1-local-operation", "false");
+		t.expect(parsed(content)).toEqual({ value: false, source });
 	});
 
 	test("links entities", async (t) => {
-		const [file] = traitFiles(
-			await definition("v1-brand"),
-			HUE_BRIDGE_PRO,
+		const { content } = await file(
+			"v1-brand",
 			"edff7924-c276-558f-b9b3-b287d677999d",
-			source,
 		);
-		t.expect(parsed(file?.content)).toEqual({
+		t.expect(parsed(content)).toEqual({
 			link: "entity:brand:edff7924-c276-558f-b9b3-b287d677999d",
 			source,
 		});
 	});
 
-	test("writes a whole list in order, one file of links", async (t) => {
-		const files = traitFiles(
-			await definition("v1-categories"),
-			HUE_BRIDGE_PRO,
+	test("writes a whole list in order, the main one first", async (t) => {
+		const { path, content } = await file(
+			"v1-categories",
 			"smart-home-hub,lighting",
-			source,
 		);
-		t.expect(files.map(({ path, content }) => [path, parsed(content)])).toEqual(
-			[
-				[
-					`${DIR}/v1-categories.json`,
-					{
-						links: [
-							"entity:category:smart-home-hub",
-							"entity:category:lighting",
-						],
-						source,
-					},
-				],
-			],
-		);
-	});
-
-	test("writes a reordered list as it is, the main one first", async (t) => {
-		const files = traitFiles(
-			await definition("v1-categories"),
-			HUE_BRIDGE_PRO,
-			"device-tracker,networking",
-			source,
-		);
-		t.expect(parsed(files[0]?.content)).toEqual({
-			links: ["entity:category:device-tracker", "entity:category:networking"],
+		t.expect(path).toBe(`${DIR}/v1-categories.json`);
+		t.expect(parsed(content)).toEqual({
+			links: ["entity:category:smart-home-hub", "entity:category:lighting"],
 			source,
 		});
 	});
 
 	test("writes a list of one", async (t) => {
-		const files = traitFiles(
-			await definition("v1-categories"),
-			HUE_BRIDGE_PRO,
-			"lighting",
-			source,
-		);
-		t.expect(parsed(files[0]?.content)).toEqual({
+		const { content } = await file("v1-categories", "lighting");
+		t.expect(parsed(content)).toEqual({
 			links: ["entity:category:lighting"],
 			source,
 		});
@@ -154,16 +127,10 @@ describe("deviceDirectory", () => {
 });
 
 describe("branchName", () => {
-	test("is the same for the same change only", async (t) => {
-		const files = [{ path: "a.json", content: "1" }];
-		const name = await branchName(HUE_BRIDGE_PRO, "v1-name", files);
+	test("is new for every proposal", (t) => {
+		const name = branchName(HUE_BRIDGE_PRO, "v1-name");
 		t.expect(name).toMatch(/^58218caf-v1-name-[0-9a-f]{8}$/);
-		t.expect(await branchName(HUE_BRIDGE_PRO, "v1-name", files)).toBe(name);
-		t.expect(
-			await branchName(HUE_BRIDGE_PRO, "v1-name", [
-				{ path: "a.json", content: "2" },
-			]),
-		).not.toBe(name);
+		t.expect(branchName(HUE_BRIDGE_PRO, "v1-name")).not.toBe(name);
 	});
 });
 
@@ -188,7 +155,6 @@ const fakeGitHub = (
 	options: {
 		forkReadyAfter?: number;
 		existingFiles?: Record<string, string>;
-		existingBranches?: Record<string, string>;
 		failPut?: string;
 		status?: number;
 		forkStatus?: number;
@@ -197,13 +163,7 @@ const fakeGitHub = (
 	} = {},
 ) => {
 	const calls: Call[] = [];
-	const branches = new Map(Object.entries(options.existingBranches ?? {}));
-	const pulls: { head: string; url: string }[] = [];
-	for (const [branch, url] of branches) {
-		if (url !== "") {
-			pulls.push({ head: `contributor:${branch}`, url });
-		}
-	}
+	let pulls = 0;
 	let refAttempts = 0;
 	let synced = !options.staleFork;
 
@@ -261,20 +221,10 @@ const fakeGitHub = (
 					reply(422, { message: "Object does not exist" }),
 				);
 			}
-			const ref = (body as { ref: string }).ref.replace("refs/heads/", "");
-			if (branches.has(ref)) {
-				return Promise.resolve(
-					reply(422, { message: "Reference already exists" }),
-				);
-			}
-			branches.set(ref, "");
 			return Promise.resolve(reply(201, {}));
 		}
 		if (route === "POST /repos/contributor/data/merge-upstream") {
 			synced = true;
-			return Promise.resolve(reply(200, {}));
-		}
-		if (route.startsWith("PATCH /repos/contributor/data/git/refs/heads/")) {
 			return Promise.resolve(reply(200, {}));
 		}
 		if (route.startsWith("GET /repos/contributor/data/contents/")) {
@@ -299,20 +249,11 @@ const fakeGitHub = (
 			return Promise.resolve(reply(201, {}));
 		}
 		if (route === "POST /repos/upstream/data/pulls") {
-			const { head } = body as { head: string };
-			const url = `https://github.com/upstream/data/pull/${pulls.length + 1}`;
-			pulls.push({ head, url });
-			return Promise.resolve(reply(201, { html_url: url }));
-		}
-		if (route === "GET /repos/upstream/data/pulls") {
-			const head = url.searchParams.get("head");
+			pulls++;
 			return Promise.resolve(
-				reply(
-					200,
-					pulls
-						.filter((pull) => pull.head === head)
-						.map(({ url }) => ({ html_url: url })),
-				),
+				reply(201, {
+					html_url: `https://github.com/upstream/data/pull/${pulls}`,
+				}),
 			);
 		}
 		return Promise.resolve(reply(500, { message: `unexpected ${route}` }));
@@ -334,6 +275,7 @@ const submit = (
 			deviceId,
 			token: "gho_contributor",
 			changes,
+			deviceName: "Hue Bridge (BSB003)",
 			pageUrl: `https://example.com/devices/${deviceId}`,
 		},
 		{
@@ -376,32 +318,13 @@ describe("submitProposals", () => {
 			failed: [],
 		});
 
-		const [name, connection] = await Promise.all([
-			branchName(HUE_BRIDGE_PRO, "v1-name", [
-				{
-					path: `${DIR}/v1-name.json`,
-					content: `${JSON.stringify(
-						{
-							value: "Hue Bridge Pro (BSB003)",
-							source: { kind: "community", url: "https://example.com/box" },
-						},
-						null,
-						2,
-					)}\n`,
-				},
-			]),
-			branchName(HUE_BRIDGE_PRO, "v1-local-operation", [
-				{
-					path: `${DIR}/v1-local-operation.json`,
-					content: `${JSON.stringify(
-						// toggles are booleans in the data
-						{ value: false, source: { kind: "community" } },
-						null,
-						2,
-					)}\n`,
-				},
-			]),
-		]);
+		const branchOf = (file: string) =>
+			(
+				github.calls.find((c) => c.method === "PUT" && c.path.includes(file))
+					?.body as { branch: string }
+			).branch;
+		const name = branchOf("v1-name.json");
+		const connection = branchOf("v1-local-operation.json");
 		if (process.env["TRACE"]) {
 			console.log(trace(github.calls).join("\n"));
 		}
@@ -486,42 +409,6 @@ describe("submitProposals", () => {
 		).toHaveLength(3);
 	});
 
-	test("answers with the open pull request when the change was proposed before", async (t) => {
-		const files = traitFiles(
-			await definition("v1-name"),
-			HUE_BRIDGE_PRO,
-			"Hue Bridge Pro",
-			{ kind: "community" },
-		);
-		const branch = await branchName(HUE_BRIDGE_PRO, "v1-name", files);
-		const github = fakeGitHub({
-			existingBranches: { [branch]: "https://github.com/upstream/data/pull/7" },
-		});
-		const result = await submit(github, [change("v1-name", "Hue Bridge Pro")]);
-		t.expect(result.proposals[0]?.url).toBe(
-			"https://github.com/upstream/data/pull/7",
-		);
-		t.expect(trace(github.calls).some((call) => call.startsWith("PUT"))).toBe(
-			false,
-		);
-	});
-
-	test("resets a branch left without a pull request", async (t) => {
-		const files = traitFiles(
-			await definition("v1-name"),
-			HUE_BRIDGE_PRO,
-			"Hue Bridge Pro",
-			{ kind: "community" },
-		);
-		const branch = await branchName(HUE_BRIDGE_PRO, "v1-name", files);
-		const github = fakeGitHub({ existingBranches: { [branch]: "" } });
-		const result = await submit(github, [change("v1-name", "Hue Bridge Pro")]);
-		t.expect(result.proposals).toHaveLength(1);
-		t.expect(trace(github.calls)).toContain(
-			`PATCH /repos/contributor/data/git/refs/heads/${branch}`,
-		);
-	});
-
 	test("proposes a list of categories in one pull request", async (t) => {
 		const github = fakeGitHub();
 		await submit(
@@ -576,32 +463,23 @@ describe("submitProposals", () => {
 		vi.restoreAllMocks();
 	});
 
-	test("a token without the scope fails the submit as a session", async (t) => {
-		const github = fakeGitHub({ forkStatus: 404 });
-		vi.spyOn(console, "warn").mockImplementation(() => {});
+	test("a fork github refuses otherwise isn't a session problem", async (t) => {
+		const github = fakeGitHub({ forkStatus: 403, forkMessage: "rate limit" });
 		await t
 			.expect(submit(github, [change("v1-name", "Hue Bridge Pro")]))
-			.rejects.toBeInstanceOf(ProposalSessionError);
+			.rejects.toBeInstanceOf(GitHubApiError);
 	});
 
-	test("syncs an older fork that lacks the upstream head", async (t) => {
+	test("syncs an older fork once for all traits", async (t) => {
 		const github = fakeGitHub({ staleFork: true });
-		const result = await submit(github, [change("v1-name", "Hue Bridge Pro")]);
+		const result = await submit(github, [
+			change("v1-name", "Hue Bridge Pro"),
+			change("v1-local-operation", "false"),
+		]);
 		t.expect(result.failed).toEqual([]);
-		t.expect(trace(github.calls)).toContain(
-			"POST /repos/contributor/data/merge-upstream",
-		);
-	});
-
-	test("opens nothing for a device the index doesn't know", async (t) => {
-		const github = fakeGitHub();
-		const result = await submit(
-			github,
-			[change("v1-name", "Hue Bridge Pro")],
-			"00000000-0000-4000-8000-000000000000",
-		);
-		t.expect(result).toEqual({ proposals: [], failed: ["v1-name"] });
-		t.expect(github.calls).toEqual([]);
+		t.expect(
+			trace(github.calls).filter((call) => call.endsWith("/merge-upstream")),
+		).toHaveLength(1);
 	});
 
 	test("a rejected session fails the submit", async (t) => {
@@ -618,30 +496,13 @@ describe("submitProposals", () => {
 			deviceId: HUE_BRIDGE_PRO,
 			token: "gho_contributor",
 			changes: [change("v1-name", "Hue Bridge Pro")],
+			deviceName: "Hue Bridge (BSB003)",
 		});
 		t.expect(result.proposals[0]?.url).toMatch(
 			/^https:\/\/example\.com\/mock-pull-request\/58218caf-v1-name-/,
 		);
 		t.expect(fetch).not.toHaveBeenCalled();
 		vi.unstubAllGlobals();
-	});
-
-	test("refuses without a data repository in a build", async (t) => {
-		vi.stubEnv("DEV", false);
-		const fetch = vi.fn<typeof globalThis.fetch>();
-		vi.stubGlobal("fetch", fetch);
-		await t
-			.expect(
-				submitProposals({
-					deviceId: HUE_BRIDGE_PRO,
-					token: "gho_contributor",
-					changes: [change("v1-name", "Hue Bridge Pro")],
-				}),
-			)
-			.rejects.toBeInstanceOf(ProposalsUnavailableError);
-		t.expect(fetch).not.toHaveBeenCalled();
-		vi.unstubAllGlobals();
-		vi.unstubAllEnvs();
 	});
 });
 

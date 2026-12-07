@@ -168,41 +168,6 @@ describe("validatePhotos", () => {
 	});
 });
 
-describe("validatePhotos (limits)", () => {
-	const LIMITS = { types: ["image/jpeg", "image/png"], maxBytes: 100 };
-	const SLOTS: ValidationPhotoSlot[] = [{ constrained: false }];
-
-	test("accepts photos within the limits", (t) => {
-		t.expect(
-			validatePhotos(
-				[{ type: "image/png", size: 100, category: "packshot" }],
-				SLOTS,
-				LIMITS,
-			),
-		).toEqual([]);
-	});
-
-	test("rejects types outside the list", (t) => {
-		t.expect(
-			validatePhotos(
-				[{ type: "image/gif", size: 10, category: "packshot" }],
-				SLOTS,
-				LIMITS,
-			),
-		).toEqual([{ code: "photo-type", slot: 0 }]);
-	});
-
-	test("rejects photos that are too large", (t) => {
-		t.expect(
-			validatePhotos(
-				[{ type: "image/jpeg", size: 101, category: "packshot" }],
-				SLOTS,
-				LIMITS,
-			),
-		).toEqual([{ code: "photo-size", slot: 0, maxBytes: 100 }]);
-	});
-});
-
 describe("validateField", () => {
 	test("checks text against its pattern and never unsets", (t) => {
 		const declaration = { type: "text", pattern: NAME } as const;

@@ -79,16 +79,10 @@ describe("declarationOf", () => {
 		id: "v1-width-mm",
 		url: "https://example.com/traits/device/v1-width-mm",
 		entity: "device" as const,
-		type: "picker",
-		resource: "none",
-		options: [{ id: "a" }],
+		type: "text",
 		translations: {
-			en: { label: "Width", options: { a: { title: "A" } }, revision: "r" },
-			de: {
-				label: "Breite",
-				options: { a: { title: "A-de" } },
-				revision: "r",
-			},
+			en: { label: "Width", revision: "r" },
+			de: { label: "Breite", revision: "r" },
 		},
 		revision: "r",
 	};

@@ -1,6 +1,6 @@
 import { deviceLocalOperation } from "../io/proposal";
 import { Unknown } from "../types/unknown";
-import type { IndexEntityDeviceDetailed } from "../io/index-api";
+import type { IndexEntityDevice } from "../io/index-api";
 import type { DeviceConnectivityId } from "../types/device";
 
 /**
@@ -11,7 +11,7 @@ import type { DeviceConnectivityId } from "../types/device";
  * connectivity, the heuristic the trait was first filled from
  */
 export const deviceLocalState = (
-	indexed: Pick<IndexEntityDeviceDetailed, "traits"> | undefined,
+	indexed: Pick<IndexEntityDevice, "traits"> | undefined,
 	connectivity: DeviceConnectivityId | Unknown,
 ): DeviceConnectivityId | Unknown => {
 	if (typeof indexed === "undefined") {

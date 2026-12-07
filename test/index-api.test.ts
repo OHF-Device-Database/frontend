@@ -3,10 +3,8 @@ import { describe, test, vi } from "vitest";
 import {
 	entityName,
 	getIndexBrands,
-	getIndexCategories,
 	getIndexDevice,
 	getIndexDimensions,
-	getIndexTrait,
 	getIndexTraits,
 	traitResource,
 	traitValue,
@@ -41,7 +39,6 @@ describe("index client against the mock", () => {
 		const brand = traitValue(device?.body.traits["v1-brand"]);
 		t.expect(brand).toMatchObject({ id: SIGNIFY, kind: "entity-brand" });
 		t.expect(entityName(brand as { id: string })).toBe("Signify");
-		t.expect(device?.body.derived.integration.domain).toBe("hue");
 		t.expect(device?.caching["cache-control"]?.maxAge).toBe(1800);
 	});
 
@@ -57,12 +54,9 @@ describe("index client against the mock", () => {
 			"v1-categories",
 			"v1-local-operation",
 		]);
-		const parent = await getIndexTrait("category", "v1-parent");
-		t.expect(parent?.body.resource).toEqual({
-			type: "internal",
-			id: "entity-category",
-		});
-		t.expect(parent && traitResource(parent.body)).toBe("entity-category");
+		const { traits: categoryTraits } = await getIndexTraits("category");
+		const parent = categoryTraits.find(({ id }) => id === "v1-parent");
+		t.expect(parent && traitResource(parent)).toBe("entity-category");
 	});
 
 	test("reads both resource formats as one id", (t) => {
@@ -85,12 +79,6 @@ describe("index client against the mock", () => {
 		).toEqual(["Signify"]);
 	});
 
-	test("filters categories by parent", async (t) => {
-		const { items } = await getIndexCategories({ parent: "lighting" });
-		t.expect(items.map(({ id }) => id)).toContain("bulb");
-		t.expect(items.every(({ id }) => id !== "lighting")).toBe(true);
-	});
-
 	test("counts devices per brand", async (t) => {
 		const { dimensions } = await getIndexDimensions("device", {
 			select: ["v1-brand"],
@@ -111,8 +99,11 @@ describe("index client against the mock", () => {
 });
 
 describe("getDeviceEditFields", () => {
+	const fieldsOf = async (id: string) =>
+		getDeviceEditFields((await getIndexDeviceOrNothing(id))!);
+
 	test("reads the editable traits from the index", async (t) => {
-		t.expect(await getDeviceEditFields(HUE_BRIDGE_PRO)).toEqual([
+		t.expect(await fieldsOf(HUE_BRIDGE_PRO)).toEqual([
 			{ id: "v1-brand", value: SIGNIFY, label: "Signify" },
 			{ id: "v1-categories", value: "lighting", label: "Lighting" },
 			{ id: "v1-name", value: "Hue Bridge (BSB003)" },
@@ -121,9 +112,7 @@ describe("getDeviceEditFields", () => {
 	});
 
 	test("reads every category in order, the main one first", async (t) => {
-		const fields = await getDeviceEditFields(
-			"58eb2152-f75a-40c8-9ea0-f8591c97f20e",
-		);
+		const fields = await fieldsOf("58eb2152-f75a-40c8-9ea0-f8591c97f20e");
 		t.expect(fields.find(({ id }) => id === "v1-categories")).toEqual({
 			id: "v1-categories",
 			value: "entertainment,speaker",
@@ -132,14 +121,14 @@ describe("getDeviceEditFields", () => {
 	});
 
 	test("reads a device that needs the cloud", async (t) => {
-		const fields = await getDeviceEditFields(DEEBOT);
+		const fields = await fieldsOf(DEEBOT);
 		t.expect(fields.find(({ id }) => id === "v1-local-operation")).toEqual({
 			id: "v1-local-operation",
 			value: "false",
 		});
 	});
 
-	test("gives up on the index when asked to, the page falls back", async (t) => {
+	test("gives up on the index when asked to", async (t) => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		t.expect(
 			await getIndexDeviceOrNothing(HUE_BRIDGE_PRO, AbortSignal.abort()),
@@ -148,31 +137,14 @@ describe("getDeviceEditFields", () => {
 	});
 
 	test("leaves local operation empty when the device has no value", async (t) => {
-		const fields = await getDeviceEditFields(HUE_BRIDGE_PRO, undefined, {
-			device: {
-				...(await getIndexDeviceOrNothing(HUE_BRIDGE_PRO))!,
-				traits: {},
-			},
+		const fields = getDeviceEditFields({
+			...(await getIndexDeviceOrNothing(HUE_BRIDGE_PRO))!,
+			traits: {},
 		});
 		t.expect(fields.find(({ id }) => id === "v1-local-operation")).toEqual({
 			id: "v1-local-operation",
 			value: "",
 		});
-	});
-
-	test("falls back to the page's facts for a device the index doesn't know", async (t) => {
-		t.expect(
-			await getDeviceEditFields("not-indexed", {
-				name: "Bulb",
-				manufacturer: "Signify",
-				category: { id: "bulb", label: "Bulb" },
-			}),
-		).toEqual([
-			{ id: "v1-brand", value: SIGNIFY, label: "Signify" },
-			{ id: "v1-categories", value: "bulb", label: "Bulb" },
-			{ id: "v1-name", value: "Bulb" },
-			{ id: "v1-local-operation", value: "" },
-		]);
 	});
 });
 

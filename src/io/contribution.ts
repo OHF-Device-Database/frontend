@@ -1,13 +1,8 @@
 import { DATA_REPOSITORY, PROPOSALS_MOCK } from "astro:env/server";
 
 import { parseList } from "../utilities/list-value";
-import {
-	entityName,
-	getIndexDevice,
-	getIndexTraits,
-	traitResource,
-} from "./index-api";
-import { DATA_LANGUAGE, dataTranslation } from "./language";
+import { getIndexTraits, traitResource } from "./index-api";
+import { dataTranslation } from "./language";
 import {
 	GitHubApiError,
 	GitHubContribution,
@@ -15,8 +10,8 @@ import {
 } from "./vendor/github/contribution";
 import type { IndexTraitDefinition } from "./index-api";
 import type {
-	IoProposal,
 	IoProposalChange,
+	IoProposalsResponse,
 	IoProposalSubmission,
 } from "./proposal";
 import type {
@@ -46,14 +41,6 @@ export const proposalMode = (repository = DATA_REPOSITORY): ProposalMode => {
 	}
 	return import.meta.env.DEV || PROPOSALS_MOCK ? "mock" : "unavailable";
 };
-
-/** no data repository to open pull requests against, see {@link proposalMode} */
-export class ProposalsUnavailableError extends Error {
-	constructor() {
-		super("proposals unavailable");
-		Object.setPrototypeOf(this, ProposalsUnavailableError.prototype);
-	}
-}
 
 /** the contributor's session can't open pull requests, signing in again helps */
 export class ProposalSessionError extends Error {
@@ -129,97 +116,52 @@ const LINKED_ENTITIES: Record<string, string> = {
 const fileContent = (value: object): string =>
 	`${JSON.stringify(value, null, 2)}\n`;
 
-const typed = (definition: IndexTraitDefinition, value: string): unknown => {
-	switch (definition.type) {
-		case "toggle":
-			return value === "true";
-		case "number":
-			return Number(value);
-		default:
-			return value;
-	}
-};
+const typed = (definition: IndexTraitDefinition, value: string): unknown =>
+	definition.type === "toggle" ? value === "true" : value;
 
 /**
- * the files a trait's new value is written to, in the repository's layout
+ * the file a trait's new value is written to, in the repository's layout
  * (its README): `<trait>.json` with `{ value, source }`, or `{ link, source }`
- * for entities; a list (`pattern.multiple`) is one `<trait>.json` holding
- * `values` or `links` in order, written whole from the comma-joined value
- * (utilities/list-value); translated traits are folders of `<language>.json`
+ * for entities; a list (`pattern.multiple`) holds `values` or `links` in
+ * order, written whole from the comma-joined value (utilities/list-value)
  */
-export const traitFiles = (
+export const traitFile = (
 	definition: IndexTraitDefinition,
 	deviceId: string,
 	value: string,
 	source: TraitSource,
-): GitHubFile[] => {
-	const dir = `${deviceDirectory(deviceId)}/${definition.id}`;
+): GitHubFile => {
 	const linkedKind = LINKED_ENTITIES[traitResource(definition) ?? ""];
-	const link = (target: string) => `entity:${linkedKind}:${target}`;
-	const item = (target: string) =>
-		fileContent(
-			typeof linkedKind !== "undefined"
-				? { link: link(target), source }
-				: { value: typed(definition, target), source },
-		);
-
-	if (definition.pattern?.["multiple"] === true) {
-		const items = parseList(value);
-		return [
-			{
-				path: `${dir}.json`,
-				content: fileContent(
-					typeof linkedKind !== "undefined"
-						? { links: items.map(link), source }
-						: {
-								values: items.map((target) => typed(definition, target)),
-								source,
-							},
-				),
-			},
-		];
-	}
-	if (definition["translated"] === true) {
-		return [{ path: `${dir}/${DATA_LANGUAGE}.json`, content: item(value) }];
-	}
-	return [{ path: `${dir}.json`, content: item(value) }];
+	const one = (target: string): unknown =>
+		typeof linkedKind !== "undefined"
+			? `entity:${linkedKind}:${target}`
+			: typed(definition, target);
+	const multiple = definition.pattern?.["multiple"] === true;
+	const key = `${typeof linkedKind !== "undefined" ? "link" : "value"}${multiple ? "s" : ""}`;
+	return {
+		path: `${deviceDirectory(deviceId)}/${definition.id}.json`,
+		content: fileContent({
+			[key]: multiple ? parseList(value).map(one) : one(value),
+			source,
+		}),
+	};
 };
 
-const hash = async (value: string): Promise<string> =>
-	Array.from(
-		new Uint8Array(
-			await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)),
-		),
-		(byte) => byte.toString(16).padStart(2, "0"),
-	)
-		.join("")
-		.slice(0, 8);
-
-/**
- * `<device id prefix>-<trait>-<content hash>`: the same change maps to the
- * same branch, so proposing it twice finds the open pull request
- */
-export const branchName = async (
-	deviceId: string,
-	trait: string,
-	files: readonly GitHubFile[],
-): Promise<string> =>
-	`${deviceId.slice(0, 8)}-${trait}-${await hash(
-		JSON.stringify([deviceId, trait, files]),
-	)}`;
+/** `<device id prefix>-<trait>-<random>`, a new branch for every proposal */
+export const branchName = (deviceId: string, trait: string): string =>
+	`${deviceId.slice(0, 8)}-${trait}-${crypto.randomUUID().slice(0, 8)}`;
 
 const label = (definition: IndexTraitDefinition): string =>
 	dataTranslation(definition.translations)?.label ?? definition.id;
 
-export const pullRequestDraft = async (params: {
+export const pullRequestDraft = (params: {
 	definition: IndexTraitDefinition;
 	deviceId: string;
 	deviceName: string;
 	change: IoProposalChange;
-	files: readonly GitHubFile[];
 	pageUrl?: string | undefined;
-}): Promise<GitHubPullRequestDraft> => {
-	const { definition, deviceId, deviceName, change, files, pageUrl } = params;
+}): GitHubPullRequestDraft => {
+	const { definition, deviceId, deviceName, change, pageUrl } = params;
 	const title = `Change ${label(definition).toLowerCase()} of ${deviceName}`;
 	const body = [
 		`Proposed on the device page${typeof pageUrl !== "undefined" ? `: ${pageUrl}` : "."}`,
@@ -228,15 +170,18 @@ export const pullRequestDraft = async (params: {
 	].join("\n\n");
 
 	return {
-		branch: await branchName(deviceId, definition.id, files),
+		branch: branchName(deviceId, definition.id),
 		title,
 		body,
 		message: title,
-		files,
+		file: traitFile(
+			definition,
+			deviceId,
+			change.value,
+			traitSource(change.source),
+		),
 	};
 };
-
-export type ProposalResult = { proposals: IoProposal[]; failed: string[] };
 
 type SubmitOptions = {
 	/** `owner/name`, `DATA_REPOSITORY` when not given */
@@ -245,34 +190,32 @@ type SubmitOptions = {
 	github?: Pick<GitHubContributionOptions, "fetch" | "wait">;
 };
 
+/** a session github rejects fails the whole submit, the user has to act */
+const rejected = (error: unknown): Error | undefined => {
+	if (
+		!(error instanceof GitHubApiError) ||
+		!(error.session || error.permission)
+	) {
+		return undefined;
+	}
+	warnSession(error);
+	return error.permission
+		? new ProposalPermissionError()
+		: new ProposalSessionError();
+};
+
 /**
  * one pull request per change, opened side by side once the fork is ready. a
  * change that fails is reported in `failed` while the others go through; a
- * session GitHub rejects fails the whole submit with {@link ProposalSessionError}
+ * session GitHub rejects fails the whole submit with {@link ProposalSessionError}.
+ * without a data repository the links are made up, see {@link proposalMode}
  */
 export const submitProposals = async (
 	{ deviceId, token, changes, deviceName, pageUrl }: IoProposalSubmission,
 	options: SubmitOptions = {},
-): Promise<ProposalResult> => {
-	const mode = proposalMode(options.repository ?? DATA_REPOSITORY);
-	if (mode === "unavailable") {
-		throw new ProposalsUnavailableError();
-	}
-	const [traits, device] = await Promise.all([
-		getIndexTraits("device").then(({ traits }) => traits),
-		getIndexDevice(deviceId),
-	]);
-	const name =
-		typeof device !== "undefined"
-			? entityName(device.body)
-			: (deviceName ?? deviceId);
-
+): Promise<IoProposalsResponse> => {
+	const { traits } = await getIndexTraits("device");
 	const repository = parseRepository(options.repository ?? DATA_REPOSITORY);
-	// a device the index doesn't know isn't in the repository either, writing
-	// its traits would add a device of one trait
-	if (typeof repository !== "undefined" && typeof device === "undefined") {
-		return { proposals: [], failed: changes.map(({ field }) => field) };
-	}
 	const github =
 		typeof repository !== "undefined"
 			? new GitHubContribution({
@@ -282,83 +225,60 @@ export const submitProposals = async (
 				})
 			: undefined;
 
-	const drafts = await Promise.all(
-		changes.map(async (change) => {
-			const definition = traits.find(({ id }) => id === change.field);
-			if (typeof definition === "undefined") {
-				return { change, draft: undefined };
-			}
-			const files = traitFiles(
-				definition,
-				deviceId,
-				change.value,
-				traitSource(change.source),
-			);
-			return {
-				change,
-				draft: await pullRequestDraft({
-					definition,
-					deviceId,
-					deviceName: name,
-					change,
-					files,
-					pageUrl,
-				}),
-			};
-		}),
-	);
+	const drafts = changes.flatMap((change) => {
+		const definition = traits.find(({ id }) => id === change.field);
+		return typeof definition !== "undefined"
+			? [
+					{
+						change,
+						draft: pullRequestDraft({
+							definition,
+							deviceId,
+							deviceName,
+							change,
+							pageUrl,
+						}),
+					},
+				]
+			: [];
+	});
 
 	try {
 		await github?.prepare();
 	} catch (error) {
-		if (
-			error instanceof GitHubApiError &&
-			(error.session || error.permission)
-		) {
-			warnSession(error);
-			throw error.permission
-				? new ProposalPermissionError()
-				: new ProposalSessionError();
-		}
-		throw error;
+		throw rejected(error) ?? error;
 	}
 
-	const opened = await Promise.allSettled(
-		drafts.map(({ draft }) =>
-			typeof draft === "undefined"
-				? Promise.reject(new Error("no definition"))
-				: typeof github !== "undefined"
-					? github.open(draft)
-					: Promise.resolve(
-							`https://example.com/mock-pull-request/${draft.branch}`,
-						),
+	const opened = await Promise.all(
+		drafts.map(({ change, draft }) =>
+			(typeof github !== "undefined"
+				? github.open(draft)
+				: Promise.resolve(
+						`https://example.com/mock-pull-request/${draft.branch}`,
+					)
+			).then(
+				(url) => ({ change, url }),
+				(error: unknown) => ({ change, error }),
+			),
 		),
 	);
 
-	const result: ProposalResult = { proposals: [], failed: [] };
-	for (const [index, outcome] of opened.entries()) {
-		const { change } = drafts[index] ?? {};
-		if (typeof change === "undefined") {
-			continue;
-		}
-		if (outcome.status === "fulfilled") {
+	const result: IoProposalsResponse = { proposals: [], failed: [] };
+	for (const outcome of opened) {
+		const { change } = outcome;
+		if ("url" in outcome) {
 			result.proposals.push({
 				field: change.field,
 				value: change.display,
-				url: outcome.value,
+				url: outcome.url,
 			});
 			continue;
 		}
-		if (
-			outcome.reason instanceof GitHubApiError &&
-			(outcome.reason.session || outcome.reason.permission)
-		) {
-			warnSession(outcome.reason);
-			throw outcome.reason.permission
-				? new ProposalPermissionError()
-				: new ProposalSessionError();
+		const error = rejected(outcome.error);
+		if (typeof error !== "undefined") {
+			throw error;
 		}
-		console.error(outcome.reason);
+		console.error(outcome.error);
 		result.failed.push(change.field);
 	}
 

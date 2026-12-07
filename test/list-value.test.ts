@@ -2,7 +2,6 @@ import { describe, test } from "vitest";
 
 import {
 	addToList,
-	hasDuplicates,
 	moveItem,
 	parseList,
 	removeFromList,
@@ -70,10 +69,5 @@ describe("list values", () => {
 		t.expect(
 			serializeList(moveItem(parseList(original), "entertainment", 0)),
 		).toBe(original);
-	});
-
-	test("spot an item given twice", (t) => {
-		t.expect(hasDuplicates(["a", "b"])).toBe(false);
-		t.expect(hasDuplicates(["a", "b", "a"])).toBe(true);
 	});
 });

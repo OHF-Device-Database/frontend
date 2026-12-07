@@ -1,7 +1,7 @@
 import { html, LitElement, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
-import type { PropertyValues, TemplateResult } from "lit";
+import type { PropertyValues } from "lit";
 
 import { m } from "../paraglide/messages.js";
 import { defineElementOnce } from "../utilities/define-element.js";
@@ -12,19 +12,6 @@ import type { Declaration } from "../types/declaration";
 import type { EditField } from "./edit-field.js";
 
 import "./edit-field.js";
-
-/** an open proposal for a field, shown next to it */
-export type EditFormPending = { value: string; url: string };
-
-/** fields placed together, in the order of the declarations */
-export type EditFormGroup = {
-	id: string;
-	label: string;
-	/** whether a declaration belongs here, the first matching group wins */
-	match: (declaration: Declaration) => boolean;
-	/** shown above the group's fields, e.g. a heading */
-	intro?: TemplateResult | undefined;
-};
 
 /**
  * form of edit fields, submitting only the changed ones
@@ -37,12 +24,6 @@ export class EditForm extends LitElement {
 	/** values from the server by declaration id, missing or empty means not set */
 	@property({ attribute: false }) values: Readonly<Record<string, string>> = {};
 
-	/** open proposals by declaration id */
-	@property({ attribute: false }) pending: Readonly<
-		Record<string, readonly EditFormPending[]>
-	> = {};
-	/** without groups every field is in one column */
-	@property({ attribute: false }) groups: readonly EditFormGroup[] = [];
 	/**
 	 * `default` has submit and revert all, `bar` a floating bar with submit,
 	 * cancel (`edit-form-cancel`) and the number of changes
@@ -127,15 +108,10 @@ export class EditForm extends LitElement {
 	};
 
 	private _renderRow(declaration: Declaration) {
-		const pending = this.pending[declaration.id] ?? [];
 		const label = localized(declaration.label);
 
 		return html`
-			<div
-				class="edit-form-row"
-				data-type=${declaration.type}
-				data-resource=${declaration.type === "picker" ? declaration.resource : nothing}
-			>
+			<div class="edit-form-row">
 				<edit-field
 					.declaration=${declaration}
 					?compact=${this.compact}
@@ -161,65 +137,16 @@ export class EditForm extends LitElement {
 							</p>`
 						: nothing
 				}
-				${
-					pending.length > 0
-						? html`<ul class="edit-form-pending">
-								${pending.map(
-									(proposal) =>
-										html`<li>
-											${m.device_edit_pending({ value: proposal.value })}
-											<a
-												href=${proposal.url}
-												target="_blank"
-												rel="noopener"
-												aria-label=${m.device_edit_pending_link_label({ label })}
-												>${m.device_edit_pending_link()}</a
-											>
-										</li>`,
-								)}
-							</ul>`
-						: nothing
-				}
 			</div>
 		`;
 	}
 
 	private _renderFields() {
-		const rows = (declarations: readonly Declaration[]) =>
-			repeat(
-				declarations,
-				(declaration) => declaration.id,
-				(declaration) => this._renderRow(declaration),
-			);
-		if (this.groups.length === 0) {
-			return rows(this.declarations);
-		}
-
-		const grouped = new Map<string, Declaration[]>();
-		const rest: Declaration[] = [];
-		for (const declaration of this.declarations) {
-			const group = this.groups.find(({ match }) => match(declaration));
-			if (typeof group === "undefined") {
-				rest.push(declaration);
-			} else {
-				grouped.set(group.id, [...(grouped.get(group.id) ?? []), declaration]);
-			}
-		}
-
-		return html`${this.groups.map((group) => {
-			const declarations = grouped.get(group.id) ?? [];
-			return declarations.length > 0
-				? html`<div
-						class="edit-form-group"
-						data-group=${group.id}
-						role="group"
-						aria-label=${group.label}
-					>
-						${group.intro ?? nothing} ${rows(declarations)}
-					</div>`
-				: nothing;
-		})}
-		${rest.length > 0 ? html`<div class="edit-form-group">${rows(rest)}</div>` : nothing}`;
+		return repeat(
+			this.declarations,
+			(declaration) => declaration.id,
+			(declaration) => this._renderRow(declaration),
+		);
 	}
 
 	private _onCancel = (): void => {
@@ -272,7 +199,6 @@ export class EditForm extends LitElement {
 		return html`
 			<form
 				class="edit-form"
-				data-actions=${this.actions}
 				novalidate
 				@input=${this._sync}
 				@change=${this._sync}

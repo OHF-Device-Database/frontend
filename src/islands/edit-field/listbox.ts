@@ -79,7 +79,8 @@ export class EditFieldListbox extends LitElement {
 		return this.options.findIndex(({ id }) => id === this.value);
 	}
 
-	private _show(active = this._picked === -1 ? 0 : this._picked): void {
+	// nothing highlighted while unset, so Tab doesn't pick for the user
+	private _show(active = this._picked): void {
 		this._open = true;
 		this._active = active;
 	}
