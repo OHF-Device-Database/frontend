@@ -1,7 +1,7 @@
 import { DATA_REPOSITORY, PROPOSALS_MOCK } from "astro:env/server";
 
 import { parseList } from "../utilities/list-value";
-import { getIndexTraits, traitResource } from "./index-api";
+import { traitResource } from "./index-api";
 import { dataTranslation } from "./language";
 import {
 	GitHubApiError,
@@ -208,16 +208,20 @@ const rejected = (error: unknown): Error | undefined => {
  * one pull request per change, opened side by side once the fork is ready. a
  * change that fails is reported in `failed` while the others go through; a
  * session GitHub rejects fails the whole submit with {@link ProposalSessionError}.
- * without a data repository the links are made up, see {@link proposalMode}
+ * without a data repository the links are made up, see {@link proposalMode}.
+ * `traits` are the definitions the changes were validated with
  */
 export const submitProposals = async (
-	{ deviceId, token, changes, deviceName, pageUrl }: IoProposalSubmission,
+	{
+		deviceId,
+		token,
+		changes,
+		deviceName,
+		pageUrl,
+		traits,
+	}: IoProposalSubmission & { traits: readonly IndexTraitDefinition[] },
 	options: SubmitOptions = {},
 ): Promise<IoProposalsResponse> => {
-	const traits = await getIndexTraits(
-		"device",
-		changes.map(({ field }) => field),
-	);
 	const repository = parseRepository(options.repository ?? DATA_REPOSITORY);
 	const github =
 		typeof repository !== "undefined"

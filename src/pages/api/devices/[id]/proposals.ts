@@ -18,7 +18,10 @@ import { feature } from "../../../../utilities/feature";
 import { fieldValue } from "../../../../utilities/field-value";
 import { parseList } from "../../../../utilities/list-value";
 import { validateField } from "../../../../validation";
-import type { IndexEntityDevice } from "../../../../io/index-api";
+import type {
+	IndexEntityDevice,
+	IndexTraitDefinition,
+} from "../../../../io/index-api";
 import type {
 	IoProposalChange,
 	IoProposalsResponse,
@@ -74,10 +77,9 @@ const resourceValueExists = async (
 /** the changed fields, or the first invalid one */
 const changesOf = async (
 	device: IndexEntityDevice,
+	declarations: readonly Declaration[],
 	form: FormData,
 ): Promise<IoProposalChange[] | { invalid: string }> => {
-	// unlike the page, a submit can't do without the definitions: a failure is a 502
-	const { declarations } = await loadDeclarations();
 	const changes: IoProposalChange[] = [];
 	for (const field of getDeviceEditFields(device)) {
 		const declaration = declarations.find(({ id }) => id === field.id);
@@ -153,6 +155,7 @@ export const POST: APIRoute = async ({ params, request, cookies }) => {
 	// has to be in the index, as the page only offers edit mode then
 	const id = params["id"];
 	let device: IndexEntityDevice | undefined;
+	let traits: IndexTraitDefinition[];
 	let changes: IoProposalChange[] | { invalid: string };
 	try {
 		device =
@@ -160,7 +163,10 @@ export const POST: APIRoute = async ({ params, request, cookies }) => {
 		if (typeof id === "undefined" || typeof device === "undefined") {
 			return json(404, {});
 		}
-		changes = await changesOf(device, form);
+		// unlike the page, a submit can't do without the definitions: a failure is a 502
+		const loaded = await loadDeclarations();
+		traits = loaded.definitions;
+		changes = await changesOf(device, loaded.declarations, form);
 	} catch (error) {
 		console.error(error);
 		return json(502, {});
@@ -183,6 +189,7 @@ export const POST: APIRoute = async ({ params, request, cookies }) => {
 				`/devices/${encodeURIComponent(device.id)}`,
 				request.url,
 			).toString(),
+			traits,
 		});
 	} catch (error) {
 		if (error instanceof ProposalSessionError) {

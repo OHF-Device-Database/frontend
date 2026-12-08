@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, test, vi } from "vitest";
 import type { APIContext } from "astro";
 
 import { POST } from "../src/pages/api/devices/[id]/proposals";
-import { indexFetch } from "./fixtures/index/fetch";
+import { indexFetch, requested } from "./fixtures/index/fetch";
 
 const state = vi.hoisted(() => ({ account: true }));
 
@@ -135,6 +135,8 @@ describe("POST /api/devices/[id]/proposals", () => {
 	});
 
 	test("proposes only the changed traits, one each", async (t) => {
+		const fetch = indexFetch();
+		vi.stubGlobal("fetch", fetch);
 		const response = await post(HUE_BRIDGE_PRO, [
 			["v1-name", "Hue Bridge Pro (BSB003)"],
 			["v1-brand", SIGNIFY],
@@ -155,6 +157,12 @@ describe("POST /api/devices/[id]/proposals", () => {
 		t.expect(proposals.find(({ field }) => field === "v1-name")?.url).toMatch(
 			/^https:\/\/example\.com\/mock-pull-request\/58218caf-v1-name-[0-9a-f]{8}$/,
 		);
+		// the definitions are read once per submit
+		const traits = requested(fetch)
+			.map(({ pathname }) => pathname)
+			.filter((pathname) => pathname.includes("/traits/"));
+		t.expect(traits).toHaveLength(4);
+		t.expect(new Set(traits).size).toBe(4);
 	});
 
 	test("proposes the whole ordered list of categories", async (t) => {

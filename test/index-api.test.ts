@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, test, vi } from "vitest";
 
 import {
 	entityName,
+	getAllIndexCategories,
 	getIndexBrands,
 	getIndexDevice,
 	getIndexDimensions,
@@ -21,7 +22,7 @@ import {
 	getIndexDeviceOrNothing,
 } from "../src/io/proposal";
 import { localized } from "../src/utilities/localized";
-import { indexFetch } from "./fixtures/index/fetch";
+import { indexFetch, requested } from "./fixtures/index/fetch";
 
 vi.mock("astro:env/server", () => ({
 	API_AUTHORITY: "https://index.example",
@@ -79,6 +80,17 @@ describe("index client", () => {
 		t.expect(
 			(await getIndexBrands({ term: "sign" })).items.map(entityName),
 		).toContain("Signify");
+	});
+
+	test("reads every page of a listing", async (t) => {
+		const categories = await getAllIndexCategories();
+		t.expect(categories).toHaveLength(7);
+		t.expect(
+			requested(fetch).map(({ pathname, search }) => pathname + search),
+		).toEqual([
+			"/api/unstable/index/entities/categories?size=50",
+			"/api/unstable/index/entities/categories?size=50&page=1",
+		]);
 	});
 
 	test("counts devices per option of a dimension", async (t) => {

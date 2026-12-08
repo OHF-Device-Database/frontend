@@ -15,7 +15,7 @@ import {
 	GitHubApiError,
 	parseRepository,
 } from "../src/io/vendor/github/contribution";
-import { INDEX, indexFetch, requested } from "./fixtures/index/fetch";
+import { indexFetch, requested } from "./fixtures/index/fetch";
 import type { IoProposalChange } from "../src/io/proposal";
 
 const env = vi.hoisted(() => ({ PROPOSALS_MOCK: false }));
@@ -271,7 +271,13 @@ const fakeGitHub = (
 const trace = (calls: Call[]) =>
 	calls.map(({ method, path }) => `${method} ${path}`);
 
-const submit = (
+const traitsOf = (changes: IoProposalChange[]) =>
+	getIndexTraits(
+		"device",
+		changes.map(({ field }) => field),
+	);
+
+const submit = async (
 	github: ReturnType<typeof fakeGitHub>,
 	changes: IoProposalChange[],
 	deviceId = HUE_BRIDGE_PRO,
@@ -283,6 +289,7 @@ const submit = (
 			changes,
 			deviceName: "Hue Bridge (BSB003)",
 			pageUrl: `https://example.com/devices/${deviceId}`,
+			traits: await traitsOf(changes),
 		},
 		{
 			repository: "upstream/data",
@@ -496,21 +503,22 @@ describe("submitProposals", () => {
 	});
 
 	test("makes up links without a data repository", async (t) => {
+		const changes = [change("v1-name", "Hue Bridge Pro")];
+		const traits = await traitsOf(changes);
 		const fetch = indexFetch();
 		vi.stubGlobal("fetch", fetch);
 		const result = await submitProposals({
 			deviceId: HUE_BRIDGE_PRO,
 			token: "gho_contributor",
-			changes: [change("v1-name", "Hue Bridge Pro")],
+			changes,
 			deviceName: "Hue Bridge (BSB003)",
+			traits,
 		});
 		t.expect(result.proposals[0]?.url).toMatch(
 			/^https:\/\/example\.com\/mock-pull-request\/58218caf-v1-name-/,
 		);
-		// only the index is asked for the trait definitions, nothing goes to github
-		t.expect(new Set(requested(fetch).map(({ origin }) => origin))).toEqual(
-			new Set([INDEX]),
-		);
+		// nothing goes to github, nor to the index again
+		t.expect(requested(fetch)).toEqual([]);
 	});
 });
 

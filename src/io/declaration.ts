@@ -268,17 +268,22 @@ export const declarationOf = (definition: IndexTraitDefinition): unknown => {
 
 /**
  * the editable device traits as declarations, from their definitions in the
- * index. throws when the index can't be reached, see {@link getDeclarations}
+ * index, along with those definitions. throws when the index can't be reached,
+ * see {@link getDeclarations}
  */
 export const loadDeclarations = async () => {
-	const editable = await getIndexTraits("device", EDITABLE_TRAITS);
-	return { declarations: IoDeclarations.parse(editable.map(declarationOf)) };
+	const definitions = await getIndexTraits("device", EDITABLE_TRAITS);
+	return {
+		declarations: IoDeclarations.parse(definitions.map(declarationOf)),
+		definitions,
+	};
 };
 
 /** {@link loadDeclarations}, but empty on the server when the index fails */
 export const getDeclarations = async () => {
 	try {
-		return await loadDeclarations();
+		const { declarations } = await loadDeclarations();
+		return { declarations };
 	} catch (error) {
 		// the device page renders without edit fields rather than failing
 		if (import.meta.env.SSR) {

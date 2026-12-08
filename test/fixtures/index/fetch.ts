@@ -88,7 +88,11 @@ const respond = (url: URL): Promise<Response> | Response => {
 			: listing(url, "brands.json", 1325);
 	}
 	if (path === "entities/categories") {
-		return listing(url, "categories.json", 7);
+		// two pages at the client's size of 50, like the index's 69
+		const page = query.get("page") ?? "0";
+		return ["0", "1"].includes(page)
+			? listing(url, `categories-${page}.json`, 69)
+			: notFound();
 	}
 	if (
 		path.startsWith("entities/") &&
