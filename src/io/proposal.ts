@@ -2,7 +2,12 @@ import { z } from "astro/zod";
 
 import { serializeList } from "../utilities/list-value";
 import { EDITABLE_TRAITS } from "./declaration";
-import { entityName, getIndexDevice, traitValue } from "./index-api";
+import {
+	entityName,
+	getIndexDevice,
+	traitItems,
+	traitValue,
+} from "./index-api";
 import type { IndexEntityDevice } from "./index-api";
 
 /*
@@ -88,12 +93,10 @@ const linked = (value: unknown): Linked | undefined =>
 /** the device's categories in order, the first is its primary one */
 export const deviceCategories = (
 	device: Pick<IndexEntityDevice, "traits"> | undefined,
-): Linked[] => {
-	const value = traitValue(device?.traits["v1-categories"]);
-	return Array.isArray(value)
-		? value.flatMap((item) => linked(item) ?? [])
-		: [];
-};
+): Linked[] =>
+	traitItems(traitValue(device?.traits["v1-categories"])).flatMap(
+		(item) => linked(item) ?? [],
+	);
 
 /**
  * the device in the index, `undefined` when it isn't there or can't be

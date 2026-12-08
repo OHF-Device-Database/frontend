@@ -1,4 +1,4 @@
-import { describe, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, test, vi } from "vitest";
 
 import {
 	entityName,
@@ -6,6 +6,8 @@ import {
 	getIndexDevice,
 	getIndexDimensions,
 	getIndexTraits,
+	parseLink,
+	traitItems,
 	traitResource,
 	traitValue,
 } from "../src/io/index-api";
@@ -14,23 +16,32 @@ import {
 	fallbackLanguages,
 	translationFor,
 } from "../src/io/language";
-import { mockIndexResponse } from "../src/io/mock/index-api";
 import {
 	getDeviceEditFields,
 	getIndexDeviceOrNothing,
 } from "../src/io/proposal";
 import { localized } from "../src/utilities/localized";
+import { indexFetch } from "./fixtures/index/fetch";
 
 vi.mock("astro:env/server", () => ({
-	API_AUTHORITY: "https://example.com",
-	INDEX_API_MOCK: true,
+	API_AUTHORITY: "https://index.example",
 }));
 
+// in the recorded index, see test/fixtures/index
 const HUE_BRIDGE_PRO = "58218caf-73c2-4f61-bce3-2bdfc329bbe8";
 const SIGNIFY = "edff7924-c276-558f-b9b3-b287d677999d";
 const DEEBOT = "61860912-0a51-4a77-8265-ffcee4570e19";
 
-describe("index client against the mock", () => {
+let fetch: ReturnType<typeof indexFetch>;
+beforeEach(() => {
+	fetch = indexFetch();
+	vi.stubGlobal("fetch", fetch);
+});
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
+
+describe("index client", () => {
 	test("reads a device with its linked entities embedded", async (t) => {
 		const device = await getIndexDevice(HUE_BRIDGE_PRO);
 		t.expect(traitValue(device?.body.traits["v1-name"])).toBe(
@@ -46,55 +57,118 @@ describe("index client against the mock", () => {
 		t.expect(await getIndexDevice("nope")).toBeUndefined();
 	});
 
-	test("lists trait definitions per entity", async (t) => {
-		const { traits } = await getIndexTraits("device");
+	test("reads the asked trait definitions in order", async (t) => {
+		const traits = await getIndexTraits("device", [
+			"v1-name",
+			"v1-brand",
+			"v1-nothing",
+			"v1-local-operation",
+		]);
 		t.expect(traits.map(({ id }) => id)).toEqual([
 			"v1-name",
 			"v1-brand",
-			"v1-categories",
 			"v1-local-operation",
 		]);
-		const { traits: categoryTraits } = await getIndexTraits("category");
-		const parent = categoryTraits.find(({ id }) => id === "v1-parent");
-		t.expect(parent && traitResource(parent)).toBe("entity-category");
-	});
-
-	test("reads both resource formats as one id", (t) => {
-		t.expect(traitResource({ resource: "entity-brand" })).toBe("entity-brand");
-		t.expect(traitResource({ resource: { type: "none" } })).toBe("none");
-		t.expect(
-			traitResource({ resource: { type: "external", id: "csa-vendor" } }),
-		).toBe("external-csa-vendor");
-		t.expect(traitResource({})).toBeUndefined();
 	});
 
 	test("pages listings like the api", async (t) => {
-		const first = await getIndexBrands({ size: 5 });
-		t.expect(first.items).toHaveLength(5);
-		t.expect(first.pages).toBe(3);
-		const last = await getIndexBrands({ size: 5, page: 2 });
-		t.expect(first.total).toBe(first.items.length * 2 + last.items.length);
+		const first = await getIndexBrands({ size: 10 });
+		t.expect(first.items).toHaveLength(10);
+		t.expect(first.total).toBe(1325);
+		t.expect(first.pages).toBe(133);
 		t.expect(
 			(await getIndexBrands({ term: "sign" })).items.map(entityName),
-		).toEqual(["Signify"]);
+		).toContain("Signify");
 	});
 
-	test("counts devices per brand", async (t) => {
-		const { dimensions } = await getIndexDimensions("device", {
-			select: ["v1-brand"],
-		});
+	test("counts devices per option of a dimension", async (t) => {
+		const { dimensions } = await getIndexDimensions("device");
 		const brand = dimensions["v1-brand"];
-		t.expect(brand?.kind === "options" && brand.options[SIGNIFY]?.count).toBe(
-			1269,
-		);
-		t.expect(Object.keys(dimensions)).toEqual(["v1-brand"]);
+		t.expect(
+			brand?.kind === "options" &&
+				brand.options.find(({ link }) => link === `entity:brand:${SIGNIFY}`)
+					?.count,
+		).toBe(1201);
+		t.expect(dimensions["v1-name"]).toEqual({ kind: "presence", count: 21129 });
+	});
+});
+
+describe("parseLink", () => {
+	test("reads the kind and id of an entity link", (t) => {
+		t.expect(parseLink(`entity:brand:${SIGNIFY}`)).toEqual({
+			kind: "brand",
+			id: SIGNIFY,
+		});
+		t.expect(parseLink("entity:category:smart-home-hub")).toEqual({
+			kind: "category",
+			id: "smart-home-hub",
+		});
 	});
 
-	test("answers unknown paths with 404", (t) => {
+	test("is undefined for anything else", (t) => {
+		t.expect(parseLink("trait:device:v1-brightness")).toBeUndefined();
+		t.expect(parseLink("entity:brand:")).toBeUndefined();
+		t.expect(parseLink("lighting")).toBeUndefined();
+	});
+});
+
+describe("traitResource", () => {
+	const picker = (items: { link?: string; value?: string }[]) => ({
+		type: "picker",
+		options: { items, total: items.length },
+	});
+
+	test("reads the entity a picker links from its options", (t) => {
+		t.expect(traitResource(picker([{ link: `entity:brand:${SIGNIFY}` }]))).toBe(
+			"entity-brand",
+		);
 		t.expect(
-			mockIndexResponse(new URL("https://x.test/api/unstable/index/nothing"))
-				.status,
-		).toBe(404);
+			traitResource(picker([{ link: "entity:category:lighting" }])),
+		).toBe("entity-category");
+	});
+
+	test("is none for options with values", (t) => {
+		t.expect(traitResource(picker([{ value: "zigbee" }]))).toBe("none");
+	});
+
+	test("is undefined without options or for other types", (t) => {
+		t.expect(traitResource(picker([]))).toBeUndefined();
+		t.expect(traitResource({ type: "picker" })).toBeUndefined();
+		t.expect(traitResource(picker([{ link: "nothing" }]))).toBeUndefined();
+		t.expect(
+			traitResource({ ...picker([{ value: "x" }]), type: "text" }),
+		).toBeUndefined();
+	});
+
+	test("reads the recorded definitions", async (t) => {
+		const traits = await getIndexTraits("device", [
+			"v1-brand",
+			"v1-categories",
+			"v1-connectivity",
+			"v1-name",
+		]);
+		t.expect(traits.map(traitResource)).toEqual([
+			"entity-brand",
+			"entity-category",
+			"none",
+			undefined,
+		]);
+	});
+});
+
+describe("traitItems", () => {
+	test("lists the items of a list value", (t) => {
+		t.expect(traitItems({ items: ["zigbee", "thread"], total: 2 })).toEqual([
+			"zigbee",
+			"thread",
+		]);
+	});
+
+	test("is empty for anything else", (t) => {
+		t.expect(traitItems(["zigbee"])).toEqual([]);
+		t.expect(traitItems({ items: "zigbee" })).toEqual([]);
+		t.expect(traitItems(null)).toEqual([]);
+		t.expect(traitItems(undefined)).toEqual([]);
 	});
 });
 

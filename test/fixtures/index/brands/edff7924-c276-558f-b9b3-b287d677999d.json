@@ -1,0 +1,43 @@
+{
+	"id": "edff7924-c276-558f-b9b3-b287d677999d",
+	"url": "https://index.example/api/unstable/index/entities/brands/edff7924-c276-558f-b9b3-b287d677999d",
+	"kind": "entity-brand",
+	"traits": {
+		"v1-csa-vendor-ids": {
+			"type": "external",
+			"value": {
+				"items": [
+					{
+						"value": "4107",
+						"translations": {
+							"en": {
+								"title": "Signify"
+							}
+						}
+					}
+				],
+				"total": 1
+			},
+			"source": {
+				"kind": "inferred"
+			},
+			"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+		},
+		"v1-landing-page-url": {
+			"type": "plain",
+			"value": "https://www.signify.com/",
+			"source": {
+				"kind": "inferred"
+			},
+			"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+		},
+		"v1-name": {
+			"type": "plain",
+			"value": "Signify",
+			"source": {
+				"kind": "ha-telemetry"
+			},
+			"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+		}
+	}
+}

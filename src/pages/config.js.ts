@@ -1,4 +1,4 @@
-import { CSR_API_AUTHORITY, INDEX_API_MOCK } from "astro:env/server";
+import { CSR_API_AUTHORITY } from "astro:env/server";
 import type { APIRoute } from "astro";
 
 // Server-rendered so prerendered pages still get the runtime value
@@ -12,8 +12,7 @@ export const GET: APIRoute = () => {
 	});
 
 	return new Response(
-		`window.__API_AUTHORITY__ = ${JSON.stringify(CSR_API_AUTHORITY)};\n` +
-			`window.__INDEX_API_MOCK__ = ${JSON.stringify(INDEX_API_MOCK)};\n`,
+		`window.__API_AUTHORITY__ = ${JSON.stringify(CSR_API_AUTHORITY)};\n`,
 		{ headers },
 	);
 };

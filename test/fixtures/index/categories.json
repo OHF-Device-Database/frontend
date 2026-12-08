@@ -1,0 +1,235 @@
+[
+	{
+		"id": "bulb",
+		"url": "https://index.example/api/unstable/index/entities/categories/bulb",
+		"kind": "entity-category",
+		"traits": {
+			"v1-name": {
+				"translations": {
+					"en": {
+						"type": "plain",
+						"value": "Bulb",
+						"source": {
+							"kind": "community"
+						},
+						"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+					}
+				}
+			},
+			"v1-parent": {
+				"type": "internal",
+				"value": {
+					"id": "lighting",
+					"url": "https://index.example/api/unstable/index/entities/categories/lighting",
+					"kind": "entity-category",
+					"traits": {
+						"v1-name": {
+							"translations": {
+								"en": {
+									"value": "Lighting",
+									"source": {
+										"kind": "community"
+									},
+									"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+								}
+							}
+						}
+					}
+				},
+				"source": {
+					"kind": "community"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	},
+	{
+		"id": "device-tracker",
+		"url": "https://index.example/api/unstable/index/entities/categories/device-tracker",
+		"kind": "entity-category",
+		"traits": {
+			"v1-name": {
+				"translations": {
+					"en": {
+						"type": "plain",
+						"value": "Device tracker",
+						"source": {
+							"kind": "community"
+						},
+						"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+					}
+				}
+			},
+			"v1-parent": {
+				"type": "internal",
+				"value": {
+					"id": "monitoring",
+					"url": "https://index.example/api/unstable/index/entities/categories/monitoring",
+					"kind": "entity-category",
+					"traits": {
+						"v1-name": {
+							"translations": {
+								"en": {
+									"value": "Monitoring",
+									"source": {
+										"kind": "community"
+									},
+									"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+								}
+							}
+						}
+					}
+				},
+				"source": {
+					"kind": "community"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	},
+	{
+		"id": "entertainment",
+		"url": "https://index.example/api/unstable/index/entities/categories/entertainment",
+		"kind": "entity-category",
+		"traits": {
+			"v1-name": {
+				"translations": {
+					"en": {
+						"type": "plain",
+						"value": "Entertainment",
+						"source": {
+							"kind": "community"
+						},
+						"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+					}
+				}
+			}
+		}
+	},
+	{
+		"id": "lighting",
+		"url": "https://index.example/api/unstable/index/entities/categories/lighting",
+		"kind": "entity-category",
+		"traits": {
+			"v1-name": {
+				"translations": {
+					"en": {
+						"type": "plain",
+						"value": "Lighting",
+						"source": {
+							"kind": "community"
+						},
+						"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+					}
+				}
+			}
+		}
+	},
+	{
+		"id": "networking",
+		"url": "https://index.example/api/unstable/index/entities/categories/networking",
+		"kind": "entity-category",
+		"traits": {
+			"v1-name": {
+				"translations": {
+					"en": {
+						"type": "plain",
+						"value": "Networking",
+						"source": {
+							"kind": "community"
+						},
+						"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+					}
+				}
+			}
+		}
+	},
+	{
+		"id": "smart-home-hub",
+		"url": "https://index.example/api/unstable/index/entities/categories/smart-home-hub",
+		"kind": "entity-category",
+		"traits": {
+			"v1-name": {
+				"translations": {
+					"en": {
+						"type": "plain",
+						"value": "Smart home hub",
+						"source": {
+							"kind": "community"
+						},
+						"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+					}
+				}
+			},
+			"v1-parent": {
+				"type": "internal",
+				"value": {
+					"id": "networking",
+					"url": "https://index.example/api/unstable/index/entities/categories/networking",
+					"kind": "entity-category",
+					"traits": {
+						"v1-name": {
+							"translations": {
+								"en": {
+									"value": "Networking",
+									"source": {
+										"kind": "community"
+									},
+									"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+								}
+							}
+						}
+					}
+				},
+				"source": {
+					"kind": "community"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	},
+	{
+		"id": "speaker",
+		"url": "https://index.example/api/unstable/index/entities/categories/speaker",
+		"kind": "entity-category",
+		"traits": {
+			"v1-name": {
+				"translations": {
+					"en": {
+						"type": "plain",
+						"value": "Speaker",
+						"source": {
+							"kind": "community"
+						},
+						"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+					}
+				}
+			},
+			"v1-parent": {
+				"type": "internal",
+				"value": {
+					"id": "entertainment",
+					"url": "https://index.example/api/unstable/index/entities/categories/entertainment",
+					"kind": "entity-category",
+					"traits": {
+						"v1-name": {
+							"translations": {
+								"en": {
+									"value": "Entertainment",
+									"source": {
+										"kind": "community"
+									},
+									"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+								}
+							}
+						}
+					}
+				},
+				"source": {
+					"kind": "community"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	}
+]

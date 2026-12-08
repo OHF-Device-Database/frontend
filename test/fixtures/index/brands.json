@@ -1,0 +1,152 @@
+[
+	{
+		"id": "edff7924-c276-558f-b9b3-b287d677999d",
+		"url": "https://index.example/api/unstable/index/entities/brands/edff7924-c276-558f-b9b3-b287d677999d",
+		"kind": "entity-brand",
+		"traits": {
+			"v1-name": {
+				"type": "plain",
+				"value": "Signify",
+				"source": {
+					"kind": "ha-telemetry"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	},
+	{
+		"id": "eb055c00-3680-5938-b528-aeb39a5cd07c",
+		"url": "https://index.example/api/unstable/index/entities/brands/eb055c00-3680-5938-b528-aeb39a5cd07c",
+		"kind": "entity-brand",
+		"traits": {
+			"v1-name": {
+				"type": "plain",
+				"value": "Shelly",
+				"source": {
+					"kind": "ha-telemetry"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	},
+	{
+		"id": "a57c2dd3-5e62-502e-96f1-693964d8db92",
+		"url": "https://index.example/api/unstable/index/entities/brands/a57c2dd3-5e62-502e-96f1-693964d8db92",
+		"kind": "entity-brand",
+		"traits": {
+			"v1-name": {
+				"type": "plain",
+				"value": "Ubiquiti",
+				"source": {
+					"kind": "ha-telemetry"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	},
+	{
+		"id": "a86e88a3-9092-5a4e-8c71-a5b665875066",
+		"url": "https://index.example/api/unstable/index/entities/brands/a86e88a3-9092-5a4e-8c71-a5b665875066",
+		"kind": "entity-brand",
+		"traits": {
+			"v1-name": {
+				"type": "plain",
+				"value": "Google",
+				"source": {
+					"kind": "ha-telemetry"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	},
+	{
+		"id": "f6d4892b-284a-5a85-ab5a-0f59617d4d73",
+		"url": "https://index.example/api/unstable/index/entities/brands/f6d4892b-284a-5a85-ab5a-0f59617d4d73",
+		"kind": "entity-brand",
+		"traits": {
+			"v1-name": {
+				"type": "plain",
+				"value": "Amazon",
+				"source": {
+					"kind": "ha-telemetry"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	},
+	{
+		"id": "00137600-c93e-5f98-b5ac-4760180e3adc",
+		"url": "https://index.example/api/unstable/index/entities/brands/00137600-c93e-5f98-b5ac-4760180e3adc",
+		"kind": "entity-brand",
+		"traits": {
+			"v1-name": {
+				"type": "plain",
+				"value": "IKEA of Sweden",
+				"source": {
+					"kind": "ha-telemetry"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	},
+	{
+		"id": "9baaa729-7bb4-5314-a9aa-413510333aa8",
+		"url": "https://index.example/api/unstable/index/entities/brands/9baaa729-7bb4-5314-a9aa-413510333aa8",
+		"kind": "entity-brand",
+		"traits": {
+			"v1-name": {
+				"type": "plain",
+				"value": "TP-Link",
+				"source": {
+					"kind": "ha-telemetry"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	},
+	{
+		"id": "b5b077d1-e223-51c3-86ca-73171ef04637",
+		"url": "https://index.example/api/unstable/index/entities/brands/b5b077d1-e223-51c3-86ca-73171ef04637",
+		"kind": "entity-brand",
+		"traits": {
+			"v1-name": {
+				"type": "plain",
+				"value": "Sonos",
+				"source": {
+					"kind": "ha-telemetry"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	},
+	{
+		"id": "400d0469-329a-50be-8eae-5344e1982e13",
+		"url": "https://index.example/api/unstable/index/entities/brands/400d0469-329a-50be-8eae-5344e1982e13",
+		"kind": "entity-brand",
+		"traits": {
+			"v1-name": {
+				"type": "plain",
+				"value": "Reolink",
+				"source": {
+					"kind": "ha-telemetry"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	},
+	{
+		"id": "4a5129d0-233e-58cf-863e-d29f7bfb165b",
+		"url": "https://index.example/api/unstable/index/entities/brands/4a5129d0-233e-58cf-863e-d29f7bfb165b",
+		"kind": "entity-brand",
+		"traits": {
+			"v1-name": {
+				"type": "plain",
+				"value": "FRITZ!",
+				"source": {
+					"kind": "ha-telemetry"
+				},
+				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			}
+		}
+	}
+]

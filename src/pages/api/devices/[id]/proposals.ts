@@ -6,7 +6,7 @@ import {
 	ProposalSessionError,
 	submitProposals,
 } from "../../../../io/contribution";
-import { getDeclarations, getResourceName } from "../../../../io/declaration";
+import { getResourceName, loadDeclarations } from "../../../../io/declaration";
 import { entityName, getIndexDevice } from "../../../../io/index-api";
 import { getDeviceEditFields } from "../../../../io/proposal";
 import {
@@ -76,7 +76,8 @@ const changesOf = async (
 	device: IndexEntityDevice,
 	form: FormData,
 ): Promise<IoProposalChange[] | { invalid: string }> => {
-	const { declarations } = await getDeclarations();
+	// unlike the page, a submit can't do without the definitions: a failure is a 502
+	const { declarations } = await loadDeclarations();
 	const changes: IoProposalChange[] = [];
 	for (const field of getDeviceEditFields(device)) {
 		const declaration = declarations.find(({ id }) => id === field.id);

@@ -214,7 +214,10 @@ export const submitProposals = async (
 	{ deviceId, token, changes, deviceName, pageUrl }: IoProposalSubmission,
 	options: SubmitOptions = {},
 ): Promise<IoProposalsResponse> => {
-	const { traits } = await getIndexTraits("device");
+	const traits = await getIndexTraits(
+		"device",
+		changes.map(({ field }) => field),
+	);
 	const repository = parseRepository(options.repository ?? DATA_REPOSITORY);
 	const github =
 		typeof repository !== "undefined"

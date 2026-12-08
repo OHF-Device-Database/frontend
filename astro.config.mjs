@@ -80,16 +80,6 @@ export default defineConfig({
 				optional: true,
 				default: true,
 			}),
-			// serves `/api/unstable/index/*` from a read-only snapshot of the data
-			// repository until the index api is deployed; false reads it from
-			// API_AUTHORITY / CSR_API_AUTHORITY. on in production too for now, see
-			// "Edit mode" in the README
-			INDEX_API_MOCK: envField.boolean({
-				context: "server",
-				access: "secret",
-				optional: true,
-				default: true,
-			}),
 			// `owner/name` of the data repository edit proposals open pull
 			// requests against. while unset, proposals are unavailable (the edit
 			// button isn't offered) unless mocked, see PROPOSALS_MOCK

@@ -1,4 +1,4 @@
-import { describe, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, test, vi } from "vitest";
 
 import {
 	branchName,
@@ -15,27 +15,33 @@ import {
 	GitHubApiError,
 	parseRepository,
 } from "../src/io/vendor/github/contribution";
+import { INDEX, indexFetch, requested } from "./fixtures/index/fetch";
 import type { IoProposalChange } from "../src/io/proposal";
 
 const env = vi.hoisted(() => ({ PROPOSALS_MOCK: false }));
 
 vi.mock("astro:env/server", () => ({
-	API_AUTHORITY: "https://example.com",
-	INDEX_API_MOCK: true,
+	API_AUTHORITY: "https://index.example",
 	DATA_REPOSITORY: "",
 	get PROPOSALS_MOCK() {
 		return env.PROPOSALS_MOCK;
 	},
 }));
 
-// in the mocked index, see src/io/mock/index-api.json
+// in the recorded index, see test/fixtures/index
 const HUE_BRIDGE_PRO = "58218caf-73c2-4f61-bce3-2bdfc329bbe8";
 const SHELLY_VINTAGE = "6103d3b3-851e-46bd-8ef0-c6c4ac259113";
 const DIR = "entities/devices/58/21/58218caf-73c2-4f61-bce3-2bdfc329bbe8";
 
+beforeEach(() => {
+	vi.stubGlobal("fetch", indexFetch());
+});
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
+
 const definition = async (id: string) => {
-	const { traits } = await getIndexTraits("device");
-	const found = traits.find((trait) => trait.id === id);
+	const [found] = await getIndexTraits("device", [id]);
 	if (typeof found === "undefined") {
 		throw new Error(id);
 	}
@@ -490,7 +496,7 @@ describe("submitProposals", () => {
 	});
 
 	test("makes up links without a data repository", async (t) => {
-		const fetch = vi.fn<typeof globalThis.fetch>();
+		const fetch = indexFetch();
 		vi.stubGlobal("fetch", fetch);
 		const result = await submitProposals({
 			deviceId: HUE_BRIDGE_PRO,
@@ -501,8 +507,10 @@ describe("submitProposals", () => {
 		t.expect(result.proposals[0]?.url).toMatch(
 			/^https:\/\/example\.com\/mock-pull-request\/58218caf-v1-name-/,
 		);
-		t.expect(fetch).not.toHaveBeenCalled();
-		vi.unstubAllGlobals();
+		// only the index is asked for the trait definitions, nothing goes to github
+		t.expect(new Set(requested(fetch).map(({ origin }) => origin))).toEqual(
+			new Set([INDEX]),
+		);
 	});
 });
 

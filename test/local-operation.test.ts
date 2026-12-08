@@ -4,8 +4,7 @@ import { Unknown } from "../src/types/unknown";
 import { deviceLocalState } from "../src/utilities/local-operation";
 
 vi.mock("astro:env/server", () => ({
-	API_AUTHORITY: "https://example.com",
-	INDEX_API_MOCK: true,
+	API_AUTHORITY: "https://index.example",
 }));
 
 const operation = (value: boolean) => ({

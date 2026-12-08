@@ -1,0 +1,201 @@
+[
+	{
+		"id": "v1-brand",
+		"url": "https://index.example/api/unstable/index/traits/device/v1-brand",
+		"entity": "device",
+		"type": "picker",
+		"pattern": {
+			"multiple": false
+		},
+		"options": {
+			"items": [
+				{
+					"link": "entity:brand:edff7924-c276-558f-b9b3-b287d677999d",
+					"translations": {
+						"en": {
+							"title": "Signify"
+						}
+					}
+				},
+				{
+					"link": "entity:brand:eb055c00-3680-5938-b528-aeb39a5cd07c",
+					"translations": {
+						"en": {
+							"title": "Shelly"
+						}
+					}
+				}
+			],
+			"total": 1325,
+			"next": "https://index.example/api/unstable/index/traits/device/v1-brand/options?page=1&size=20"
+		},
+		"translations": {
+			"en": {
+				"label": "Brand",
+				"description": "The brand the device is sold under."
+			}
+		},
+		"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+	},
+	{
+		"id": "v1-categories",
+		"url": "https://index.example/api/unstable/index/traits/device/v1-categories",
+		"entity": "device",
+		"type": "picker",
+		"pattern": {
+			"multiple": true
+		},
+		"options": {
+			"items": [
+				{
+					"link": "entity:category:3d-printer",
+					"translations": {
+						"en": {
+							"title": "3D printer"
+						}
+					}
+				},
+				{
+					"link": "entity:category:air-conditioner",
+					"translations": {
+						"en": {
+							"title": "Air conditioner"
+						}
+					}
+				}
+			],
+			"total": 69,
+			"next": "https://index.example/api/unstable/index/traits/device/v1-categories/options?page=1&size=20"
+		},
+		"translations": {
+			"en": {
+				"label": "Categories",
+				"description": "The categories the device belongs to, most relevant first."
+			}
+		},
+		"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+	},
+	{
+		"id": "v1-connectivity",
+		"url": "https://index.example/api/unstable/index/traits/device/v1-connectivity",
+		"entity": "device",
+		"type": "picker",
+		"pattern": {
+			"multiple": true
+		},
+		"options": {
+			"items": [
+				{
+					"value": "zigbee",
+					"translations": {
+						"en": {
+							"title": "Zigbee"
+						}
+					}
+				},
+				{
+					"value": "zwave",
+					"translations": {
+						"en": {
+							"title": "Z-Wave"
+						}
+					}
+				}
+			],
+			"total": 17
+		},
+		"translations": {
+			"en": {
+				"label": "Connectivity",
+				"description": "Connectivity standards supported by device.",
+				"options": {
+					"zigbee": {
+						"title": "Zigbee"
+					},
+					"zwave": {
+						"title": "Z-Wave"
+					},
+					"thread": {
+						"title": "Thread"
+					},
+					"matter-over-wifi": {
+						"title": "Matter over Wi-Fi"
+					},
+					"matter-over-thread": {
+						"title": "Matter over Thread"
+					},
+					"matter-over-ethernet": {
+						"title": "Matter over Ethernet"
+					},
+					"wifi": {
+						"title": "Wi-Fi"
+					},
+					"ethernet": {
+						"title": "Ethernet"
+					},
+					"poe": {
+						"title": "PoE"
+					},
+					"bluetooth": {
+						"title": "Bluetooth"
+					},
+					"bluetooth-le": {
+						"title": "Bluetooth Low Energy"
+					},
+					"infrared": {
+						"title": "Infrared"
+					},
+					"rf-433": {
+						"title": "RF 433 MHz"
+					},
+					"knx": {
+						"title": "KNX"
+					},
+					"modbus": {
+						"title": "Modbus"
+					},
+					"dali": {
+						"title": "DALI"
+					},
+					"lorawan": {
+						"title": "LoRaWAN"
+					}
+				}
+			}
+		},
+		"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+	},
+	{
+		"id": "v1-local-operation",
+		"url": "https://index.example/api/unstable/index/traits/device/v1-local-operation",
+		"entity": "device",
+		"type": "toggle",
+		"translations": {
+			"en": {
+				"label": "Local operation",
+				"description": "The device can be controlled over the local network, without relying on the manufacturer's cloud."
+			}
+		},
+		"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+	},
+	{
+		"id": "v1-name",
+		"url": "https://index.example/api/unstable/index/traits/device/v1-name",
+		"entity": "device",
+		"type": "text",
+		"pattern": {
+			"multiline": false,
+			"length": {
+				"min": 3,
+				"max": 64
+			}
+		},
+		"translations": {
+			"en": {
+				"label": "Name",
+				"description": "The name of the device, usually its model name and number."
+			}
+		},
+		"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+	}
+]

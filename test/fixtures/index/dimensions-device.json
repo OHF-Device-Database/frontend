@@ -1,0 +1,146 @@
+{
+	"v1-brand": {
+		"kind": "options",
+		"options": [
+			{
+				"link": "entity:brand:edff7924-c276-558f-b9b3-b287d677999d",
+				"translations": {
+					"en": {
+						"title": "Signify"
+					}
+				},
+				"count": 1201
+			},
+			{
+				"link": "entity:brand:e6b781b4-8a78-55b2-a301-02fa6b336d1c",
+				"translations": {
+					"en": {
+						"title": "Espressif"
+					}
+				},
+				"count": 274
+			},
+			{
+				"link": "entity:brand:48befd1e-7cdd-5f44-ba59-aaf64fbcc995",
+				"translations": {
+					"en": {
+						"title": "DIRECTSIGNS"
+					}
+				},
+				"count": 3
+			},
+			{
+				"link": "entity:brand:3f71d29e-cdef-54f8-b864-107641ca001b",
+				"translations": {
+					"en": {
+						"title": "Sigma Designs (Former Zensys)"
+					}
+				},
+				"count": 2
+			},
+			{
+				"link": "entity:brand:8bb1df47-534c-59b9-835c-acab5488288c",
+				"translations": {
+					"en": {
+						"title": "Audio Design Experts"
+					}
+				},
+				"count": 1
+			},
+			{
+				"link": "entity:brand:aeabf3f9-6478-5682-804b-97b8a493a173",
+				"translations": {
+					"en": {
+						"title": "Insignia"
+					}
+				},
+				"count": 1
+			}
+		]
+	},
+	"v1-categories": {
+		"kind": "options",
+		"options": [
+			{
+				"link": "entity:category:entertainment",
+				"translations": {
+					"en": {
+						"title": "Entertainment"
+					}
+				},
+				"count": 2679
+			},
+			{
+				"link": "entity:category:networking",
+				"translations": {
+					"en": {
+						"title": "Networking"
+					}
+				},
+				"count": 2424
+			},
+			{
+				"link": "entity:category:device-tracker",
+				"translations": {
+					"en": {
+						"title": "Device tracker"
+					}
+				},
+				"count": 2421
+			},
+			{
+				"link": "entity:category:speaker",
+				"translations": {
+					"en": {
+						"title": "Speaker"
+					}
+				},
+				"count": 1791
+			},
+			{
+				"link": "entity:category:lighting",
+				"translations": {
+					"en": {
+						"title": "Lighting"
+					}
+				},
+				"count": 1551
+			},
+			{
+				"link": "entity:category:bulb",
+				"translations": {
+					"en": {
+						"title": "Bulb"
+					}
+				},
+				"count": 637
+			},
+			{
+				"link": "entity:category:smart-home-hub",
+				"translations": {
+					"en": {
+						"title": "Smart home hub"
+					}
+				},
+				"count": 415
+			}
+		]
+	},
+	"v1-local-operation": {
+		"kind": "options",
+		"options": [
+			{
+				"value": true,
+				"count": 16404
+			},
+			{
+				"value": false,
+				"count": 4674
+			}
+		]
+	},
+	"v1-name": {
+		"kind": "presence",
+		"count": 21129
+	}
+}

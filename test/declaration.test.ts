@@ -1,4 +1,4 @@
-import { describe, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, test, vi } from "vitest";
 
 import {
 	declarationOf,
@@ -11,11 +11,22 @@ import {
 } from "../src/io/declaration";
 import { Declaration } from "../src/types/declaration";
 import { localized } from "../src/utilities/localized";
+import { indexFetch } from "./fixtures/index/fetch";
 
 vi.mock("astro:env/server", () => ({
-	API_AUTHORITY: "https://example.com",
-	INDEX_API_MOCK: true,
+	API_AUTHORITY: "https://index.example",
 }));
+
+// in the recorded index, see test/fixtures/index
+const SIGNIFY = "edff7924-c276-558f-b9b3-b287d677999d";
+
+beforeEach(() => {
+	vi.stubGlobal("fetch", indexFetch());
+});
+afterEach(() => {
+	vi.unstubAllGlobals();
+	vi.unstubAllEnvs();
+});
 
 const NAME = {
 	id: "name",
@@ -121,33 +132,62 @@ describe("declarationOf", () => {
 describe("searchBrandOptions", () => {
 	test("searches the index by term, counted from the dimensions", async (t) => {
 		const { options, total } = await searchBrandOptions("sign", 20);
-		t.expect(options.map(({ name }) => name)).toEqual(["Signify"]);
-		t.expect(total).toBe(1);
-		t.expect(options[0]?.id).toBe("edff7924-c276-558f-b9b3-b287d677999d");
-		t.expect(options[0]?.count).toBeGreaterThan(0);
+		t.expect(total).toBe(5);
+		t.expect(options[0]).toEqual({ id: SIGNIFY, name: "Signify", count: 1201 });
+	});
+
+	test("puts names starting with the term first, then the most devices", async (t) => {
+		const { options } = await searchBrandOptions("sign", 20);
+		t.expect(options.map(({ name, count }) => [name, count])).toEqual([
+			["Signify", 1201],
+			["DIRECTSIGNS", 3],
+			["Sigma Designs (Former Zensys)", 2],
+			["Audio Design Experts", 1],
+			["Insignia", 1],
+		]);
 	});
 
 	test("lists a page of brands without a term, with the total", async (t) => {
-		const { options, total } = await searchBrandOptions("", 5);
-		t.expect(options).toHaveLength(5);
-		t.expect(total).toBe(14);
+		const { options, total } = await searchBrandOptions("", 10);
+		t.expect(options).toHaveLength(10);
+		t.expect(total).toBe(1325);
 	});
 });
 
 describe("getResourceName", () => {
 	test("names a brand by id, nothing for an unknown one", async (t) => {
-		t.expect(
-			await getResourceName("brand", "edff7924-c276-558f-b9b3-b287d677999d"),
-		).toBe("Signify");
+		t.expect(await getResourceName("brand", SIGNIFY)).toBe("Signify");
 		t.expect(await getResourceName("brand", "nobody")).toBeUndefined();
+	});
+
+	test("names a category by id", async (t) => {
+		t.expect(await getResourceName("category", "smart-home-hub")).toBe(
+			"Smart home hub",
+		);
+		t.expect(await getResourceName("category", "nothing")).toBeUndefined();
 	});
 });
 
 describe("getCategoryOptions", () => {
 	test("categories follow their parent", async (t) => {
-		const ids = (await getCategoryOptions()).map(({ id }) => id);
-		t.expect(ids.indexOf("bulb")).toBeGreaterThan(ids.indexOf("lighting"));
-		t.expect(ids).toHaveLength(69);
+		const options = await getCategoryOptions();
+		t.expect(options.map(({ id }) => id)).toEqual([
+			// a parent that isn't listed makes its children top level
+			"device-tracker",
+			"entertainment",
+			"speaker",
+			"lighting",
+			"bulb",
+			"networking",
+			"smart-home-hub",
+		]);
+	});
+
+	test("counts devices per category by its link", async (t) => {
+		const options = await getCategoryOptions();
+		t.expect(options.find(({ id }) => id === "entertainment")?.count).toBe(
+			2679,
+		);
 	});
 });
 

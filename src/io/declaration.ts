@@ -7,11 +7,12 @@ import {
 	getIndexBrands,
 	getIndexDimensions,
 	getIndexTraits,
+	parseLink,
 	traitResource,
 } from "./index-api";
 import { byLanguage } from "./language";
 import mock from "./mock/declarations.json";
-import type { IndexTraitDefinition } from "./index-api";
+import type { IndexDimensionOption, IndexTraitDefinition } from "./index-api";
 
 /** translations keyed by locale, `en` is always present */
 export const IoDeclarationLocalized = z
@@ -265,17 +266,19 @@ export const declarationOf = (definition: IndexTraitDefinition): unknown => {
 	}
 };
 
-/** the editable device traits as declarations, from their definitions in the index */
+/**
+ * the editable device traits as declarations, from their definitions in the
+ * index. throws when the index can't be reached, see {@link getDeclarations}
+ */
+export const loadDeclarations = async () => {
+	const editable = await getIndexTraits("device", EDITABLE_TRAITS);
+	return { declarations: IoDeclarations.parse(editable.map(declarationOf)) };
+};
+
+/** {@link loadDeclarations}, but empty on the server when the index fails */
 export const getDeclarations = async () => {
 	try {
-		const { traits } = await getIndexTraits("device");
-		const editable = EDITABLE_TRAITS.flatMap((id) =>
-			traits.filter((trait) => trait.id === id),
-		);
-
-		return {
-			declarations: IoDeclarations.parse(editable.map(declarationOf)),
-		};
+		return await loadDeclarations();
 	} catch (error) {
 		// the device page renders without edit fields rather than failing
 		if (import.meta.env.SSR) {
@@ -300,13 +303,32 @@ const DIMENSION_BY_RESOURCE = {
 type Counts = Record<string, { count: number }>;
 type Resource = z.infer<typeof IoDeclarationPickerResource>;
 
+// a linked option counts for the entity it links, by id
+const optionId = ({ link, value }: IndexDimensionOption): string | undefined =>
+	typeof link === "string"
+		? parseLink(link)?.id
+		: typeof value !== "undefined"
+			? String(value)
+			: undefined;
+
 // devices per brand or category, a nicety: the options work without them
 const loadCounts = (resource: Resource): Promise<Counts> => {
 	const trait = DIMENSION_BY_RESOURCE[resource];
-	return getIndexDimensions("device", { select: [trait] })
+	// every dimension comes at once, brands and categories share the request
+	return cached("dimensions:device", () => getIndexDimensions("device"))
 		.then(({ dimensions }): Counts => {
 			const dimension = dimensions[trait];
-			return dimension?.kind === "options" ? dimension.options : {};
+			if (dimension?.kind !== "options") {
+				return {};
+			}
+			return Object.fromEntries(
+				dimension.options.flatMap((option) => {
+					const id = optionId(option);
+					return typeof id !== "undefined"
+						? [[id, { count: option.count }]]
+						: [];
+				}),
+			);
 		})
 		.catch((): Counts => ({}));
 };
@@ -414,7 +436,6 @@ export const searchBrandOptions = async (
 		getIndexBrands(
 			{
 				...(trimmed === "" ? {} : { term: trimmed }),
-				select: ["v1-name"],
 				size,
 			},
 			signal,

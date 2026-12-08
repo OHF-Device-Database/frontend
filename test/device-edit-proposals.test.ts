@@ -2,10 +2,11 @@ import { afterEach, beforeEach, describe, test, vi } from "vitest";
 import type { APIContext } from "astro";
 
 import { POST } from "../src/pages/api/devices/[id]/proposals";
+import { indexFetch } from "./fixtures/index/fetch";
 
 const state = vi.hoisted(() => ({ account: true }));
 
-// in the mocked index, see src/io/mock/index-api.json
+// in the recorded index, see test/fixtures/index
 const HUE_BRIDGE_PRO = "58218caf-73c2-4f61-bce3-2bdfc329bbe8";
 const SIGNIFY = "edff7924-c276-558f-b9b3-b287d677999d";
 const ESPRESSIF = "e6b781b4-8a78-55b2-a301-02fa6b336d1c";
@@ -18,8 +19,7 @@ vi.mock("../src/utilities/feature", async (original) => ({
 }));
 
 vi.mock("astro:env/server", () => ({
-	API_AUTHORITY: "https://example.com",
-	INDEX_API_MOCK: true,
+	API_AUTHORITY: "https://index.example",
 	DATA_REPOSITORY: "",
 	PROPOSALS_MOCK: false,
 }));
@@ -57,9 +57,11 @@ describe("POST /api/devices/[id]/proposals", () => {
 	beforeEach(() => {
 		state.account = true;
 		vi.spyOn(console, "warn").mockImplementation(() => {});
+		vi.stubGlobal("fetch", indexFetch());
 	});
 	afterEach(() => {
 		vi.restoreAllMocks();
+		vi.unstubAllGlobals();
 	});
 
 	test("is missing without the account feature", async (t) => {
@@ -111,6 +113,19 @@ describe("POST /api/devices/[id]/proposals", () => {
 				})
 			).status,
 		).toBe(201);
+	});
+
+	test("answers 502 when the trait definitions can't be read", async (t) => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const index = indexFetch();
+		vi.stubGlobal("fetch", (input: URL, init?: RequestInit) =>
+			new URL(input).pathname.includes("/traits/")
+				? Promise.resolve(new Response("", { status: 500 }))
+				: index(input, init),
+		);
+		t.expect(
+			(await post(HUE_BRIDGE_PRO, [["v1-name", "New name"]])).status,
+		).toBe(502);
 	});
 
 	test("answers 404 for an unknown device", async (t) => {
