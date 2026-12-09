@@ -1,0 +1,57 @@
+---
+import Button from "./ui/Button.astro";
+import Modal from "./ui/Modal.astro";
+
+import { EARLY_ACCESS_SIGN_UP } from "../io/vendor/github/oauth";
+import { m } from "../paraglide/messages.js";
+---
+
+<Modal
+	id="early-access"
+	size="sm"
+	title={m.early_access_title()}
+	closeLabel={m.early_access_close()}
+>
+	<p class="early-access-text">{m.early_access_body()}</p>
+	<Button
+		slot="footer"
+		variant="primary"
+		href={EARLY_ACCESS_SIGN_UP}
+		target="_blank"
+		rel="noopener"
+	>
+		{m.early_access_sign_up()}
+	</Button>
+</Modal>
+
+<style>
+	.early-access-text {
+		margin: 0;
+		color: var(--ohf-color-text-subtle);
+		font-size: var(--ohf-font-size-14);
+		line-height: var(--ohf-line-height-20);
+	}
+
+	:global(#early-access:focus) {
+		outline: none;
+	}
+</style>
+
+<script>
+	import { GitHubSession } from "../io/vendor/github/session";
+
+	// the page may be cached for everyone, so the cookie is read here
+	document.addEventListener("astro:page-load", () => {
+		const dialog = document.getElementById("early-access");
+		if (
+			dialog instanceof HTMLDialogElement &&
+			!dialog.open &&
+			GitHubSession.takeEarlyAccessNotice()
+		) {
+			// focus the dialog itself, or the close button opens with a focus ring
+			dialog.tabIndex = -1;
+			dialog.showModal();
+			dialog.focus();
+		}
+	});
+</script>

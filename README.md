@@ -70,6 +70,8 @@ To open edit mode locally without signing in, set the cookies `github-user=<anyt
 
 The sign-in app can be an OAuth app or a GitHub App. An OAuth app's token needs the `public_repo` scope, which sign-in asks for, and then works on any public repository. A GitHub App's user token has no scopes: what it may do depends on the app's permissions and where it's installed. To fork and open pull requests it needs the repository permissions Administration, Contents and Pull requests (read and write), and GitHub only lets it fork when the app is installed on the contributor's account with access to all repositories, and on `DATA_REPOSITORY`. Without that, GitHub answers "Resource not accessible by integration" and the editor says GitHub didn't allow the pull requests; the server logs GitHub's message.
 
+Early access: outside `astro dev`, only active members of the GitHub team `OHF-Device-Database/testing-contributions-early-access` can sign in (`earlyAccessTeam` in `src/io/vendor/github/oauth.ts`), anyone else is sent back to the page they came from, where a dialog (`EarlyAccessDialog`) says so and links the sign-up form. Sign-in asks GitHub as the user, so a GitHub App needs the organization permission Members (read) and must be installed on that organization; an OAuth app is asked for the `read:org` scope on top and must be allowed by the organization. Without them the sign-in fails with `team_lookup_failed`.
+
 `/vendor/github/authorize` and `/vendor/github/callback` (register as OAuth callback url) enable token exchange, other routes in `/vendor/github` are required because they act on http-only cookies.
 
 | Cookie           | Lifetime                              | HTTP only | Holds                         | Path             |
