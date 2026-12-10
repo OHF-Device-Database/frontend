@@ -151,13 +151,6 @@ export const IndexEntityBrand = z.object({
 });
 export type IndexEntityBrand = z.infer<typeof IndexEntityBrand>;
 
-export const IndexEntityCategory = z.object({
-	...SnippetRef.shape,
-	kind: z.literal("entity-category"),
-	traits: IndexTraits,
-});
-export type IndexEntityCategory = z.infer<typeof IndexEntityCategory>;
-
 type AnyTrait = IndexTrait;
 
 /** a single-language value of a trait, the data language for translated ones */
@@ -335,6 +328,3 @@ export const getAllIndexTraitOptions = (
 	entity: IndexEntityKind,
 	trait: string,
 ) => getAll(optionsPath(entity, trait), IndexTraitOption, {});
-
-export const getAllIndexCategories = () =>
-	getAll("/api/unstable/index/entities/categories", IndexEntityCategory, {});

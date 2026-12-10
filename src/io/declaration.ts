@@ -2,14 +2,12 @@ import { z } from "astro/zod";
 
 import {
 	entityName,
-	getAllIndexCategories,
 	getAllIndexTraitOptions,
 	getIndexBrand,
 	getIndexTraitOptions,
 	getIndexTraits,
 	labelTitle,
 	traitResource,
-	traitValue,
 } from "./index-api";
 import { byLanguage } from "./language";
 import mock from "./mock/declarations.json";
@@ -301,60 +299,20 @@ export const getExampleDeclarations = () =>
 
 export type IoResourceOption = { id: string; name: string; count: number };
 
-type Counts = Record<string, { count: number }>;
 type Resource = z.infer<typeof IoDeclarationPickerResource>;
-
-// devices per category, a nicety: the options work without them
-const loadCategoryCounts = (): Promise<Counts> =>
-	getAllIndexTraitOptions("device", "v1-categories")
-		.then((options): Counts =>
-			Object.fromEntries(
-				options.flatMap(({ id, count }) =>
-					typeof id === "string" && typeof count === "number"
-						? [[id, { count }]]
-						: [],
-				),
-			),
-		)
-		.catch((): Counts => ({}));
 
 const byName = (a: IoResourceOption, b: IoResourceOption) =>
 	a.name.localeCompare(b.name);
 
-// top-level categories, each followed by its children
-const loadCategoryOptions = async (): Promise<IoResourceOption[]> => {
-	const [entities, counts] = await Promise.all([
-		getAllIndexCategories(),
-		loadCategoryCounts(),
-	]);
-
-	const option = (entity: (typeof entities)[number]): IoResourceOption => ({
-		id: entity.id,
-		name: entityName(entity),
-		count: counts[entity.id]?.count ?? 0,
-	});
-	const parentOf = (entity: (typeof entities)[number]) => {
-		const parent = traitValue(entity.traits["v1-parent"]);
-		return typeof parent === "object" && parent !== null && "id" in parent
-			? String(parent.id)
-			: undefined;
-	};
-	// a parent that isn't listed makes its children top level
-	const ids = new Set(entities.map(({ id }) => id));
-	const children = Map.groupBy(entities, (entity) => {
-		const parent = parentOf(entity);
-		return typeof parent !== "undefined" && ids.has(parent) ? parent : "";
-	});
-	const seen = new Set<string>();
-	const tree = (parent: string): IoResourceOption[] =>
-		(children.get(parent) ?? [])
-			.filter(({ id }) => !seen.has(id) && seen.add(id))
-			.map(option)
-			.toSorted(byName)
-			.flatMap((item) => [item, ...tree(item.id)]);
-
-	return tree("");
-};
+// the trait's options are the categories, each with its devices counted
+const loadCategoryOptions = async (): Promise<IoResourceOption[]> =>
+	(await getAllIndexTraitOptions("device", "v1-categories"))
+		.flatMap(({ id, label, count }) =>
+			typeof id === "string"
+				? [{ id, name: labelTitle(label) ?? id, count: count ?? 0 }]
+				: [],
+		)
+		.toSorted(byName);
 
 /** how long the server reuses a list, a submit asks for one several times */
 const SERVER_TTL_MS = 5 * 60 * 1000;

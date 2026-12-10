@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, test, vi } from "vitest";
 
 import {
 	entityName,
-	getAllIndexCategories,
 	getAllIndexTraitOptions,
 	getIndexDevice,
 	getIndexTraitOptions,
@@ -85,19 +84,15 @@ describe("index client", () => {
 		).toContain("Signify");
 	});
 
-	test("reads every page of a listing", async (t) => {
-		const categories = await getAllIndexCategories();
-		t.expect(categories).toHaveLength(7);
+	test("reads every page of a picker's options, with their counts", async (t) => {
+		const options = await getAllIndexTraitOptions("device", "v1-categories");
+		t.expect(options).toHaveLength(7);
 		t.expect(
 			requested(fetch).map(({ pathname, search }) => pathname + search),
 		).toEqual([
-			"/api/unstable/index/entities/categories?size=50",
-			"/api/unstable/index/entities/categories?size=50&page=1",
+			"/api/unstable/index/traits/device/v1-categories/options?size=50",
+			"/api/unstable/index/traits/device/v1-categories/options?size=50&page=1",
 		]);
-	});
-
-	test("reads the options of a picker with their counts", async (t) => {
-		const options = await getAllIndexTraitOptions("device", "v1-categories");
 		t.expect(options.find(({ id }) => id === "entertainment")).toMatchObject({
 			kind: "entity-category",
 			count: 2679,

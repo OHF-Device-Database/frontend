@@ -173,17 +173,16 @@ describe("getResourceName", () => {
 });
 
 describe("getCategoryOptions", () => {
-	test("categories follow their parent", async (t) => {
+	test("lists every category by name", async (t) => {
 		const options = await getCategoryOptions();
-		t.expect(options.map(({ id }) => id)).toEqual([
-			// a parent that isn't listed makes its children top level
-			"device-tracker",
-			"entertainment",
-			"speaker",
-			"lighting",
-			"bulb",
-			"networking",
-			"smart-home-hub",
+		t.expect(options.map(({ name }) => name)).toEqual([
+			"Bulb",
+			"Device tracker",
+			"Entertainment",
+			"Lighting",
+			"Networking",
+			"Smart home hub",
+			"Speaker",
 		]);
 	});
 

@@ -91,13 +91,6 @@ const respond = (url: URL): Promise<Response> | Response => {
 			return typeof definition !== "undefined" ? json(definition) : notFound();
 		});
 	}
-	if (path === "entities/categories") {
-		// two pages at the client's size of 50, like the index's 69
-		const page = query.get("page") ?? "0";
-		return ["0", "1"].includes(page)
-			? listing(url, `categories-${page}.json`, 69)
-			: notFound();
-	}
 	if (
 		path.startsWith("entities/") &&
 		(kind === "devices" || kind === "brands") &&
