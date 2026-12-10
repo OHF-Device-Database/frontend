@@ -42,7 +42,7 @@
 	"account_disconnect_confirm": "Disconnect GitHub? This revokes this app's access to your GitHub account across all browsers. Your past contributions will remain, and you can reconnect at any time.",
 	"account_action_failed": "That didn't work. Please try again in a moment.",
 	"early_access_title": "Thanks for your interest!",
-	"early_access_body": "We're trying out contributions with a small group of testers before opening them up to everyone in 2027. There are only a few spots for now, and we'll add more people as we go. Want to join?",
+	"early_access_body": "Sign-in and contributions aren't open just yet. We're testing them with a small group before opening them to everyone in 2027. Seats are limited for now, and we'll add more people as we go. Sign up as a tester and we'll let you know when a seat is free.",
 	"early_access_sign_up": "Sign up as a tester",
 	"early_access_close": "Close",
 	"search_placeholder": "Search",

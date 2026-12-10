@@ -25,6 +25,12 @@ import { m } from "../paraglide/messages.js";
 </Modal>
 
 <style>
+	/* the empty alt text keeps the emoji out of the dialog's accessible name */
+	:global(#early-access-title)::after {
+		content: " 👋";
+		content: " 👋" / "";
+	}
+
 	.early-access-text {
 		margin: 0;
 		color: var(--ohf-color-text-subtle);
