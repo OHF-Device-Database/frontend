@@ -18,6 +18,8 @@ export type EditFieldRenderContext<D extends Declaration> = {
 	describedBy: string | undefined;
 	invalid: boolean;
 	disabled: boolean;
+	/** dense controls, e.g. a select instead of option cards */
+	compact: boolean;
 	onInput: (value: string) => void;
 	/** user finished an edit, mirrors the native `change` event */
 	onCommit: () => void;

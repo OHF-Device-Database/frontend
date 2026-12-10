@@ -87,9 +87,14 @@ export const ioFetch = async <
 		url.search = searchParams.toString();
 	}
 
+	// a caller's signal only cancels, a stalled request still times out
+	const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
 	const res = await fetch(url, {
 		headers: { accept },
-		signal: signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+		signal:
+			typeof signal !== "undefined" && "any" in AbortSignal
+				? AbortSignal.any([signal, timeout])
+				: (signal ?? timeout),
 	});
 
 	if (!res.ok) {

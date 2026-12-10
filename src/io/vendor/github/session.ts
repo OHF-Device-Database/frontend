@@ -6,6 +6,8 @@ import type {
 
 export const GITHUB_COOKIE_USER = "github-user";
 export const GITHUB_COOKIE_TOKEN = "github-token";
+/** left by a sign-in that was turned away for not being in the early access team */
+export const GITHUB_COOKIE_EARLY_ACCESS = "github-early-access";
 
 /** fired on `window` whenever the token is renewed, lost or signed out */
 export const GITHUB_EVENT_SESSION = "github-session-change";
@@ -111,6 +113,16 @@ export class GitHubSession {
 	/** account name, outlives token */
 	static login(): string | undefined {
 		return cookieValue(GITHUB_COOKIE_USER);
+	}
+
+	/** whether a sign-in was just turned away for early access, asked once */
+	static takeEarlyAccessNotice(): boolean {
+		const turnedAway =
+			typeof cookieValue(GITHUB_COOKIE_EARLY_ACCESS) !== "undefined";
+		if (turnedAway) {
+			expireCookie(GITHUB_COOKIE_EARLY_ACCESS);
+		}
+		return turnedAway;
 	}
 
 	/** lets every part of the page react to a session that changed underneath it */

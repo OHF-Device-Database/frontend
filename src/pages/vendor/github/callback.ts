@@ -4,13 +4,20 @@ import {
 } from "astro:env/server";
 import type { APIRoute, AstroCookies } from "astro";
 
-import { OAuthError, OAuthState, returnToRedirect } from "../../../io/oauth";
 import {
+	OAuthError,
+	OAuthState,
+	readableCookieOptions,
+	returnToRedirect,
+} from "../../../io/oauth";
+import {
+	earlyAccessTeam,
 	GITHUB_COOKIE_OAUTH_HELLO,
 	GITHUB_OAUTH_COOKIE_PATH,
 	GitHubOAuth,
 } from "../../../io/vendor/github/oauth";
 import { GITHUB_CALLBACK_PATH } from "../../../io/vendor/github/routes";
+import { GITHUB_COOKIE_EARLY_ACCESS } from "../../../io/vendor/github/session";
 
 export const prerender = false;
 
@@ -99,6 +106,9 @@ const errorPage = (params: {
 	});
 };
 
+/** long enough for the redirect, the page takes the cookie when it shows the dialog */
+const EARLY_ACCESS_NOTICE_SECONDS = 60;
+
 /** reads and immediately invalidates the pending authorization */
 const takePending = (cookies: AstroCookies): OAuthState | undefined => {
 	const cookie = cookies.get(GITHUB_COOKIE_OAUTH_HELLO);
@@ -186,6 +196,25 @@ export const GET: APIRoute = async ({ cookies, url }) => {
 		});
 
 		const login = await GitHubOAuth.fetchLogin(token.accessToken);
+
+		// early access: anyone outside the team goes back without a session, to
+		// the dialog the page opens for this cookie (EarlyAccessDialog)
+		const team = earlyAccessTeam();
+		if (
+			typeof team !== "undefined" &&
+			!(await GitHubOAuth.isTeamMember(token.accessToken, team, login))
+		) {
+			cookies.set(
+				GITHUB_COOKIE_EARLY_ACCESS,
+				"1",
+				readableCookieOptions(url, EARLY_ACCESS_NOTICE_SECONDS),
+			);
+
+			return new Response(null, {
+				status: 302,
+				headers: { location: pending.returnTo, "cache-control": "no-store" },
+			});
+		}
 
 		GitHubOAuth.session.write({ url, token, login }, cookies);
 

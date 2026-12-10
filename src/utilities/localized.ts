@@ -1,4 +1,12 @@
+import { translationFor } from "../io/language";
+import { getLocale } from "../paraglide/runtime.js";
 import type { DeclarationLocalized } from "../types/declaration";
 
-/** english only until it's decided how declaration translations tie into paraglide */
-export const localized = (value: DeclarationLocalized): string => value.en;
+/**
+ * a declaration text in the page's locale, falling back to its bare
+ * language and then to English (see `translationFor`)
+ */
+export const localized = (
+	value: DeclarationLocalized,
+	locale: string = getLocale(),
+): string => translationFor(value, locale) ?? value.en;

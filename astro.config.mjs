@@ -80,6 +80,15 @@ export default defineConfig({
 				optional: true,
 				default: true,
 			}),
+			// `owner/name` of the data repository edit proposals open pull
+			// requests against. while unset, a build has no proposals (the edit
+			// button isn't offered) and `astro dev` makes up the pull request links
+			DATA_REPOSITORY: envField.string({
+				context: "server",
+				access: "secret",
+				optional: true,
+				default: "",
+			}),
 			GITHUB_OAUTH_CLIENT_ID: envField.string({
 				context: "server",
 				access: "secret",

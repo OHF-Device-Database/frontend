@@ -1,0 +1,50 @@
+[
+	{
+		"kind": "entity-category",
+		"id": "entertainment",
+		"uri": "entity:category:entertainment",
+		"url": "https://index.example/api/unstable/index/entities/categories/entertainment",
+		"label": {
+			"en": {
+				"title": "Entertainment"
+			}
+		},
+		"count": 2679
+	},
+	{
+		"kind": "entity-category",
+		"id": "device-tracker",
+		"uri": "entity:category:device-tracker",
+		"url": "https://index.example/api/unstable/index/entities/categories/device-tracker",
+		"label": {
+			"en": {
+				"title": "Device tracker"
+			}
+		},
+		"count": 2421
+	},
+	{
+		"kind": "entity-category",
+		"id": "lighting",
+		"uri": "entity:category:lighting",
+		"url": "https://index.example/api/unstable/index/entities/categories/lighting",
+		"label": {
+			"en": {
+				"title": "Lighting"
+			}
+		},
+		"count": 1551
+	},
+	{
+		"kind": "entity-category",
+		"id": "bulb",
+		"uri": "entity:category:bulb",
+		"url": "https://index.example/api/unstable/index/entities/categories/bulb",
+		"label": {
+			"en": {
+				"title": "Bulb"
+			}
+		},
+		"count": 637
+	}
+]

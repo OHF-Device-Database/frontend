@@ -1,0 +1,872 @@
+/*
+ * Edit mode on the device page, loaded on demand when "Edit page" is pressed.
+ * Every rule is scoped to edit mode (dialogs included, they're inside it).
+ *
+ * The edit component (edit-field.css, edit-form.css) is written against the
+ * old token names, so they're pointed at OHF tokens here instead of
+ * restyling every rule.
+ */
+.device-edit {
+	--fg: var(--ohf-color-text-default);
+	--fg-muted: var(--ohf-color-text-subtle);
+	--fg-subtle: var(--ohf-color-text-subtle);
+	--fg-disabled: var(--ohf-color-text-disabled);
+	--border: var(--ohf-color-border-default);
+	--border-strong: var(--ohf-color-border-control);
+	--border-subtle: var(--ohf-color-border-subtle);
+	--surface: var(--ohf-color-bg-surface-raised);
+	--surface-sunken: var(--ohf-color-alpha-7-2);
+	--surface-tint-soft: var(--ohf-color-bg-neutral-subtle-hover);
+	--surface-tint-mid: var(--ohf-color-bg-neutral-subtle-selected);
+	--error: var(--ohf-color-text-danger);
+	--primary: var(--ohf-color-bg-primary-default);
+	--ring-focus:
+		0 0 0 2px var(--ohf-color-bg-canvas),
+		0 0 0 4px var(--ohf-color-border-focus);
+	--radius-3: var(--ohf-radius-l);
+	--radius-4: var(--ohf-radius-xl);
+	--radius-pill: var(--ohf-radius-pill);
+	--shadow-3: var(--ohf-shadow-lg);
+	--fs-12: var(--ohf-font-size-12);
+	--fs-13: var(--ohf-font-size-13);
+	--fs-14: var(--ohf-font-size-14);
+	--fw-regular: var(--ohf-font-weight-regular);
+	--fw-medium: var(--ohf-font-weight-medium);
+	--fw-semibold: var(--ohf-font-weight-medium);
+	--font-mono: var(--ohf-font-family-mono);
+
+	display: block;
+	color: var(--ohf-color-text-default);
+	font-family: var(--ohf-font-family-sans);
+}
+
+/*
+ * Edit mode takes the hero summary's column, the gallery stays view only.
+ * Padding matches `.dp-summary` (device-page.css); the column rule is
+ * border/default here, as in Figma's edit frames.
+ */
+.dp-hero > device-edit {
+	display: block;
+	min-width: 0;
+	padding: var(--ohf-space-24) var(--dp-gutter) var(--ohf-space-32);
+}
+/* opening edit mode and focusing a field leave a little room under the
+   sticky header, whose height is the root's scroll padding (tokens.css) */
+.dp-hero > device-edit,
+.device-edit :is(input, select, textarea, button) {
+	scroll-margin-top: var(--ohf-space-16);
+}
+@media (min-width: 1024px) {
+	.dp-hero > device-edit {
+		padding: var(--ohf-space-40) var(--ohf-space-32);
+		border-left: var(--dp-hairline, 0.5px) solid var(--ohf-color-border-default);
+	}
+}
+/*
+ * edit mode at the very top, as in Figma: a line along the top of the header
+ * and the "Edit mode" tab hanging from it (the island adds the tab to the
+ * header), both in the "choice" colour. the header is sticky, so they stay in
+ * view, and they sit under the preview banner, never over it
+ */
+html[data-device-editing] .appnav {
+	box-shadow: inset 0 2px 0 var(--ohf-color-text-choice);
+}
+
+/* one field a row: the categories' chips need the width, and brand alone
+   beside nothing would look lost */
+.device-edit .edit-form {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-content: start;
+	gap: var(--ohf-space-20) var(--ohf-space-16);
+}
+.device-edit .edit-form-row {
+	grid-column: 1 / -1;
+	min-width: 0;
+}
+
+/* fields: a label and the control, the hint stays for screen readers only */
+.device-edit edit-field {
+	gap: var(--ohf-space-8);
+	min-width: 0;
+}
+.device-edit .edit-field-label {
+	color: var(--ohf-color-text-default);
+	font-size: var(--ohf-font-size-13);
+	font-weight: var(--ohf-font-weight-medium);
+	line-height: var(--ohf-line-height-20);
+}
+.device-edit :is(.edit-field-hint, .edit-field-info, .edit-field-counter) {
+	display: none;
+}
+.device-edit edit-field:not(:state(user-invalid)) .edit-field-error {
+	display: none;
+}
+.device-edit .edit-field-error {
+	min-height: 0;
+}
+
+/* dashed outlines mark what can be edited, solid once focused or changed.
+   the dashes are at least 3:1 against the field and the page (non-text
+   contrast): 3.5:1 / 3.2:1 in light, 3:1 / 3.6:1 in dark */
+.device-edit {
+	--dp-field-border: color-mix(
+		in srgb,
+		var(--ohf-color-warm-grey-500) 70%,
+		var(--ohf-color-warm-grey-600)
+	);
+}
+[data-theme="dark"] .device-edit {
+	--dp-field-border: var(--ohf-color-grey-500);
+}
+@media (prefers-color-scheme: dark) {
+	[data-theme="auto"] .device-edit {
+		--dp-field-border: var(--ohf-color-grey-500);
+	}
+}
+.device-edit .edit-field-control {
+	min-height: var(--ohf-size-control-md);
+	padding: 0 var(--ohf-space-12);
+	border: var(--ohf-border-width-default) dashed var(--dp-field-border);
+	border-radius: var(--ohf-radius-md);
+	background: var(--ohf-color-bg-surface-raised);
+}
+.device-edit .edit-field-control:hover {
+	border-color: var(--ohf-color-text-default);
+}
+.device-edit .edit-field-control:focus-within {
+	border-style: solid;
+}
+.device-edit edit-field:state(changed) .edit-field-control {
+	border-style: solid;
+	border-color: var(--ohf-color-border-selected);
+}
+.device-edit edit-field:state(user-invalid) .edit-field-control {
+	border-style: solid;
+	border-color: var(--ohf-color-border-danger);
+}
+.device-edit .edit-field-control:focus-within {
+	box-shadow:
+		0 0 0 2px var(--ohf-color-bg-canvas),
+		0 0 0 4px var(--ohf-color-border-focus);
+}
+.device-edit .edit-field-control input {
+	width: 100%;
+	min-width: 0;
+	color: var(--ohf-color-text-default);
+	font-size: var(--ohf-font-size-13);
+}
+
+/* the name is the page title, so it's edited at title size */
+.device-edit edit-field[name="v1-name"] .edit-field-control {
+	min-height: var(--ohf-size-control-lg);
+}
+.device-edit edit-field[name="v1-name"] .edit-field-control input {
+	font-size: var(--ohf-font-size-20);
+	line-height: var(--ohf-line-height-28);
+}
+
+/* brand and category search like before, but look like a select: no search
+   icon, and nothing moves when the list opens */
+.device-edit edit-field-combobox .edit-field-prefix {
+	display: none;
+}
+.device-edit
+	edit-field-combobox
+	.edit-field-control:has([aria-expanded="true"])::after {
+	transform: rotate(180deg);
+}
+/* the chevron lies over the input, so clicking it opens the list too */
+.device-edit edit-field-combobox .edit-field-control {
+	position: relative;
+}
+.device-edit edit-field-combobox .edit-field-control input {
+	padding-right: var(--ohf-space-24);
+}
+.device-edit edit-field-combobox .edit-field-control::after {
+	content: "";
+	position: absolute;
+	right: var(--ohf-space-12);
+	width: 16px;
+	height: 16px;
+	background: var(--ohf-color-icon-subtle);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	pointer-events: none;
+}
+/*
+ * categories, a list: Figma's multi "Select field" (31567:734) with its
+ * "Select / Chip" (31567:554) chips, a 24px pill with 12px before the label
+ * and 4px after the remove icon, 13px medium on a 12% tint with a 12% line.
+ * the order is the list's, the first the main category; chips are dragged
+ * into place, a line marking where one would land
+ */
+.device-edit .edit-field-chips {
+	gap: var(--ohf-space-6);
+	min-height: var(--ohf-size-control-md);
+	padding-block: var(--ohf-space-6);
+	padding-inline: var(--ohf-space-8) var(--ohf-space-6);
+}
+.device-edit .edit-field-chip {
+	gap: var(--ohf-space-2);
+	min-height: 24px;
+	box-sizing: border-box;
+	padding: 0 var(--ohf-space-4) 0 var(--ohf-space-12);
+	border: var(--ohf-border-width-default) solid var(--ohf-color-alpha-12);
+	border-radius: var(--ohf-radius-pill);
+	background: var(--ohf-color-alpha-12);
+	color: var(--ohf-color-text-default);
+	font-size: var(--ohf-font-size-13);
+	font-weight: var(--ohf-font-weight-medium);
+	line-height: var(--ohf-line-height-20);
+}
+.device-edit .edit-field-chip:hover {
+	border-color: var(--ohf-color-alpha-16);
+}
+.device-edit .edit-field-chip:focus-visible {
+	outline: 2px solid var(--ohf-color-border-focus);
+	outline-offset: 1px;
+}
+/* chips are dragged into place */
+.device-edit .edit-field-chip {
+	position: relative;
+	cursor: grab;
+	/* a vertical swipe scrolls the page, a long press or a sideways move
+	   drags (edit-field/chips.ts) */
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+.device-edit .edit-field-chip.is-armed {
+	border-color: var(--ohf-color-border-strong);
+}
+.device-edit .edit-field-chip.is-dragging {
+	z-index: 1;
+	border-color: var(--ohf-color-border-strong);
+	background: var(--ohf-color-bg-surface-raised);
+	box-shadow: var(--ohf-shadow-lg);
+	cursor: grabbing;
+}
+/* where the dragged chip lands: a line before or after this one */
+.device-edit .edit-field-chip[data-drop]::before {
+	content: "";
+	position: absolute;
+	/* over the chip being dragged */
+	z-index: 2;
+	top: 0;
+	bottom: 0;
+	width: 2px;
+	border-radius: 1px;
+	background: var(--ohf-color-bg-accent-default);
+	pointer-events: none;
+}
+.device-edit .edit-field-chip[data-drop="before"]::before {
+	left: calc(-1 * var(--ohf-space-4) - 1px);
+}
+.device-edit .edit-field-chip[data-drop="after"]::before {
+	right: calc(-1 * var(--ohf-space-4) - 1px);
+}
+.device-edit .edit-field-chip-action {
+	width: 20px;
+	height: 20px;
+	border-radius: var(--ohf-radius-pill);
+	color: var(--ohf-color-icon-subtle);
+}
+.device-edit .edit-field-chip-action:hover {
+	background: var(--ohf-color-alpha-12);
+	color: var(--ohf-color-icon-default);
+}
+.device-edit .edit-field-chip-action:focus-visible {
+	outline: 2px solid var(--ohf-color-border-focus);
+	outline-offset: 1px;
+}
+/* the search sits in the box with the chips, the box draws the outline */
+.device-edit .edit-field-chips .edit-field-control {
+	min-height: 28px;
+	padding: 0 var(--ohf-space-24) 0 var(--ohf-space-4);
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+.device-edit .edit-field-chips .edit-field-control::after {
+	right: var(--ohf-space-4);
+}
+
+/* the open lists of brand, category and local operation, as Figma's open
+   "Select field": a raised panel with 4px around 32px rows of 6px radius,
+   the row under the pointer or the keys tinted, the picked one darker */
+.device-edit .edit-field-popover {
+	position-try-fallbacks: flip-block;
+	padding: var(--ohf-space-4) var(--ohf-space-4) 0;
+	border-color: var(--ohf-color-border-default);
+	border-radius: 10px;
+	background: var(--ohf-color-bg-surface-raised);
+}
+.device-edit .edit-field-popover ul {
+	display: grid;
+	gap: 1px;
+	padding-bottom: var(--ohf-space-4);
+}
+.device-edit .edit-field-popover ul:last-child {
+	padding-bottom: var(--ohf-space-4);
+}
+/* a long name wraps in its own column, the device count stays on the right */
+.device-edit .edit-field-popover [role="option"] {
+	align-items: center;
+	min-height: 32px;
+	padding: var(--ohf-space-6) var(--ohf-space-8);
+	border-radius: var(--ohf-radius-md);
+	column-gap: var(--ohf-space-8);
+	font-size: var(--ohf-font-size-14);
+	line-height: var(--ohf-line-height-20);
+}
+.device-edit
+	.edit-field-popover
+	[role="option"]
+	> span:first-child:not(.edit-field-select-icon) {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.device-edit .edit-field-popover .edit-field-option-detail {
+	flex: none;
+	text-align: end;
+	white-space: nowrap;
+}
+.device-edit
+	.edit-field-popover
+	:is([role="option"]:hover, [role="option"][aria-selected="true"]) {
+	background: var(--ohf-color-bg-neutral-subtle-hover);
+}
+.device-edit .edit-field-popover [role="option"].is-current {
+	font-weight: var(--ohf-font-weight-medium);
+	background: var(--ohf-color-bg-neutral-subtle-selected);
+}
+/* nothing found: no empty list above the status, and no divider */
+.device-edit .edit-field-popover ul[hidden] {
+	display: none;
+}
+.device-edit .edit-field-popover ul[hidden] + .edit-field-popover-status {
+	margin-top: 0;
+	border-top: 0;
+}
+.device-edit .edit-field-popover-status {
+	margin-inline: calc(-1 * var(--ohf-space-4));
+	background: var(--ohf-color-bg-surface-raised);
+}
+/* local operation's list: the picked row is marked with a check, the row
+   under the pointer or the keys tinted */
+.device-edit .edit-field-listbox [role="option"] {
+	gap: var(--ohf-space-8);
+	padding-block: var(--ohf-space-4);
+	padding-inline: var(--ohf-space-4) var(--ohf-space-8);
+	font-weight: var(--ohf-font-weight-medium);
+}
+.device-edit .edit-field-listbox [role="option"][aria-selected="true"] {
+	background: var(--ohf-color-bg-neutral-subtle-selected);
+}
+.device-edit .edit-field-listbox [role="option"]:is(.is-active, :hover) {
+	background: var(--ohf-color-bg-neutral-subtle-hover);
+}
+.device-edit .edit-field-listbox [role="option"] .edit-field-select-icon {
+	width: 24px;
+	height: 24px;
+}
+
+/* local connection, as Figma's field (31609:10537, 438:243583): 48px high,
+   8px then a 32px tile of 6px radius with a 16px icon, 12px, the name at
+   13/20 medium, and the chevron 16px from the right */
+.device-edit .edit-field-select {
+	gap: var(--ohf-space-12);
+	min-height: var(--ohf-size-control-lg);
+	padding-left: var(--ohf-space-8);
+	padding-right: var(--ohf-space-16);
+}
+.device-edit .edit-field-select > .edit-field-select-icon {
+	width: 32px;
+	height: 32px;
+}
+.device-edit .edit-field-select-button {
+	padding-right: var(--ohf-space-32);
+	color: var(--ohf-color-text-default);
+	font-size: var(--ohf-font-size-13);
+	font-weight: var(--ohf-font-weight-medium);
+}
+.device-edit .edit-field-select-icon {
+	border-radius: var(--ohf-radius-md);
+	background: var(--ohf-color-alpha-12);
+	color: var(--ohf-color-icon-default);
+}
+.device-edit .edit-field-select-icon[data-option] {
+	color: var(--ohf-color-white);
+}
+/* local operation: works locally, or needs the cloud */
+.device-edit
+	edit-field[name="v1-local-operation"]
+	.edit-field-select-icon[data-option="true"] {
+	background: var(--ohf-color-bg-accent-default);
+}
+.device-edit
+	edit-field[name="v1-local-operation"]
+	.edit-field-select-icon[data-option="false"] {
+	background: var(--ohf-color-amber-700);
+}
+.device-edit .edit-field-select-chevron {
+	right: var(--ohf-space-16);
+	color: var(--ohf-color-icon-subtle);
+}
+.device-edit .edit-field-select-subtitle {
+	color: var(--ohf-color-text-subtle);
+	font-size: var(--ohf-font-size-12);
+	line-height: var(--ohf-line-height-16);
+}
+
+.device-edit .edit-form-revert {
+	padding: 0 var(--ohf-space-4);
+	color: var(--ohf-color-text-link-default);
+	font-size: var(--ohf-font-size-12);
+	line-height: var(--ohf-line-height-20);
+}
+
+/*
+ * actions: docked at the bottom of the window as in Figma, where "Edit page"
+ * was (device-page.css). The page reserves the dock's height at its end and
+ * scroll padding keeps a focused field clear of it, so it covers nothing
+ * the user is working on. Above the sticky tabs, which sit at the top.
+ */
+.device-edit .edit-form-bar {
+	position: fixed;
+	bottom: var(--dp-dock-bottom, var(--ohf-space-16));
+	left: 50%;
+	z-index: 41;
+	box-sizing: border-box;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--ohf-space-8);
+	width: min(558px, calc(100vw - 2 * var(--dp-gutter)));
+	padding: var(--ohf-space-6);
+	border: var(--ohf-border-width-default) solid var(--ohf-color-border-default);
+	border-radius: var(--ohf-radius-l);
+	background: var(--ohf-color-bg-surface-raised);
+	box-shadow: var(--ohf-shadow-lg);
+	translate: -50% 0;
+	animation: dp-dock-in var(--ohf-duration-normal) var(--ohf-easing-out);
+}
+@media (prefers-reduced-motion: reduce) {
+	.device-edit .edit-form-bar {
+		animation: none;
+	}
+}
+.device-edit .edit-form-count {
+	margin: 0 var(--ohf-space-8) 0 auto;
+	color: var(--ohf-color-text-subtle);
+	font-size: var(--ohf-font-size-13);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+/* phones: the gutter's width, as the "Edit page" button before it */
+@media (max-width: 520px) {
+	.device-edit .edit-form-bar {
+		right: var(--dp-gutter);
+		left: var(--dp-gutter);
+		width: auto;
+		translate: none;
+	}
+	.device-edit .edit-form-bar .ui-button {
+		flex: 1;
+	}
+	.device-edit .edit-form-count {
+		flex-basis: 100%;
+		margin: 0 0 var(--ohf-space-2);
+		text-align: center;
+	}
+}
+
+/* Figma's "Edit mode" tab: DM Mono 13/20 in capitals, the "choice" colour
+   with the inverse text colour, 4px corners at the bottom */
+.appnav > .device-edit-pill {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	z-index: 1;
+	margin: 0;
+	padding: 2px var(--ohf-space-10) 3px;
+	border-radius: 0 0 var(--ohf-radius-sm) var(--ohf-radius-sm);
+	background: var(--ohf-color-text-choice);
+	color: var(--ohf-color-text-inverse);
+	font-family: var(--ohf-font-family-mono);
+	font-size: var(--ohf-font-size-13);
+	font-weight: var(--ohf-font-weight-medium);
+	line-height: var(--ohf-line-height-20);
+	letter-spacing: 0;
+	text-transform: uppercase;
+	white-space: nowrap;
+	translate: -50% 0;
+	pointer-events: none;
+}
+/* phones: Figma's mobile edit frame has the line only, and the tab would
+   sit on the logo */
+@media (max-width: 599px) {
+	.appnav > .device-edit-pill {
+		display: none;
+	}
+}
+
+/* summary and discard dialogs */
+.device-edit-summary .ui-modal-body {
+	display: grid;
+	gap: var(--ohf-space-20);
+}
+.device-edit-summary-intro,
+.device-edit .ui-modal-body > p {
+	margin: 0;
+	color: var(--ohf-color-text-subtle);
+	font-size: var(--ohf-font-size-14);
+	line-height: var(--ohf-line-height-20);
+}
+.device-edit-summary-list {
+	display: grid;
+	gap: var(--ohf-space-16);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.device-edit-summary-row {
+	display: grid;
+	gap: var(--ohf-space-12);
+	padding: var(--ohf-space-16);
+	border: var(--ohf-border-width-default) solid var(--ohf-color-border-subtle);
+	border-radius: var(--ohf-radius-l);
+}
+.device-edit .device-edit-summary-label {
+	margin: 0;
+	color: var(--ohf-color-text-default);
+	font-family: inherit;
+	font-size: var(--ohf-font-size-14);
+	font-weight: var(--ohf-font-weight-medium);
+	line-height: var(--ohf-line-height-20);
+	letter-spacing: 0;
+}
+.device-edit-summary-values {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--ohf-space-12);
+	margin: 0;
+}
+.device-edit-summary-values dt {
+	color: var(--ohf-color-text-subtle);
+	font-size: var(--ohf-font-size-12);
+	line-height: var(--ohf-line-height-16);
+}
+.device-edit-summary-values dd {
+	margin: var(--ohf-space-4) 0 0;
+	font-size: var(--ohf-font-size-14);
+	line-height: var(--ohf-line-height-20);
+	overflow-wrap: anywhere;
+}
+.device-edit-summary-error p {
+	display: flex;
+	align-items: center;
+	gap: var(--ohf-space-4);
+	margin: var(--ohf-space-4) 0 0;
+	color: var(--ohf-color-text-danger);
+	font-size: var(--ohf-font-size-13);
+	line-height: var(--ohf-line-height-20);
+}
+.device-edit-summary-error:empty {
+	display: none;
+}
+.device-edit-summary-error {
+	display: grid;
+	justify-items: start;
+	gap: var(--ohf-space-8);
+}
+/* the destructive confirm of a focused confirmation is solid red with white
+   text (the designer's call), 4.8:1 in both modes; keeping the changes is
+   the secondary button and has the focus when the dialog opens */
+.device-edit .device-edit-discard {
+	--ui-button-bg: var(--ohf-color-red-600);
+	--ui-button-bg-hover: var(--ohf-color-red-700);
+	--ui-button-bg-pressed: var(--ohf-color-red-800);
+	--ui-button-fg: var(--ohf-color-white);
+	--ui-button-border: transparent;
+}
+/* submitting: a spinner and "Submitting…" in the button, which keeps its
+   width (both labels share one grid cell); the dialog's other actions are
+   dimmed meanwhile. reduced motion: the ring stands still */
+.device-edit-submit {
+	display: inline-grid;
+}
+.device-edit-submit > span {
+	display: inline-flex;
+	grid-area: 1 / 1;
+	align-items: center;
+	justify-content: center;
+	gap: var(--ohf-space-8);
+}
+.device-edit-submit > span[hidden] {
+	display: inline-flex;
+	visibility: hidden;
+}
+/* busy, not unavailable: it keeps the primary look */
+.device-edit .ui-button.device-edit-submit[aria-disabled="true"] {
+	--ui-button-bg: var(--ohf-color-bg-primary-default);
+	--ui-button-fg: var(--ohf-color-text-on-primary);
+	--ui-button-border: transparent;
+	cursor: progress;
+	opacity: 1;
+}
+.device-edit-spinner {
+	flex: none;
+	width: 14px;
+	height: 14px;
+	box-sizing: border-box;
+	border: 2px solid currentColor;
+	border-top-color: transparent;
+	border-radius: 50%;
+	animation: device-edit-spin 0.6s linear infinite;
+}
+@keyframes device-edit-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.device-edit-spinner {
+		animation: none;
+	}
+}
+/* read once by screen readers, the button's own text is hidden from them */
+.device-edit-summary-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.device-edit .ui-button[aria-disabled="true"] {
+	cursor: progress;
+	opacity: 0.7;
+}
+
+/* long change sets scroll inside, the title and the actions stay in view.
+   capped near Figma's medium modal (452 x 494) rather than the window */
+.device-edit-summary[open] {
+	display: flex;
+	flex-direction: column;
+	max-height: min(640px, calc(100dvh - var(--ohf-space-64)));
+	overflow: hidden;
+}
+.device-edit-summary > form > :is(.ui-modal-header, .ui-modal-footer) {
+	flex: none;
+}
+.device-edit-summary > form {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+.device-edit-summary .ui-modal-body {
+	min-height: 0;
+	padding-bottom: var(--ohf-space-24);
+	overflow-y: auto;
+}
+.device-edit-summary .ui-modal-header:has(.ui-modal-title) + .ui-modal-body {
+	padding-top: var(--ohf-space-4);
+}
+
+/*
+ * after a submit, Figma's "Success Notification" (Edit Entry, 438:243748)
+ * in the dock, above "Edit page" or, while editing after a partly failed
+ * submit, above the action bar: a raised surface, a check (or a warning)
+ * in a circle, a 13/20 medium label and a close button. Added: the pull
+ * request links, one direct link or folded behind "View 4 pull requests"
+ * (submitted-toast.ts)
+ */
+.dp-toast-host:empty {
+	display: none;
+}
+html[data-device-editing] .dp-toast-host {
+	margin-bottom: calc(var(--dp-dock-height) + var(--ohf-space-8));
+}
+.dp-toast {
+	box-sizing: border-box;
+	width: min(480px, calc(100vw - 2 * var(--dp-gutter)));
+	padding: var(--ohf-space-4);
+	border: var(--ohf-border-width-default) solid var(--ohf-color-border-default);
+	border-radius: var(--ohf-radius-l);
+	background: var(--ohf-color-bg-surface-raised);
+	box-shadow: var(--ohf-shadow-lg);
+	color: var(--ohf-color-text-default);
+	font-size: var(--ohf-font-size-13);
+	line-height: var(--ohf-line-height-20);
+	animation: dp-dock-in var(--ohf-duration-normal) var(--ohf-easing-out);
+}
+@media (prefers-reduced-motion: reduce) {
+	.dp-toast {
+		animation: none;
+	}
+}
+.dp-toast-main {
+	display: flex;
+	align-items: center;
+	gap: var(--ohf-space-4) var(--ohf-space-10);
+	padding: var(--ohf-space-4) var(--ohf-space-4) var(--ohf-space-4)
+		var(--ohf-space-8);
+}
+.dp-toast-icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border-radius: var(--ohf-radius-pill);
+	background: var(--ohf-color-green-400);
+	color: var(--ohf-color-grey-975);
+}
+.dp-toast[data-tone="warning"] .dp-toast-icon {
+	margin-top: var(--ohf-space-6);
+	background: var(--ohf-color-amber-400);
+}
+.dp-toast-text {
+	flex: 1;
+	min-width: 0;
+}
+.dp-toast-text p {
+	margin: 0;
+}
+.dp-toast[data-tone="warning"] .dp-toast-text {
+	padding-block: var(--ohf-space-4);
+}
+.dp-toast-title {
+	font-weight: var(--ohf-font-weight-medium);
+}
+.dp-toast-detail {
+	color: var(--ohf-color-text-subtle);
+	overflow-wrap: anywhere;
+}
+.device-page .dp-toast-action {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: var(--ohf-space-4);
+	padding: var(--ohf-space-4) var(--ohf-space-6);
+	border: 0;
+	border-radius: var(--ohf-radius-md);
+	background: transparent;
+	color: var(--ohf-color-text-link-default);
+	font: inherit;
+	font-weight: var(--ohf-font-weight-medium);
+	text-decoration: underline;
+	text-decoration-color: var(--ohf-color-border-control);
+	text-underline-offset: 3px;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.device-page .dp-toast-action:hover {
+	color: var(--ohf-color-text-link-hover);
+	text-decoration-color: currentColor;
+}
+.dp-toast-action svg {
+	transition: transform var(--ohf-duration-fast) var(--ohf-easing-standard);
+}
+.dp-toast-action[aria-expanded="true"] svg {
+	transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+	.dp-toast-action svg {
+		transition: none;
+	}
+}
+.dp-toast-close {
+	flex: none;
+}
+/* the list opens above the row, the toast grows upward from the dock */
+.dp-toast-list {
+	margin: 0 0 var(--ohf-space-4);
+	padding: var(--ohf-space-8) var(--ohf-space-12);
+	border-bottom: var(--ohf-border-width-default) solid
+		var(--ohf-color-border-subtle);
+}
+.dp-toast-list[hidden] {
+	display: none;
+}
+.dp-toast-links {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--ohf-space-4) var(--ohf-space-12);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.device-page .dp-toast-links a {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ohf-space-4);
+	min-height: 24px;
+	color: var(--ohf-color-text-link-default);
+	font-weight: var(--ohf-font-weight-medium);
+	text-decoration: underline;
+	text-decoration-color: var(--ohf-color-border-control);
+	text-underline-offset: 3px;
+}
+.device-page .dp-toast-links a:hover {
+	color: var(--ohf-color-text-link-hover);
+	text-decoration-color: currentColor;
+}
+/* a partial submit's longer text, and phones: the action goes under the
+   text and the close stays in the corner */
+.dp-toast[data-tone="warning"] .dp-toast-main {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: start;
+	row-gap: 0;
+}
+.dp-toast[data-tone="warning"] .dp-toast-main > .dp-toast-close {
+	grid-row: 1;
+	grid-column: 3;
+}
+.device-page .dp-toast[data-tone="warning"] .dp-toast-main > .dp-toast-action {
+	grid-row: 2;
+	grid-column: 2;
+	justify-self: start;
+	margin-inline-start: calc(-1 * var(--ohf-space-6));
+}
+@media (max-width: 520px) {
+	.dp-toast {
+		width: auto;
+	}
+	.dp-toast .dp-toast-main {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		row-gap: 0;
+	}
+	.dp-toast-main > .dp-toast-close {
+		grid-row: 1;
+		grid-column: 3;
+	}
+	.device-page .dp-toast-main > .dp-toast-action {
+		grid-row: 2;
+		grid-column: 2;
+		justify-self: start;
+		margin-inline-start: calc(-1 * var(--ohf-space-6));
+	}
+}
+
+.edit-form-failed {
+	grid-column: 1 / -1;
+	display: flex;
+	align-items: flex-start;
+	gap: var(--ohf-space-4);
+	margin: var(--ohf-space-4) 0 0;
+	color: var(--ohf-color-text-danger);
+	font-size: var(--ohf-font-size-13);
+	line-height: var(--ohf-line-height-20);
+}
+.edit-form-failed svg {
+	flex: none;
+	margin-top: 2px;
+}

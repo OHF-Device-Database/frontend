@@ -5,7 +5,7 @@ import { keyed } from "lit/directives/keyed.js";
 import { live } from "lit/directives/live.js";
 import type { PropertyValues } from "lit";
 
-import { getDeclarations, getResourceOptions } from "../io/declaration";
+import { getExampleDeclarations, getResourceName } from "../io/declaration";
 import { Declaration } from "../types/declaration";
 import { defineElementOnce } from "../utilities/define-element.js";
 import { renderEditFieldView } from "../utilities/edit-field-view.js";
@@ -98,7 +98,7 @@ export class EditPlayground extends LitElement {
 		super.connectedCallback();
 		// `invalid` doesn't bubble, capture it to reflect submit attempts
 		this.addEventListener("invalid", this._refresh, true);
-		void getDeclarations().then(({ declarations }) => {
+		void getExampleDeclarations().then(({ declarations }) => {
 			this._examples = [...declarations, ...EXTRA_EXAMPLES];
 			this._loadEditor(this._editor);
 		});
@@ -127,10 +127,10 @@ export class EditPlayground extends LitElement {
 		) {
 			return;
 		}
-		const options = await getResourceOptions(declaration.resource);
+		const name = await getResourceName(declaration.resource, value);
 		// skip if another declaration or value came in meanwhile
 		if (this._declaration === declaration && this._initialValue === value) {
-			this._resourceLabel = options.find(({ id }) => id === value)?.name;
+			this._resourceLabel = name;
 		}
 	}
 

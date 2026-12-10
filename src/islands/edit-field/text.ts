@@ -2,6 +2,8 @@ import { html, nothing } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { live } from "lit/directives/live.js";
 
+import { m } from "../../paraglide/messages.js";
+import { localized } from "../../utilities/localized.js";
 import { icon } from "../../utilities/presentation/icon.js";
 import type { DeclarationText } from "../../types/declaration";
 import type { EditFieldRenderContext } from "./context";
@@ -54,6 +56,11 @@ export const renderText = (ctx: EditFieldRenderContext<DeclarationText>) => {
 				inputmode=${numeric ? "numeric" : nothing}
 				spellcheck=${numeric ? "false" : nothing}
 				autocomplete="off"
+				placeholder=${
+					typeof declaration.placeholder !== "undefined"
+						? localized(declaration.placeholder)
+						: m.edit_field_not_set_yet()
+				}
 				aria-describedby=${ifDefined(describedBy)}
 				aria-invalid=${invalid ? "true" : nothing}
 				?disabled=${disabled}
