@@ -41,9 +41,10 @@ export const IndexTraitSource = z.union([
 export type IndexTraitSource = z.infer<typeof IndexTraitSource>;
 
 /**
- * a trait's value, `type` says how to read it: `plain` as it is, `internal` an
- * embedded entity, `external` `{ value, translations }`. a list
- * (`pattern.multiple`) is `{ items, total }` of those, see {@link traitItems}
+ * a trait's value, `type` says how to read it: `scalar` as it is (a static or
+ * external option is `{ value, label }`), `instance` a linked entity or trait,
+ * `array` (`pattern.multiple`) `{ kind, items, total }` of those, see
+ * {@link traitItems}
  */
 export const IndexTraitValue = z.looseObject({
 	type: z.optional(z.string()),
@@ -61,31 +62,26 @@ export type IndexTrait = z.infer<typeof IndexTrait>;
 
 const IndexTraits = z.record(z.string(), IndexTrait);
 
-/** an entity a trait links to, with its own traits */
-export const IndexEntityEmbedded = z.looseObject({
-	id: z.string(),
-	url: z.string(),
-	kind: z.string(),
-	traits: z.optional(IndexTraits),
-});
-export type IndexEntityEmbedded = z.infer<typeof IndexEntityEmbedded>;
-
-const IndexOptionTranslations = z.record(
+/** the title of what's referred to, keyed by language */
+const IndexLabel = z.record(
 	z.string(),
 	z.looseObject({
-		title: z.optional(z.string()),
-		subtitle: z.optional(z.string()),
+		title: z.string(),
+		description: z.optional(z.string()),
 	}),
 );
 
 /**
- * an option of a picker: `link` (`entity:brand:<id>`) when it picks entities,
- * `value` when it picks from static or external options
+ * an option of a picker: a reference (`kind`, `id`) when it picks entities or
+ * traits of the index, `value` when it picks from static or external options.
+ * `count` is the devices of a brand or category, where the index counts them
  */
 const IndexTraitOption = z.looseObject({
-	link: z.optional(z.string()),
-	value: z.optional(z.union([z.string(), z.number(), z.boolean()])),
-	translations: z.optional(IndexOptionTranslations),
+	kind: z.optional(z.string()),
+	id: z.optional(z.string()),
+	value: z.optional(z.union([z.string(), z.number()])),
+	label: z.optional(IndexLabel),
+	count: z.optional(z.number()),
 });
 export type IndexTraitOption = z.infer<typeof IndexTraitOption>;
 
@@ -118,21 +114,10 @@ export const IndexTraitDefinition = z.looseObject({
 });
 export type IndexTraitDefinition = z.infer<typeof IndexTraitDefinition>;
 
-/** `entity:<kind>:<id>` as `{ kind, id }`, `undefined` for anything else */
-export const parseLink = (
-	link: string,
-): { kind: string; id: string } | undefined => {
-	const groups = /^entity:(?<kind>[\w-]+):(?<id>.+)$/.exec(link)?.groups;
-	return typeof groups?.["kind"] === "string" &&
-		typeof groups["id"] === "string"
-		? { kind: groups["kind"], id: groups["id"] }
-		: undefined;
-};
-
 /**
  * what a picker picks from, read off its options: `entity-brand`,
- * `entity-category`… when they link entities, `none` when they're values;
- * `undefined` for traits that aren't pickers or have no options
+ * `entity-category`… when they refer to the index, `none` when they're
+ * values; `undefined` for traits that aren't pickers or have no options
  */
 export const traitResource = (
 	definition: Pick<IndexTraitDefinition, "type" | "options">,
@@ -144,11 +129,10 @@ export const traitResource = (
 	if (typeof first === "undefined") {
 		return undefined;
 	}
-	if (typeof first.link === "string") {
-		const target = parseLink(first.link);
-		return typeof target !== "undefined" ? `entity-${target.kind}` : undefined;
+	if (typeof first.kind === "string") {
+		return first.kind;
 	}
-	return "none";
+	return typeof first.value !== "undefined" ? "none" : undefined;
 };
 
 export const IndexEntityDevice = z.object({
@@ -174,26 +158,6 @@ export const IndexEntityCategory = z.object({
 });
 export type IndexEntityCategory = z.infer<typeof IndexEntityCategory>;
 
-/** an option of a dimension, like a picker option with the devices counted */
-const IndexDimensionOption = IndexTraitOption.extend({ count: z.number() });
-export type IndexDimensionOption = z.infer<typeof IndexDimensionOption>;
-
-export const IndexDimension = z.discriminatedUnion("kind", [
-	z.object({
-		kind: z.literal("options"),
-		options: z.array(IndexDimensionOption),
-	}),
-	z.object({
-		kind: z.literal("bounds"),
-		min: z.number(),
-		max: z.number(),
-		count: z.number(),
-	}),
-	z.object({ kind: z.literal("presence"), count: z.number() }),
-]);
-export const IndexDimensions = z.record(z.string(), IndexDimension);
-export type IndexDimensions = z.infer<typeof IndexDimensions>;
-
 type AnyTrait = IndexTrait;
 
 /** a single-language value of a trait, the data language for translated ones */
@@ -216,13 +180,22 @@ export const traitItems = (value: unknown): unknown[] =>
 		? value.items
 		: [];
 
-/** the `v1-name` of an entity or of an embedded one */
+/** the title of a label in the data language */
+export const labelTitle = (label: unknown): string | undefined => {
+	const parsed = IndexLabel.safeParse(label);
+	return parsed.success ? dataTranslation(parsed.data)?.title : undefined;
+};
+
+/** the name of an entity: its `v1-name`, or its label where it's linked */
 export const entityName = (entity: {
 	id: string;
+	label?: unknown;
 	traits?: Record<string, AnyTrait> | undefined;
 }): string => {
 	const name = traitValue(entity.traits?.["v1-name"]);
-	return typeof name === "string" ? name : entity.id;
+	return typeof name === "string"
+		? name
+		: (labelTitle(entity.label) ?? entity.id);
 };
 
 const headersOnly = { ...IoHeadersCaching.shape };
@@ -347,29 +320,21 @@ export const getIndexBrand = (id: string) =>
 		IndexEntityBrand,
 	);
 
-export const getIndexBrands = (query: IndexPageQuery, signal?: AbortSignal) =>
-	getPage(
-		"/api/unstable/index/entities/brands",
-		IndexEntityBrand,
-		query,
-		signal,
-	);
+const optionsPath = (entity: IndexEntityKind, trait: string) =>
+	`/api/unstable/index/traits/${entity}/${encodeURIComponent(trait)}/options`;
+
+/** a page of a picker's options, those matching `term` */
+export const getIndexTraitOptions = (
+	entity: IndexEntityKind,
+	trait: string,
+	query: IndexPageQuery,
+	signal?: AbortSignal,
+) => getPage(optionsPath(entity, trait), IndexTraitOption, query, signal);
+
+export const getAllIndexTraitOptions = (
+	entity: IndexEntityKind,
+	trait: string,
+) => getAll(optionsPath(entity, trait), IndexTraitOption, {});
 
 export const getAllIndexCategories = () =>
 	getAll("/api/unstable/index/entities/categories", IndexEntityCategory, {});
-
-export const getIndexDimensions = async (
-	entity: IndexEntityKind,
-	query: { term?: string } = {},
-) => {
-	const { body, headers } = await ioFetch(
-		"/api/unstable/index/dimensions",
-		z.object({ body: IndexDimensions, headers: z.object(headersOnly) }),
-		searchParameters(defined({ entity, ...query })),
-		"application/json",
-	);
-	return {
-		dimensions: body,
-		caching: pick(headers, ["cache-control", "last-modified"]),
-	};
-};

@@ -10,20 +10,28 @@
 		"options": {
 			"items": [
 				{
-					"link": "entity:brand:edff7924-c276-558f-b9b3-b287d677999d",
-					"translations": {
+					"kind": "entity-brand",
+					"id": "edff7924-c276-558f-b9b3-b287d677999d",
+					"uri": "entity:brand:edff7924-c276-558f-b9b3-b287d677999d",
+					"url": "https://index.example/api/unstable/index/entities/brands/edff7924-c276-558f-b9b3-b287d677999d",
+					"label": {
 						"en": {
 							"title": "Signify"
 						}
-					}
+					},
+					"count": 151919
 				},
 				{
-					"link": "entity:brand:eb055c00-3680-5938-b528-aeb39a5cd07c",
-					"translations": {
+					"kind": "entity-brand",
+					"id": "eb055c00-3680-5938-b528-aeb39a5cd07c",
+					"uri": "entity:brand:eb055c00-3680-5938-b528-aeb39a5cd07c",
+					"url": "https://index.example/api/unstable/index/entities/brands/eb055c00-3680-5938-b528-aeb39a5cd07c",
+					"label": {
 						"en": {
 							"title": "Shelly"
 						}
-					}
+					},
+					"count": 110528
 				}
 			],
 			"total": 1325,
@@ -35,7 +43,7 @@
 				"description": "The brand the device is sold under."
 			}
 		},
-		"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+		"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 	},
 	{
 		"id": "v1-categories",
@@ -48,20 +56,28 @@
 		"options": {
 			"items": [
 				{
-					"link": "entity:category:3d-printer",
-					"translations": {
+					"kind": "entity-category",
+					"id": "entertainment",
+					"uri": "entity:category:entertainment",
+					"url": "https://index.example/api/unstable/index/entities/categories/entertainment",
+					"label": {
 						"en": {
-							"title": "3D printer"
+							"title": "Entertainment"
 						}
-					}
+					},
+					"count": 2679
 				},
 				{
-					"link": "entity:category:air-conditioner",
-					"translations": {
+					"kind": "entity-category",
+					"id": "networking",
+					"uri": "entity:category:networking",
+					"url": "https://index.example/api/unstable/index/entities/categories/networking",
+					"label": {
 						"en": {
-							"title": "Air conditioner"
+							"title": "Networking"
 						}
-					}
+					},
+					"count": 2424
 				}
 			],
 			"total": 69,
@@ -73,7 +89,7 @@
 				"description": "The categories the device belongs to, most relevant first."
 			}
 		},
-		"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+		"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 	},
 	{
 		"id": "v1-connectivity",
@@ -87,7 +103,7 @@
 			"items": [
 				{
 					"value": "zigbee",
-					"translations": {
+					"label": {
 						"en": {
 							"title": "Zigbee"
 						}
@@ -95,7 +111,7 @@
 				},
 				{
 					"value": "zwave",
-					"translations": {
+					"label": {
 						"en": {
 							"title": "Z-Wave"
 						}
@@ -163,7 +179,7 @@
 				}
 			}
 		},
-		"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+		"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 	},
 	{
 		"id": "v1-local-operation",
@@ -176,7 +192,7 @@
 				"description": "The device can be controlled over the local network, without relying on the manufacturer's cloud."
 			}
 		},
-		"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+		"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 	},
 	{
 		"id": "v1-name",
@@ -196,6 +212,6 @@
 				"description": "The name of the device, usually its model name and number."
 			}
 		},
-		"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+		"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 	}
 ]

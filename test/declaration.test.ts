@@ -130,10 +130,14 @@ describe("declarationOf", () => {
 });
 
 describe("searchBrandOptions", () => {
-	test("searches the index by term, counted from the dimensions", async (t) => {
+	test("searches the brand options by term, with their devices counted", async (t) => {
 		const { options, total } = await searchBrandOptions("sign", 20);
 		t.expect(total).toBe(5);
-		t.expect(options[0]).toEqual({ id: SIGNIFY, name: "Signify", count: 1201 });
+		t.expect(options[0]).toEqual({
+			id: SIGNIFY,
+			name: "Signify",
+			count: 1201,
+		});
 	});
 
 	test("puts names starting with the term first, then the most devices", async (t) => {
@@ -183,7 +187,7 @@ describe("getCategoryOptions", () => {
 		]);
 	});
 
-	test("counts devices per category by its link", async (t) => {
+	test("counts devices per category from the trait's options", async (t) => {
 		const options = await getCategoryOptions();
 		t.expect(options.find(({ id }) => id === "entertainment")?.count).toBe(
 			2679,

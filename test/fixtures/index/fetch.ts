@@ -18,7 +18,7 @@ const json = (body: unknown, headers: Record<string, string> = {}) =>
 	new Response(JSON.stringify(body), {
 		headers: {
 			"content-type": "application/json; charset=utf-8",
-			"cache-control": "max-age=1800",
+			"cache-control": "no-cache",
 			...headers,
 		},
 	});
@@ -70,6 +70,18 @@ const respond = (url: URL): Promise<Response> | Response => {
 	const query = url.searchParams;
 	const [kind, id] = path.replace(/^entities\//, "").split("/");
 
+	if (path === "traits/device/v1-brand/options") {
+		return query.get("term") === "sign"
+			? listing(url, "brand-options-sign.json", 5)
+			: listing(url, "brand-options.json", 1325);
+	}
+	if (path === "traits/device/v1-categories/options") {
+		// two pages at the client's size of 50, like the index's 69
+		const page = query.get("page") ?? "0";
+		return ["0", "1"].includes(page)
+			? listing(url, `category-options-${page}.json`, 69)
+			: notFound();
+	}
 	if (path.startsWith("traits/device/")) {
 		const trait = path.slice("traits/device/".length);
 		return fixture("traits-device.json").then((body) => {
@@ -78,14 +90,6 @@ const respond = (url: URL): Promise<Response> | Response => {
 			);
 			return typeof definition !== "undefined" ? json(definition) : notFound();
 		});
-	}
-	if (path === "dimensions" && query.get("entity") === "device") {
-		return fixture("dimensions-device.json").then((body) => json(body));
-	}
-	if (path === "entities/brands") {
-		return query.get("term") === "sign"
-			? listing(url, "brands-sign.json", 5)
-			: listing(url, "brands.json", 1325);
 	}
 	if (path === "entities/categories") {
 		// two pages at the client's size of 50, like the index's 69

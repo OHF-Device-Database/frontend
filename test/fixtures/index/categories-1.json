@@ -7,12 +7,12 @@
 			"v1-name": {
 				"translations": {
 					"en": {
-						"type": "plain",
+						"type": "scalar",
 						"value": "Networking",
 						"source": {
 							"kind": "community"
 						},
-						"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+						"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 					}
 				}
 			}
@@ -26,39 +26,32 @@
 			"v1-name": {
 				"translations": {
 					"en": {
-						"type": "plain",
+						"type": "scalar",
 						"value": "Smart home hub",
 						"source": {
 							"kind": "community"
 						},
-						"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+						"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 					}
 				}
 			},
 			"v1-parent": {
-				"type": "internal",
+				"type": "instance",
 				"value": {
-					"id": "networking",
-					"url": "https://index.example/api/unstable/index/entities/categories/networking",
 					"kind": "entity-category",
-					"traits": {
-						"v1-name": {
-							"translations": {
-								"en": {
-									"value": "Networking",
-									"source": {
-										"kind": "community"
-									},
-									"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
-								}
-							}
+					"id": "networking",
+					"uri": "entity:category:networking",
+					"url": "https://index.example/api/unstable/index/entities/categories/networking",
+					"label": {
+						"en": {
+							"title": "Networking"
 						}
 					}
 				},
 				"source": {
 					"kind": "community"
 				},
-				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+				"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 			}
 		}
 	},
@@ -70,39 +63,32 @@
 			"v1-name": {
 				"translations": {
 					"en": {
-						"type": "plain",
+						"type": "scalar",
 						"value": "Speaker",
 						"source": {
 							"kind": "community"
 						},
-						"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+						"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 					}
 				}
 			},
 			"v1-parent": {
-				"type": "internal",
+				"type": "instance",
 				"value": {
-					"id": "entertainment",
-					"url": "https://index.example/api/unstable/index/entities/categories/entertainment",
 					"kind": "entity-category",
-					"traits": {
-						"v1-name": {
-							"translations": {
-								"en": {
-									"value": "Entertainment",
-									"source": {
-										"kind": "community"
-									},
-									"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
-								}
-							}
+					"id": "entertainment",
+					"uri": "entity:category:entertainment",
+					"url": "https://index.example/api/unstable/index/entities/categories/entertainment",
+					"label": {
+						"en": {
+							"title": "Entertainment"
 						}
 					}
 				},
 				"source": {
 					"kind": "community"
 				},
-				"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+				"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 			}
 		}
 	}

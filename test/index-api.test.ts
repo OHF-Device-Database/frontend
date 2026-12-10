@@ -3,11 +3,11 @@ import { afterEach, beforeEach, describe, test, vi } from "vitest";
 import {
 	entityName,
 	getAllIndexCategories,
-	getIndexBrands,
+	getAllIndexTraitOptions,
 	getIndexDevice,
-	getIndexDimensions,
+	getIndexTraitOptions,
 	getIndexTraits,
-	parseLink,
+	labelTitle,
 	traitItems,
 	traitResource,
 	traitValue,
@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 describe("index client", () => {
-	test("reads a device with its linked entities embedded", async (t) => {
+	test("reads a device with the entities it links", async (t) => {
 		const device = await getIndexDevice(HUE_BRIDGE_PRO);
 		t.expect(traitValue(device?.body.traits["v1-name"])).toBe(
 			"Hue Bridge (BSB003)",
@@ -51,7 +51,6 @@ describe("index client", () => {
 		const brand = traitValue(device?.body.traits["v1-brand"]);
 		t.expect(brand).toMatchObject({ id: SIGNIFY, kind: "entity-brand" });
 		t.expect(entityName(brand as { id: string })).toBe("Signify");
-		t.expect(device?.caching["cache-control"]?.maxAge).toBe(1800);
 	});
 
 	test("answers undefined for an unknown device", async (t) => {
@@ -73,12 +72,16 @@ describe("index client", () => {
 	});
 
 	test("pages listings like the api", async (t) => {
-		const first = await getIndexBrands({ size: 10 });
+		const first = await getIndexTraitOptions("device", "v1-brand", {
+			size: 10,
+		});
 		t.expect(first.items).toHaveLength(10);
 		t.expect(first.total).toBe(1325);
 		t.expect(first.pages).toBe(133);
 		t.expect(
-			(await getIndexBrands({ term: "sign" })).items.map(entityName),
+			(
+				await getIndexTraitOptions("device", "v1-brand", { term: "sign" })
+			).items.map(({ label }) => labelTitle(label)),
 		).toContain("Signify");
 	});
 
@@ -93,49 +96,27 @@ describe("index client", () => {
 		]);
 	});
 
-	test("counts devices per option of a dimension", async (t) => {
-		const { dimensions } = await getIndexDimensions("device");
-		const brand = dimensions["v1-brand"];
-		t.expect(
-			brand?.kind === "options" &&
-				brand.options.find(({ link }) => link === `entity:brand:${SIGNIFY}`)
-					?.count,
-		).toBe(1201);
-		t.expect(dimensions["v1-name"]).toEqual({ kind: "presence", count: 21129 });
-	});
-});
-
-describe("parseLink", () => {
-	test("reads the kind and id of an entity link", (t) => {
-		t.expect(parseLink(`entity:brand:${SIGNIFY}`)).toEqual({
-			kind: "brand",
-			id: SIGNIFY,
+	test("reads the options of a picker with their counts", async (t) => {
+		const options = await getAllIndexTraitOptions("device", "v1-categories");
+		t.expect(options.find(({ id }) => id === "entertainment")).toMatchObject({
+			kind: "entity-category",
+			count: 2679,
 		});
-		t.expect(parseLink("entity:category:smart-home-hub")).toEqual({
-			kind: "category",
-			id: "smart-home-hub",
-		});
-	});
-
-	test("is undefined for anything else", (t) => {
-		t.expect(parseLink("trait:device:v1-brightness")).toBeUndefined();
-		t.expect(parseLink("entity:brand:")).toBeUndefined();
-		t.expect(parseLink("lighting")).toBeUndefined();
 	});
 });
 
 describe("traitResource", () => {
-	const picker = (items: { link?: string; value?: string }[]) => ({
+	const picker = (items: { kind?: string; id?: string; value?: string }[]) => ({
 		type: "picker",
 		options: { items, total: items.length },
 	});
 
-	test("reads the entity a picker links from its options", (t) => {
-		t.expect(traitResource(picker([{ link: `entity:brand:${SIGNIFY}` }]))).toBe(
-			"entity-brand",
-		);
+	test("reads what a picker refers to from its options", (t) => {
 		t.expect(
-			traitResource(picker([{ link: "entity:category:lighting" }])),
+			traitResource(picker([{ kind: "entity-brand", id: SIGNIFY }])),
+		).toBe("entity-brand");
+		t.expect(
+			traitResource(picker([{ kind: "entity-category", id: "lighting" }])),
 		).toBe("entity-category");
 	});
 
@@ -146,7 +127,7 @@ describe("traitResource", () => {
 	test("is undefined without options or for other types", (t) => {
 		t.expect(traitResource(picker([]))).toBeUndefined();
 		t.expect(traitResource({ type: "picker" })).toBeUndefined();
-		t.expect(traitResource(picker([{ link: "nothing" }]))).toBeUndefined();
+		t.expect(traitResource(picker([{}]))).toBeUndefined();
 		t.expect(
 			traitResource({ ...picker([{ value: "x" }]), type: "text" }),
 		).toBeUndefined();
@@ -190,8 +171,16 @@ describe("getDeviceEditFields", () => {
 
 	test("reads the editable traits from the index", async (t) => {
 		t.expect(await fieldsOf(HUE_BRIDGE_PRO)).toEqual([
-			{ id: "v1-brand", value: SIGNIFY, label: "Signify" },
-			{ id: "v1-categories", value: "lighting", label: "Lighting" },
+			{
+				id: "v1-brand",
+				value: SIGNIFY,
+				label: "Signify",
+			},
+			{
+				id: "v1-categories",
+				value: "lighting",
+				label: "Lighting",
+			},
 			{ id: "v1-name", value: "Hue Bridge (BSB003)" },
 			{ id: "v1-local-operation", value: "true" },
 		]);

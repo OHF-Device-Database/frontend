@@ -3,64 +3,64 @@
 	"url": "https://index.example/api/unstable/index/entities/devices/58eb2152-f75a-40c8-9ea0-f8591c97f20e",
 	"kind": "entity-device",
 	"traits": {
+		"v1-name": {
+			"type": "scalar",
+			"value": "Chromecast",
+			"source": {
+				"kind": "ha-telemetry"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		},
+		"v1-local-operation": {
+			"type": "scalar",
+			"value": true,
+			"source": {
+				"kind": "inferred"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		},
 		"v1-brand": {
-			"type": "internal",
+			"type": "instance",
 			"value": {
-				"id": "a86e88a3-9092-5a4e-8c71-a5b665875066",
-				"url": "https://index.example/api/unstable/index/entities/brands/a86e88a3-9092-5a4e-8c71-a5b665875066",
 				"kind": "entity-brand",
-				"traits": {
-					"v1-name": {
-						"value": "Google",
-						"source": {
-							"kind": "ha-telemetry"
-						},
-						"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+				"id": "a86e88a3-9092-5a4e-8c71-a5b665875066",
+				"uri": "entity:brand:a86e88a3-9092-5a4e-8c71-a5b665875066",
+				"url": "https://index.example/api/unstable/index/entities/brands/a86e88a3-9092-5a4e-8c71-a5b665875066",
+				"label": {
+					"en": {
+						"title": "Google"
 					}
 				}
 			},
 			"source": {
 				"kind": "ha-telemetry"
 			},
-			"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 		},
 		"v1-categories": {
-			"type": "internal",
+			"type": "array",
 			"value": {
+				"kind": "instances",
 				"items": [
 					{
-						"id": "entertainment",
-						"url": "https://index.example/api/unstable/index/entities/categories/entertainment",
 						"kind": "entity-category",
-						"traits": {
-							"v1-name": {
-								"translations": {
-									"en": {
-										"value": "Entertainment",
-										"source": {
-											"kind": "community"
-										},
-										"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
-									}
-								}
+						"id": "entertainment",
+						"uri": "entity:category:entertainment",
+						"url": "https://index.example/api/unstable/index/entities/categories/entertainment",
+						"label": {
+							"en": {
+								"title": "Entertainment"
 							}
 						}
 					},
 					{
-						"id": "speaker",
-						"url": "https://index.example/api/unstable/index/entities/categories/speaker",
 						"kind": "entity-category",
-						"traits": {
-							"v1-name": {
-								"translations": {
-									"en": {
-										"value": "Speaker",
-										"source": {
-											"kind": "community"
-										},
-										"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
-									}
-								}
+						"id": "speaker",
+						"uri": "entity:category:speaker",
+						"url": "https://index.example/api/unstable/index/entities/categories/speaker",
+						"label": {
+							"en": {
+								"title": "Speaker"
 							}
 						}
 					}
@@ -70,23 +70,7 @@
 			"source": {
 				"kind": "inferred"
 			},
-			"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
-		},
-		"v1-local-operation": {
-			"type": "plain",
-			"value": true,
-			"source": {
-				"kind": "inferred"
-			},
-			"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
-		},
-		"v1-name": {
-			"type": "plain",
-			"value": "Chromecast",
-			"source": {
-				"kind": "ha-telemetry"
-			},
-			"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 		}
 	},
 	"derived": {

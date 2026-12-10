@@ -160,7 +160,7 @@ describe("POST /api/devices/[id]/proposals", () => {
 		// the definitions are read once per submit
 		const traits = requested(fetch)
 			.map(({ pathname }) => pathname)
-			.filter((pathname) => pathname.includes("/traits/"));
+			.filter((pathname) => /\/traits\/device\/[\w-]+$/.test(pathname));
 		t.expect(traits).toHaveLength(4);
 		t.expect(new Set(traits).size).toBe(4);
 	});

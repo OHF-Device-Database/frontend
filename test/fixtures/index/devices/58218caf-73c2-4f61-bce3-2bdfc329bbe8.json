@@ -3,46 +3,53 @@
 	"url": "https://index.example/api/unstable/index/entities/devices/58218caf-73c2-4f61-bce3-2bdfc329bbe8",
 	"kind": "entity-device",
 	"traits": {
+		"v1-name": {
+			"type": "scalar",
+			"value": "Hue Bridge (BSB003)",
+			"source": {
+				"kind": "ha-telemetry"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		},
+		"v1-local-operation": {
+			"type": "scalar",
+			"value": true,
+			"source": {
+				"kind": "inferred"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		},
 		"v1-brand": {
-			"type": "internal",
+			"type": "instance",
 			"value": {
-				"id": "edff7924-c276-558f-b9b3-b287d677999d",
-				"url": "https://index.example/api/unstable/index/entities/brands/edff7924-c276-558f-b9b3-b287d677999d",
 				"kind": "entity-brand",
-				"traits": {
-					"v1-name": {
-						"value": "Signify",
-						"source": {
-							"kind": "ha-telemetry"
-						},
-						"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+				"id": "edff7924-c276-558f-b9b3-b287d677999d",
+				"uri": "entity:brand:edff7924-c276-558f-b9b3-b287d677999d",
+				"url": "https://index.example/api/unstable/index/entities/brands/edff7924-c276-558f-b9b3-b287d677999d",
+				"label": {
+					"en": {
+						"title": "Signify"
 					}
 				}
 			},
 			"source": {
 				"kind": "ha-telemetry"
 			},
-			"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 		},
 		"v1-categories": {
-			"type": "internal",
+			"type": "array",
 			"value": {
+				"kind": "instances",
 				"items": [
 					{
-						"id": "lighting",
-						"url": "https://index.example/api/unstable/index/entities/categories/lighting",
 						"kind": "entity-category",
-						"traits": {
-							"v1-name": {
-								"translations": {
-									"en": {
-										"value": "Lighting",
-										"source": {
-											"kind": "community"
-										},
-										"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
-									}
-								}
+						"id": "lighting",
+						"uri": "entity:category:lighting",
+						"url": "https://index.example/api/unstable/index/entities/categories/lighting",
+						"label": {
+							"en": {
+								"title": "Lighting"
 							}
 						}
 					}
@@ -52,23 +59,7 @@
 			"source": {
 				"kind": "inferred"
 			},
-			"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
-		},
-		"v1-local-operation": {
-			"type": "plain",
-			"value": true,
-			"source": {
-				"kind": "inferred"
-			},
-			"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
-		},
-		"v1-name": {
-			"type": "plain",
-			"value": "Hue Bridge (BSB003)",
-			"source": {
-				"kind": "ha-telemetry"
-			},
-			"revision": "3b46572e5427359d40cbd0623801d6240588a36b"
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
 		}
 	},
 	"derived": {

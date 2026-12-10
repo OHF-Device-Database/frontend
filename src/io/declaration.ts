@@ -3,16 +3,17 @@ import { z } from "astro/zod";
 import {
 	entityName,
 	getAllIndexCategories,
+	getAllIndexTraitOptions,
 	getIndexBrand,
-	getIndexBrands,
-	getIndexDimensions,
+	getIndexTraitOptions,
 	getIndexTraits,
-	parseLink,
+	labelTitle,
 	traitResource,
+	traitValue,
 } from "./index-api";
 import { byLanguage } from "./language";
 import mock from "./mock/declarations.json";
-import type { IndexDimensionOption, IndexTraitDefinition } from "./index-api";
+import type { IndexTraitDefinition } from "./index-api";
 
 /** translations keyed by locale, `en` is always present */
 export const IoDeclarationLocalized = z
@@ -300,43 +301,22 @@ export const getExampleDeclarations = () =>
 
 export type IoResourceOption = { id: string; name: string; count: number };
 
-const DIMENSION_BY_RESOURCE = {
-	brand: "v1-brand",
-	category: "v1-categories",
-} as const;
-
 type Counts = Record<string, { count: number }>;
 type Resource = z.infer<typeof IoDeclarationPickerResource>;
 
-// a linked option counts for the entity it links, by id
-const optionId = ({ link, value }: IndexDimensionOption): string | undefined =>
-	typeof link === "string"
-		? parseLink(link)?.id
-		: typeof value !== "undefined"
-			? String(value)
-			: undefined;
-
-// devices per brand or category, a nicety: the options work without them
-const loadCounts = (resource: Resource): Promise<Counts> => {
-	const trait = DIMENSION_BY_RESOURCE[resource];
-	// every dimension comes at once, brands and categories share the request
-	return cached("dimensions:device", () => getIndexDimensions("device"))
-		.then(({ dimensions }): Counts => {
-			const dimension = dimensions[trait];
-			if (dimension?.kind !== "options") {
-				return {};
-			}
-			return Object.fromEntries(
-				dimension.options.flatMap((option) => {
-					const id = optionId(option);
-					return typeof id !== "undefined"
-						? [[id, { count: option.count }]]
-						: [];
-				}),
-			);
-		})
+// devices per category, a nicety: the options work without them
+const loadCategoryCounts = (): Promise<Counts> =>
+	getAllIndexTraitOptions("device", "v1-categories")
+		.then((options): Counts =>
+			Object.fromEntries(
+				options.flatMap(({ id, count }) =>
+					typeof id === "string" && typeof count === "number"
+						? [[id, { count }]]
+						: [],
+				),
+			),
+		)
 		.catch((): Counts => ({}));
-};
 
 const byName = (a: IoResourceOption, b: IoResourceOption) =>
 	a.name.localeCompare(b.name);
@@ -345,7 +325,7 @@ const byName = (a: IoResourceOption, b: IoResourceOption) =>
 const loadCategoryOptions = async (): Promise<IoResourceOption[]> => {
 	const [entities, counts] = await Promise.all([
 		getAllIndexCategories(),
-		loadCounts("category"),
+		loadCategoryCounts(),
 	]);
 
 	const option = (entity: (typeof entities)[number]): IoResourceOption => ({
@@ -354,13 +334,9 @@ const loadCategoryOptions = async (): Promise<IoResourceOption[]> => {
 		count: counts[entity.id]?.count ?? 0,
 	});
 	const parentOf = (entity: (typeof entities)[number]) => {
-		const parent = entity.traits["v1-parent"];
-		return typeof parent !== "undefined" &&
-			"value" in parent &&
-			typeof parent.value === "object" &&
-			parent.value !== null &&
-			"id" in parent.value
-			? String(parent.value.id)
+		const parent = traitValue(entity.traits["v1-parent"]);
+		return typeof parent === "object" && parent !== null && "id" in parent
+			? String(parent.id)
 			: undefined;
 	};
 	// a parent that isn't listed makes its children top level
@@ -437,27 +413,20 @@ export const searchBrandOptions = async (
 	signal?: AbortSignal,
 ): Promise<IoResourcePage> => {
 	const trimmed = term.trim();
-	const [page, counts] = await Promise.all([
-		getIndexBrands(
-			{
-				...(trimmed === "" ? {} : { term: trimmed }),
-				size,
-			},
-			signal,
-		),
-		cached("counts:brand", () => loadCounts("brand")),
-	]);
+	// the trait's options are the brands, each with its count
+	const page = await getIndexTraitOptions(
+		"device",
+		"v1-brand",
+		{ ...(trimmed === "" ? {} : { term: trimmed }), size },
+		signal,
+	);
 
-	return {
-		options: page.items
-			.map((entity) => ({
-				id: entity.id,
-				name: entityName(entity),
-				count: counts[entity.id]?.count ?? 0,
-			}))
-			.toSorted(startsFirst(trimmed)),
-		total: page.total,
-	};
+	const options = page.items.flatMap(({ id, label, count }) =>
+		typeof id === "string"
+			? [{ id, name: labelTitle(label) ?? id, count: count ?? 0 }]
+			: [],
+	);
+	return { options: options.toSorted(startsFirst(trimmed)), total: page.total };
 };
 
 class MissingResource extends Error {}
