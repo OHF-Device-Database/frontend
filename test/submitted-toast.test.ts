@@ -69,7 +69,7 @@ describe("renderSubmittedToast", () => {
 		const html = toast({ opened: [pr("Name", 7)], failed: [] });
 		t.expect(html).toContain('href="https://github.com/org/data/pull/7"');
 		t.expect(html).toContain(
-			'aria-label="View the pull request for Name (opens in a new tab)"',
+			'aria-label="View pull request for Name (opens in a new tab)"',
 		);
 		t.expect(html).toContain("View pull request");
 		t.expect(html).not.toContain("aria-expanded");
@@ -91,7 +91,7 @@ describe("renderSubmittedToast", () => {
 		// named by their field
 		for (const [index, { label }] of opened.entries()) {
 			t.expect(closed).toContain(
-				`aria-label="View the pull request for ${label} (opens in a new tab)"`,
+				`aria-label="View pull request for ${label} (opens in a new tab)"`,
 			);
 			t.expect(closed).toContain(`pull/${index + 1}"`);
 		}

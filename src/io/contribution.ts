@@ -281,7 +281,10 @@ export const submitProposals = async (
 			continue;
 		}
 		const error = rejected(outcome.error);
-		if (typeof error !== "undefined") {
+		if (
+			typeof error !== "undefined" &&
+			!opened.some((candidate) => "url" in candidate)
+		) {
 			throw error;
 		}
 		console.error(outcome.error);

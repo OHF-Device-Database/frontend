@@ -331,7 +331,7 @@
 			}
 		}
 	],
-	"device_edit_submitted_link_label": "View the pull request for {label} (opens in a new tab)",
+	"device_edit_submitted_link_label": "View pull request for {label} (opens in a new tab)",
 	"device_edit_submitted_close": "Close",
 	"device_edit_partial_title": "Some changes weren't submitted",
 	"device_edit_partial_body": "Not submitted: {fields}. Check the marked fields and submit again.",

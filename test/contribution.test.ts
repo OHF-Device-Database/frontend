@@ -157,6 +157,7 @@ const fakeGitHub = (
 		forkReadyAfter?: number;
 		existingFiles?: Record<string, string>;
 		failPut?: string;
+		failPutStatus?: number;
 		status?: number;
 		forkStatus?: number;
 		forkMessage?: string;
@@ -245,7 +246,9 @@ const fakeGitHub = (
 				typeof options.failPut !== "undefined" &&
 				route.includes(options.failPut)
 			) {
-				return Promise.resolve(reply(500, { message: "oops" }));
+				return Promise.resolve(
+					reply(options.failPutStatus ?? 500, { message: "oops" }),
+				);
 			}
 			return Promise.resolve(reply(201, {}));
 		}
@@ -495,6 +498,21 @@ describe("submitProposals", () => {
 		await t
 			.expect(submit(github, [change("v1-name", "Hue Bridge Pro")]))
 			.rejects.toBeInstanceOf(ProposalSessionError);
+	});
+
+	test("keeps the opened pull requests when another is turned away", async (t) => {
+		vi.spyOn(console, "warn").mockImplementation(() => {});
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const github = fakeGitHub({ failPut: "v1-name.json", failPutStatus: 401 });
+		const result = await submit(github, [
+			change("v1-name", "Hue Bridge Pro"),
+			change("v1-local-operation", "false"),
+		]);
+		t.expect(result.failed).toEqual(["v1-name"]);
+		t.expect(result.proposals.map(({ field }) => field)).toEqual([
+			"v1-local-operation",
+		]);
+		vi.restoreAllMocks();
 	});
 
 	test("makes up links without a data repository", async (t) => {

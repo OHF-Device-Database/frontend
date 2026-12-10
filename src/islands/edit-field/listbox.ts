@@ -224,6 +224,11 @@ export class EditFieldListbox extends LitElement {
 					?disabled=${this.disabled}
 					@click=${this._onClick}
 					@keydown=${this._onKeyDown}
+					@keyup=${(e: KeyboardEvent) => {
+						if (e.key === " ") {
+							e.preventDefault();
+						}
+					}}
 				>
 					${picked?.title ?? m.edit_field_not_set_yet()}
 				</button>

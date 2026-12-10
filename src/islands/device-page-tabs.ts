@@ -21,6 +21,7 @@ export class DevicePageTabs extends HTMLElement {
 	connectedCallback(): void {
 		window.addEventListener("scroll", this._onScroll, { passive: true });
 		this.addEventListener("click", this._onClick);
+		this._onScroll();
 	}
 
 	disconnectedCallback(): void {

@@ -175,6 +175,7 @@ export class EditFieldCombobox extends LitElement {
 		this._active = -1;
 		// the shown options are for the previous term until the fetch is back
 		this._status = "loading";
+		this._abort?.abort();
 		clearTimeout(this._timer);
 		this._timer = setTimeout(() => void this._fetch(), FETCH_DELAY_MS);
 	};

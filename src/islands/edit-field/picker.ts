@@ -108,7 +108,7 @@ const resourceSource = (
 							({ name }) => name,
 						);
 						return {
-							options: ranked.slice(0, PAGE_SIZE).map(toOption),
+							options: ranked.map(toOption),
 							total: ranked.length,
 						};
 					},

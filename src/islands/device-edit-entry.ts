@@ -76,6 +76,9 @@ export class DeviceEditEntry extends HTMLElement {
 		this._announce(m.device_edit_loading());
 		try {
 			const { openDeviceEdit } = await import("./device-edit.js");
+			if (!this.isConnected) {
+				return;
+			}
 			await openDeviceEdit(this);
 			this._announce("");
 		} catch (error) {
