@@ -18,14 +18,9 @@ import {
 import { indexFetch, requested } from "./fixtures/index/fetch";
 import type { IoProposalChange } from "../src/io/proposal";
 
-const env = vi.hoisted(() => ({ PROPOSALS_MOCK: false }));
-
 vi.mock("astro:env/server", () => ({
 	API_AUTHORITY: "https://index.example",
 	DATA_REPOSITORY: "",
-	get PROPOSALS_MOCK() {
-		return env.PROPOSALS_MOCK;
-	},
 }));
 
 // in the recorded index, see test/fixtures/index
@@ -529,13 +524,10 @@ describe("proposalMode", () => {
 		vi.unstubAllEnvs();
 	});
 
-	test("mocks without one only under astro dev or when asked to", (t) => {
+	test("mocks without one only under astro dev", (t) => {
 		t.expect(proposalMode("")).toBe("mock");
 		vi.stubEnv("DEV", false);
 		t.expect(proposalMode("")).toBe("unavailable");
-		env.PROPOSALS_MOCK = true;
-		t.expect(proposalMode("")).toBe("mock");
-		env.PROPOSALS_MOCK = false;
 		vi.unstubAllEnvs();
 	});
 

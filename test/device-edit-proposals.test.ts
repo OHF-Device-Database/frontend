@@ -21,7 +21,6 @@ vi.mock("../src/utilities/feature", async (original) => ({
 vi.mock("astro:env/server", () => ({
 	API_AUTHORITY: "https://index.example",
 	DATA_REPOSITORY: "",
-	PROPOSALS_MOCK: false,
 }));
 
 const TOKEN = JSON.stringify({

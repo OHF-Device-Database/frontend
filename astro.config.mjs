@@ -81,21 +81,13 @@ export default defineConfig({
 				default: true,
 			}),
 			// `owner/name` of the data repository edit proposals open pull
-			// requests against. while unset, proposals are unavailable (the edit
-			// button isn't offered) unless mocked, see PROPOSALS_MOCK
+			// requests against. while unset, a build has no proposals (the edit
+			// button isn't offered) and `astro dev` makes up the pull request links
 			DATA_REPOSITORY: envField.string({
 				context: "server",
 				access: "secret",
 				optional: true,
 				default: "",
-			}),
-			// made-up pull request links instead of github while DATA_REPOSITORY is
-			// unset. always on under `astro dev`, never on in a build unless set
-			PROPOSALS_MOCK: envField.boolean({
-				context: "server",
-				access: "secret",
-				optional: true,
-				default: false,
 			}),
 			GITHUB_OAUTH_CLIENT_ID: envField.string({
 				context: "server",

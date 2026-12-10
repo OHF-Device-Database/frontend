@@ -1,4 +1,4 @@
-import { DATA_REPOSITORY, PROPOSALS_MOCK } from "astro:env/server";
+import { DATA_REPOSITORY } from "astro:env/server";
 
 import { parseList } from "../utilities/list-value";
 import { traitResource } from "./index-api";
@@ -23,9 +23,8 @@ import type {
 /*
  * turns an edit mode change set into one pull request per changed trait
  * against the data repository (`DATA_REPOSITORY`), server only. while that's
- * unset, nothing leaves the server: the links are made up under `astro dev` or
- * with `PROPOSALS_MOCK`, otherwise proposals are unavailable. a build never
- * fakes a successful submit
+ * unset, nothing leaves the server: the links are made up under `astro dev`,
+ * otherwise proposals are unavailable. a build never fakes a successful submit
  */
 
 /** how proposals are opened: on github, made up, or not at all */
@@ -39,7 +38,7 @@ export const proposalMode = (repository = DATA_REPOSITORY): ProposalMode => {
 	if (repository.trim() !== "") {
 		return "unavailable";
 	}
-	return import.meta.env.DEV || PROPOSALS_MOCK ? "mock" : "unavailable";
+	return import.meta.env.DEV ? "mock" : "unavailable";
 };
 
 /** the contributor's session can't open pull requests, signing in again helps */
