@@ -26,6 +26,8 @@ export type IoDeviceEditField = {
 	value: string;
 	/** display name of a resource value, e.g. a category name for its id */
 	label?: string | undefined;
+	/** the name of each resource in the value by id, a list has several */
+	names?: Record<string, string> | undefined;
 };
 
 export const IoProposal = z.object({
@@ -114,6 +116,13 @@ export const getIndexDeviceOrNothing = (
 		},
 	);
 
+const namesOf = (
+	linked: readonly Linked[],
+): Record<string, string> | undefined =>
+	linked.length > 0
+		? Object.fromEntries(linked.map(({ id, label }) => [id, label]))
+		: undefined;
+
 /** the editable traits of a device with their current values, in declaration order */
 export const getDeviceEditFields = (
 	device: IndexEntityDevice,
@@ -125,7 +134,12 @@ export const getDeviceEditFields = (
 
 	const fields: Record<string, IoDeviceEditField> = {
 		"v1-name": { id: "v1-name", value: typeof name === "string" ? name : "" },
-		"v1-brand": { id: "v1-brand", value: brand?.id ?? "", label: brand?.label },
+		"v1-brand": {
+			id: "v1-brand",
+			value: brand?.id ?? "",
+			label: brand?.label,
+			names: namesOf(typeof brand !== "undefined" ? [brand] : []),
+		},
 		// every category in order, the first is the main one
 		"v1-categories": {
 			id: "v1-categories",
@@ -134,6 +148,7 @@ export const getDeviceEditFields = (
 				categories.length > 0
 					? categories.map(({ label }) => label).join(", ")
 					: undefined,
+			names: namesOf(categories),
 		},
 		// toggles are `"true"` and `"false"` in the form, empty when not set
 		"v1-local-operation": {

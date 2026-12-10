@@ -2,8 +2,9 @@ import { html, LitElement, nothing, render } from "lit";
 import { property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import type { TransitionBeforePreparationEvent } from "astro:transitions/client";
+import type { PropertyValues } from "lit";
 
-import { getDeclarations } from "../io/declaration";
+import { getDeclarations, rememberResourceName } from "../io/declaration";
 import { IoProposalsResponse } from "../io/proposal";
 import { GitHubOperation } from "../io/vendor/github/operations";
 import { GitHubSession } from "../io/vendor/github/session";
@@ -76,6 +77,24 @@ export class DeviceEdit extends LitElement {
 
 	protected override createRenderRoot(): HTMLElement {
 		return this;
+	}
+
+	protected override willUpdate(changed: PropertyValues<this>): void {
+		if (!changed.has("fields") && !changed.has("declarations")) {
+			return;
+		}
+		// the names the page came with, or a picker shows the id while it asks
+		for (const { id, names } of this.fields) {
+			const declaration = this.declarations.find(
+				(candidate) => candidate.id === id,
+			);
+			if (declaration?.type !== "picker" || declaration.resource === "none") {
+				continue;
+			}
+			for (const [value, name] of Object.entries(names ?? {})) {
+				rememberResourceName(declaration.resource, value, name);
+			}
+		}
 	}
 
 	/** Figma's "Edit mode" tab, hanging from the top of the header */

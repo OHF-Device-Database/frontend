@@ -175,11 +175,13 @@ describe("getDeviceEditFields", () => {
 				id: "v1-brand",
 				value: SIGNIFY,
 				label: "Signify",
+				names: { [SIGNIFY]: "Signify" },
 			},
 			{
 				id: "v1-categories",
 				value: "lighting",
 				label: "Lighting",
+				names: { lighting: "Lighting" },
 			},
 			{ id: "v1-name", value: "Hue Bridge (BSB003)" },
 			{ id: "v1-local-operation", value: "true" },
@@ -192,6 +194,7 @@ describe("getDeviceEditFields", () => {
 			id: "v1-categories",
 			value: "entertainment,speaker",
 			label: "Entertainment, Speaker",
+			names: { entertainment: "Entertainment", speaker: "Speaker" },
 		});
 	});
 

@@ -403,6 +403,18 @@ const startsFirst = (term: string) => {
 		starts(b) - starts(a) || b.count - a.count || byName(a, b);
 };
 
+// names already seen, with the page or in a search, so a field shows them without asking
+const names = new Map<string, string>();
+
+/** keeps the name of a brand or category for {@link getResourceName} */
+export const rememberResourceName = (
+	resource: Resource,
+	id: string,
+	name: string,
+): void => {
+	names.set(`${resource}:${id}`, name);
+};
+
 /**
  * brands whose name contains `term`, searched in the index, at most `size`.
  * `total` counts every match
@@ -426,6 +438,11 @@ export const searchBrandOptions = async (
 			? [{ id, name: labelTitle(label) ?? id, count: count ?? 0 }]
 			: [],
 	);
+	// a picked brand is named in the summary without another request
+	for (const { id, name } of options) {
+		rememberResourceName("brand", id, name);
+	}
+
 	return { options: options.toSorted(startsFirst(trimmed)), total: page.total };
 };
 
@@ -435,8 +452,12 @@ class MissingResource extends Error {}
 export const getResourceName = (
 	resource: Resource,
 	id: string,
-): Promise<string | undefined> =>
-	resource === "brand"
+): Promise<string | undefined> => {
+	const known = names.get(`${resource}:${id}`);
+	if (typeof known !== "undefined") {
+		return Promise.resolve(known);
+	}
+	return resource === "brand"
 		? cached(`brand:${id}`, async () => {
 				const brand = await getIndexBrand(id);
 				if (typeof brand === "undefined") {
@@ -453,3 +474,4 @@ export const getResourceName = (
 		: getCategoryOptions().then(
 				(options) => options.find((option) => option.id === id)?.name,
 			);
+};
