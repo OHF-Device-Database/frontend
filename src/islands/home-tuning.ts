@@ -29,7 +29,9 @@ type Options = {
 const button = (label: string): HTMLButtonElement => {
 	const element = document.createElement("button");
 	element.type = "button";
-	element.className = "debug-action";
+	element.className = "ui-button";
+	element.dataset.variant = "ghost";
+	element.dataset.size = "sm";
 	element.textContent = label;
 	return element;
 };
