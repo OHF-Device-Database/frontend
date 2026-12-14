@@ -1,0 +1,117 @@
+{
+	"id": "61860912-0a51-4a77-8265-ffcee4570e19",
+	"url": "https://index.example/api/unstable/index/entities/devices/61860912-0a51-4a77-8265-ffcee4570e19",
+	"kind": "entity-device",
+	"traits": {
+		"v1-name": {
+			"type": "scalar",
+			"value": "DEEBOT OZMO T8 AIVI+ (w16crm)",
+			"source": {
+				"kind": "ha-telemetry"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		},
+		"v1-local-operation": {
+			"type": "scalar",
+			"value": false,
+			"source": {
+				"kind": "inferred"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		},
+		"v1-brand": {
+			"type": "instance",
+			"value": {
+				"kind": "entity-brand",
+				"id": "55c4734e-593f-5772-9054-5dda9c60af53",
+				"uri": "entity:brand:55c4734e-593f-5772-9054-5dda9c60af53",
+				"url": "https://index.example/api/unstable/index/entities/brands/55c4734e-593f-5772-9054-5dda9c60af53",
+				"label": {
+					"en": {
+						"title": "Ecovacs"
+					}
+				}
+			},
+			"source": {
+				"kind": "ha-telemetry"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		},
+		"v1-categories": {
+			"type": "array",
+			"value": {
+				"kind": "instances",
+				"items": [
+					{
+						"kind": "entity-category",
+						"id": "vacuum",
+						"uri": "entity:category:vacuum",
+						"url": "https://index.example/api/unstable/index/entities/categories/vacuum",
+						"label": {
+							"en": {
+								"title": "Vacuum"
+							}
+						}
+					}
+				],
+				"total": 1
+			},
+			"source": {
+				"kind": "inferred"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		}
+	},
+	"derived": {
+		"integration": {
+			"domain": "ecovacs",
+			"name": "Ecovacs"
+		},
+		"first_encountered": "2026-02-05T14:46:59.000Z",
+		"versions": {
+			"software": [],
+			"hardware": []
+		},
+		"entities": [
+			{
+				"domain": "image"
+			},
+			{
+				"domain": "sensor"
+			},
+			{
+				"domain": "sensor",
+				"original_device_class": "duration"
+			},
+			{
+				"domain": "select"
+			},
+			{
+				"domain": "number"
+			},
+			{
+				"domain": "binary_sensor"
+			},
+			{
+				"domain": "button"
+			},
+			{
+				"domain": "sensor",
+				"original_device_class": "battery"
+			},
+			{
+				"domain": "sensor",
+				"original_device_class": "area"
+			},
+			{
+				"domain": "switch"
+			},
+			{
+				"domain": "vacuum"
+			},
+			{
+				"domain": "event"
+			}
+		]
+	}
+}

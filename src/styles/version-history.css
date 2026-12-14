@@ -1,0 +1,114 @@
+/*
+ * The device page's software version history (`src/islands/version-history.ts`):
+ * the link, then a `ui-modal` dialog with the versions as a timeline.
+ */
+.version-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--ohf-color-text-link-default);
+	font: inherit;
+	font-size: var(--ohf-font-size-13);
+	font-weight: var(--ohf-font-weight-medium);
+	text-decoration: underline;
+	text-decoration-color: var(--ohf-color-border-control);
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+.version-link:hover {
+	color: var(--ohf-color-text-link-hover);
+	text-decoration-color: currentColor;
+}
+
+/* a modal dialog makes the page inert but lets it scroll, so hold it */
+body:has(.vh-dialog[open]) {
+	overflow: hidden;
+}
+
+/* long histories scroll inside, the header stays */
+.vh-dialog[open] {
+	display: flex;
+	flex-direction: column;
+	max-height: min(640px, calc(100dvh - var(--ohf-space-32)));
+	overflow: hidden;
+}
+.vh-dialog .ui-modal-body {
+	min-height: 0;
+	padding-bottom: var(--ohf-space-24);
+	overflow-y: auto;
+}
+
+.vh-timeline {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.vh-item {
+	position: relative;
+	display: flex;
+	gap: var(--ohf-space-16);
+	padding-bottom: var(--ohf-space-20);
+}
+.vh-item:last-child {
+	padding-bottom: 0;
+}
+/* the line between the dots */
+.vh-item::before {
+	content: "";
+	position: absolute;
+	top: 18px;
+	bottom: 0;
+	left: 5px;
+	width: 2px;
+	border-radius: var(--ohf-radius-pill);
+	background: var(--ohf-color-border-default);
+}
+.vh-item:last-child::before {
+	display: none;
+}
+.vh-dot {
+	position: relative;
+	flex: none;
+	box-sizing: border-box;
+	width: 12px;
+	height: 12px;
+	margin-top: 4px;
+	border: 2px solid var(--ohf-color-border-control);
+	border-radius: 50%;
+	background: var(--ohf-color-bg-surface-default);
+}
+.vh-item.is-current .vh-dot {
+	border-color: var(--ohf-color-bg-accent-default);
+	background: var(--ohf-color-bg-accent-default);
+}
+.vh-body {
+	min-width: 0;
+}
+.vh-ver {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--ohf-space-8);
+	color: var(--ohf-color-text-default);
+	font-size: var(--ohf-font-size-14);
+	line-height: var(--ohf-line-height-20);
+}
+.vh-mono {
+	font-family: var(--ohf-font-family-mono);
+	overflow-wrap: anywhere;
+}
+.vh-badge {
+	padding: 0 var(--ohf-space-8);
+	border-radius: var(--ohf-radius-xs);
+	background: var(--ohf-color-alpha-7-2);
+	color: var(--ohf-color-text-subtle);
+	font-size: var(--ohf-font-size-12);
+	font-weight: var(--ohf-font-weight-medium);
+	line-height: var(--ohf-line-height-20);
+}
+.vh-meta {
+	margin-top: var(--ohf-space-4);
+	color: var(--ohf-color-text-subtle);
+	font-size: var(--ohf-font-size-13);
+	line-height: var(--ohf-line-height-20);
+}

@@ -1,0 +1,62 @@
+[
+	{
+		"kind": "entity-brand",
+		"id": "edff7924-c276-558f-b9b3-b287d677999d",
+		"uri": "entity:brand:edff7924-c276-558f-b9b3-b287d677999d",
+		"url": "https://index.example/api/unstable/index/entities/brands/edff7924-c276-558f-b9b3-b287d677999d",
+		"label": {
+			"en": {
+				"title": "Signify"
+			}
+		},
+		"count": 1201
+	},
+	{
+		"kind": "entity-brand",
+		"id": "48befd1e-7cdd-5f44-ba59-aaf64fbcc995",
+		"uri": "entity:brand:48befd1e-7cdd-5f44-ba59-aaf64fbcc995",
+		"url": "https://index.example/api/unstable/index/entities/brands/48befd1e-7cdd-5f44-ba59-aaf64fbcc995",
+		"label": {
+			"en": {
+				"title": "DIRECTSIGNS"
+			}
+		},
+		"count": 3
+	},
+	{
+		"kind": "entity-brand",
+		"id": "3f71d29e-cdef-54f8-b864-107641ca001b",
+		"uri": "entity:brand:3f71d29e-cdef-54f8-b864-107641ca001b",
+		"url": "https://index.example/api/unstable/index/entities/brands/3f71d29e-cdef-54f8-b864-107641ca001b",
+		"label": {
+			"en": {
+				"title": "Sigma Designs (Former Zensys)"
+			}
+		},
+		"count": 2
+	},
+	{
+		"kind": "entity-brand",
+		"id": "8bb1df47-534c-59b9-835c-acab5488288c",
+		"uri": "entity:brand:8bb1df47-534c-59b9-835c-acab5488288c",
+		"url": "https://index.example/api/unstable/index/entities/brands/8bb1df47-534c-59b9-835c-acab5488288c",
+		"label": {
+			"en": {
+				"title": "Audio Design Experts"
+			}
+		},
+		"count": 1
+	},
+	{
+		"kind": "entity-brand",
+		"id": "aeabf3f9-6478-5682-804b-97b8a493a173",
+		"uri": "entity:brand:aeabf3f9-6478-5682-804b-97b8a493a173",
+		"url": "https://index.example/api/unstable/index/entities/brands/aeabf3f9-6478-5682-804b-97b8a493a173",
+		"label": {
+			"en": {
+				"title": "Insignia"
+			}
+		},
+		"count": 1
+	}
+]

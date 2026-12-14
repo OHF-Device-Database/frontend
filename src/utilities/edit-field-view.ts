@@ -72,13 +72,12 @@ const renderValue = ({
 				class="edit-field-view-text ${declaration.pattern.kind === "ean" ? "is-code" : ""}"
 				>${value}</span
 			>`;
-		case "toggle": {
-			const labels: Record<string, string> = {
-				true: m.edit_field_toggle_yes(),
-				false: m.edit_field_toggle_no(),
-			};
-			return html`${labels[value] ?? value}`;
-		}
+		case "toggle":
+			return html`${
+				value === "true" || value === "false"
+					? presentation.declarationToggle(declaration.id, value).label
+					: value
+			}`;
 		case "picker": {
 			if (declaration.resource !== "none") {
 				return html`${resourceLabel ?? value}`;

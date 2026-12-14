@@ -290,7 +290,8 @@ export class DeviceSearch extends LitElement {
 
 				if (typeof next !== "undefined") {
 					next.ariaSelected = "true";
-					next.scrollIntoView({ block: "nearest" });
+					// instant: the list follows the keys, the page may be smooth
+					next.scrollIntoView({ block: "nearest", behavior: "instant" });
 					this._input?.setAttribute("aria-activedescendant", next.id);
 				}
 
@@ -308,7 +309,8 @@ export class DeviceSearch extends LitElement {
 					];
 				if (typeof next !== "undefined") {
 					next.ariaSelected = "true";
-					next.scrollIntoView({ block: "nearest" });
+					// instant: the list follows the keys, the page may be smooth
+					next.scrollIntoView({ block: "nearest", behavior: "instant" });
 					this._input?.setAttribute("aria-activedescendant", next.id);
 				}
 

@@ -1,0 +1,122 @@
+[
+	{
+		"kind": "entity-brand",
+		"id": "37ec0dd3-dfbd-5f30-87da-dbd4a5bffedd",
+		"uri": "entity:brand:37ec0dd3-dfbd-5f30-87da-dbd4a5bffedd",
+		"url": "https://index.example/api/unstable/index/entities/brands/37ec0dd3-dfbd-5f30-87da-dbd4a5bffedd",
+		"label": {
+			"en": {
+				"title": "Samsung Electronics"
+			}
+		},
+		"count": 1518
+	},
+	{
+		"kind": "entity-brand",
+		"id": "edff7924-c276-558f-b9b3-b287d677999d",
+		"uri": "entity:brand:edff7924-c276-558f-b9b3-b287d677999d",
+		"url": "https://index.example/api/unstable/index/entities/brands/edff7924-c276-558f-b9b3-b287d677999d",
+		"label": {
+			"en": {
+				"title": "Signify"
+			}
+		},
+		"count": 1201
+	},
+	{
+		"kind": "entity-brand",
+		"id": "60fd3180-8b3a-5832-8304-63e3241d5155",
+		"uri": "entity:brand:60fd3180-8b3a-5832-8304-63e3241d5155",
+		"url": "https://index.example/api/unstable/index/entities/brands/60fd3180-8b3a-5832-8304-63e3241d5155",
+		"label": {
+			"en": {
+				"title": "LG"
+			}
+		},
+		"count": 938
+	},
+	{
+		"kind": "entity-brand",
+		"id": "b2060783-6afd-523f-9100-eff479d36988",
+		"uri": "entity:brand:b2060783-6afd-523f-9100-eff479d36988",
+		"url": "https://index.example/api/unstable/index/entities/brands/b2060783-6afd-523f-9100-eff479d36988",
+		"label": {
+			"en": {
+				"title": "Brother"
+			}
+		},
+		"count": 486
+	},
+	{
+		"kind": "entity-brand",
+		"id": "a57c2dd3-5e62-502e-96f1-693964d8db92",
+		"uri": "entity:brand:a57c2dd3-5e62-502e-96f1-693964d8db92",
+		"url": "https://index.example/api/unstable/index/entities/brands/a57c2dd3-5e62-502e-96f1-693964d8db92",
+		"label": {
+			"en": {
+				"title": "Ubiquiti"
+			}
+		},
+		"count": 486
+	},
+	{
+		"kind": "entity-brand",
+		"id": "19ef915b-10a4-5842-a734-846d28d90823",
+		"uri": "entity:brand:19ef915b-10a4-5842-a734-846d28d90823",
+		"url": "https://index.example/api/unstable/index/entities/brands/19ef915b-10a4-5842-a734-846d28d90823",
+		"label": {
+			"en": {
+				"title": "Philips"
+			}
+		},
+		"count": 459
+	},
+	{
+		"kind": "entity-brand",
+		"id": "0b15b295-58da-5223-b070-db966a1b2c93",
+		"uri": "entity:brand:0b15b295-58da-5223-b070-db966a1b2c93",
+		"url": "https://index.example/api/unstable/index/entities/brands/0b15b295-58da-5223-b070-db966a1b2c93",
+		"label": {
+			"en": {
+				"title": "Bosch"
+			}
+		},
+		"count": 420
+	},
+	{
+		"kind": "entity-brand",
+		"id": "f64a1c62-ca18-5504-b280-1246c5362fb3",
+		"uri": "entity:brand:f64a1c62-ca18-5504-b280-1246c5362fb3",
+		"url": "https://index.example/api/unstable/index/entities/brands/f64a1c62-ca18-5504-b280-1246c5362fb3",
+		"label": {
+			"en": {
+				"title": "Siemens"
+			}
+		},
+		"count": 412
+	},
+	{
+		"kind": "entity-brand",
+		"id": "9baaa729-7bb4-5314-a9aa-413510333aa8",
+		"uri": "entity:brand:9baaa729-7bb4-5314-a9aa-413510333aa8",
+		"url": "https://index.example/api/unstable/index/entities/brands/9baaa729-7bb4-5314-a9aa-413510333aa8",
+		"label": {
+			"en": {
+				"title": "TP-Link"
+			}
+		},
+		"count": 338
+	},
+	{
+		"kind": "entity-brand",
+		"id": "746129bf-bb3f-59bf-86b8-a21bcc378ccc",
+		"uri": "entity:brand:746129bf-bb3f-59bf-86b8-a21bcc378ccc",
+		"url": "https://index.example/api/unstable/index/entities/brands/746129bf-bb3f-59bf-86b8-a21bcc378ccc",
+		"label": {
+			"en": {
+				"title": "LGE"
+			}
+		},
+		"count": 325
+	}
+]

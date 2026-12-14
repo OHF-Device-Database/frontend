@@ -1,4 +1,4 @@
-import { afterEach, describe, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, test, vi } from "vitest";
 import type { APIContext } from "astro";
 
 import { DELETE as revokeAuthorization } from "../src/pages/vendor/github/authorization";
@@ -214,5 +214,59 @@ describe("declining on github", () => {
 		const body = await response.text();
 		t.expect(body).toContain("GitHub access was not granted.");
 		t.expect(body).toContain('href="/browse"');
+	});
+});
+
+describe("early access to a team", () => {
+	const signIn = () =>
+		callback(
+			context(
+				{ "github-oauth-hello": { state: STATE, returnTo: "/browse" } },
+				`https://example.com/vendor/github/callback?code=c&state=${STATE}`,
+			),
+		);
+
+	// the check is off under `astro dev`, and vitest counts as that
+	beforeEach(() => {
+		vi.stubEnv("DEV", false);
+	});
+
+	afterEach(() => {
+		vi.unstubAllEnvs();
+		vi.unstubAllGlobals();
+	});
+
+	test("signs a member in", async (t) => {
+		githubAnswers(
+			tokenResponse,
+			() => Response.json({ login: "octocat" }),
+			() => Response.json({ state: "active", role: "member" }),
+		);
+
+		const response = await signIn();
+
+		t.expect(response.status).toBe(302);
+		t.expect(fetch).toHaveBeenLastCalledWith(
+			"https://api.github.com/orgs/OHF-Device-Database/teams/testing-contributions-early-access/memberships/octocat",
+			t.expect.anything(),
+		);
+	});
+
+	test("sends anyone else back without a session, for the dialog", async (t) => {
+		githubAnswers(
+			tokenResponse,
+			() => Response.json({ login: "octocat" }),
+			() => new Response(null, { status: 404 }),
+		);
+		const signingIn = context(
+			{ "github-oauth-hello": { state: STATE, returnTo: "/browse" } },
+			`https://example.com/vendor/github/callback?code=c&state=${STATE}`,
+		);
+
+		const response = await callback(signingIn);
+
+		t.expect(response.headers.get("location")).toBe("/browse");
+		t.expect(signingIn.cookies.get("github-early-access")?.value).toBe("1");
+		t.expect(signingIn.cookies.get("github-token")).toBeUndefined();
 	});
 });

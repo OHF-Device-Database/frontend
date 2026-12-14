@@ -1,22 +1,23 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+
+// server-rendered, the shell depends on the `redesign` flag
+export const prerender = false;
 ---
 
-<Layout title="Debug">
+<Layout title="Debug" ohf>
 	<meta name="robots" content="noindex, nofollow" slot="head" />
 
-	<div class="container-narrow content-page">
-		<section class="content-section content-intro">
+	<div class="debug-page">
+		<header class="debug-page-header">
 			<h1>Debug</h1>
-			<p class="content-lede">
+			<p>
 				Features that are deployed but not on by default. Changes apply to pages
 				you open next.
 			</p>
-		</section>
+		</header>
 
-		<section class="content-section">
-			<debug-menu></debug-menu>
-		</section>
+		<debug-menu></debug-menu>
 	</div>
 </Layout>
 

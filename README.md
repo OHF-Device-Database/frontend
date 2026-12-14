@@ -40,17 +40,36 @@ All commands are run from the root of the project, from a terminal:
 
 ## ⚙️ Configuration
 
-The app is a mix of **prerendered** content pages (about, how it works, editorial stance, imprint — one static file per locale, generated under `src/pages/[...locale]/`) and **server-rendered** pages that depend on the device API or on query parameters (home, browse, device detail, surveys, 404, `robots.txt`). It reads these env vars:
+The pages are **server-rendered**: the device API, query parameters and the feature flags in the `device-database.features` cookie (the redesign is behind the `redesign` flag, see `src/legacy/README.md`; the device page is in the new design either way) all change what a page shows. It reads these env vars:
 
-| Variable                     | Required | Default                 | Description                                                                                                                 |
-| :--------------------------- | :------- | :---------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
-| `API_AUTHORITY`              | No       | `http://localhost:3000` | Base URL of the device API. The app fetches `/api/unstable/derived/devices` from here, server-side.                         |
-| `CSR_API_AUTHORITY`          | No       | `http://localhost:3000` | Base URL of the device API for client-side fetches (search box, filters). Served to the browser by `/config.js` at runtime. |
-| `NOINDEX`                    | No       | `true`                  | Adds `noindex` for preview deploys. Set to `false` for a real production deploy.                                            |
-| `GITHUB_OAUTH_CLIENT_ID`     | No       | _(unset)_               | Client identifier of the GitHub OAuth app behind `/vendor/github/authorize`. While unset, the routes answer `503`.          |
-| `GITHUB_OAUTH_CLIENT_SECRET` | No       | _(unset)_               | Client secret for the token exchange. Never leaves the server.                                                              |
+| Variable                     | Required | Default                 | Description                                                                                                                                                 |
+| :--------------------------- | :------- | :---------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `API_AUTHORITY`              | No       | `http://localhost:3000` | Base URL of the device API. The app fetches `/api/unstable/derived/devices` and the index API (`/api/unstable/index/*`) from here, server-side.             |
+| `CSR_API_AUTHORITY`          | No       | `http://localhost:3000` | Base URL of the device API for client-side fetches (search box, filters, the edit mode's index requests). Served to the browser by `/config.js` at runtime. |
+| `NOINDEX`                    | No       | `true`                  | Adds `noindex` for preview deploys. Set to `false` for a real production deploy.                                                                            |
+| `GITHUB_OAUTH_CLIENT_ID`     | No       | _(unset)_               | Client identifier of the GitHub OAuth app behind `/vendor/github/authorize`. While unset, the routes answer `503`.                                          |
+| `GITHUB_OAUTH_CLIENT_SECRET` | No       | _(unset)_               | Client secret for the token exchange. Never leaves the server.                                                                                              |
+| `DATA_REPOSITORY`            | No       | _(unset)_               | `owner/name` of the data repository edit proposals open pull requests against. While unset, the Edit button isn't offered.                                  |
+
+### Edit mode
+
+The device page's **Edit** button (behind the `account` flag, for signed-in users) swaps the page's summary for an in-page editor of the v1 traits: name, brand, categories and local operation. Photos, open proposals and keeping proposals after a reload are out of scope for now.
+
+- **Fields** come from the index API (`src/io/index-api.ts`): the trait definitions (`v1-name`, `v1-brand`, `v1-categories`, `v1-local-operation`) give the field types, labels and placeholders, the device's traits the current values (`src/io/proposal.ts`). What a picker picks from is read off its options: references of kind `entity-brand` or `entity-category` make it a brand or category picker (`traitResource`).
+- **Local operation** (`v1-local-operation`) is a toggle: `true` works over the local network, `false` needs the manufacturer's cloud. The edit mode shows it as a compact select with the two states, and the page's local connection badge and card read it too (`src/utilities/local-operation.ts`). A device without a value shows as unknown; one the index doesn't know, or an index that doesn't answer within 1.5 s, falls back to the reported connectivity. The words, icons and colours of the two states are the site's own (`declarationToggle` in `src/utilities/presentation`, `src/styles/device-edit.css`).
+- **Brand** is searched in the index as you type (`?term=`), categories are loaded once and filtered in the browser.
+- **Submitting** shows a summary with an optional source per change, then opens one pull request per changed trait as the signed-in user (`src/io/contribution.ts`): it forks `DATA_REPOSITORY`, branches off its default branch as `<device id prefix>-<trait>-<random>`, writes the trait file in the data repository's layout (`<trait>.json`; a list such as `v1-categories` is one file of `links` in order, the main one first) with `source: { kind: "community" }` (an http(s) source is kept as its `url`, any source goes in the pull request body) and opens the pull request against the upstream. Sign-in asks for the `public_repo` scope for this. While `DATA_REPOSITORY` is unset, nothing goes to GitHub: under `astro dev` the pull requests get made-up links; anywhere else proposals are unavailable, so the page doesn't offer the Edit button and the submit route answers `503`. A build never fakes a successful submit.
+- **A partly failed submit** answers `502` with the pull requests that were opened and the traits that failed. The editor lists the opened ones with their links and keeps only the failed fields, to submit again. Each submit opens new pull requests, proposing the same change twice opens two.
+- **Languages**: the index sends every translation of a trait's label, description, placeholder and options. The page shows the one for its locale, else for the locale's bare language, else English: `pt-BR`, then `pt`, then `en`. The data names languages by canonical BCP 47 tag (`translations/en.json`), like the site's locales; `src/io/language.ts` is the one place that knows.
+- **`/edit-playground`** shows every field type with the example declarations in `src/io/mock/declarations.json`, not the device traits.
+
+To open edit mode locally without signing in, set the cookies `github-user=<anything>` and `device-database.features=account` on `localhost:4321`, open a device page and press **Edit**.
 
 ### GitHub sign-in
+
+The sign-in app can be an OAuth app or a GitHub App. An OAuth app's token needs the `public_repo` scope, which sign-in asks for, and then works on any public repository. A GitHub App's user token has no scopes: what it may do depends on the app's permissions and where it's installed. To fork and open pull requests it needs the repository permissions Administration, Contents and Pull requests (read and write), and GitHub only lets it fork when the app is installed on the contributor's account with access to all repositories, and on `DATA_REPOSITORY`. Without that, GitHub answers "Resource not accessible by integration" and the editor says GitHub didn't allow the pull requests; the server logs GitHub's message.
+
+Early access: outside `astro dev`, only active members of the GitHub team `OHF-Device-Database/testing-contributions-early-access` can sign in (`earlyAccessTeam` in `src/io/vendor/github/oauth.ts`), anyone else is sent back to the page they came from, where a dialog (`EarlyAccessDialog`) says so and links the sign-up form. Sign-in asks GitHub as the user, so a GitHub App needs the organization permission Members (read) and must be installed on that organization; an OAuth app is asked for the `read:org` scope on top and must be allowed by the organization. Without them the sign-in fails with `team_lookup_failed`.
 
 `/vendor/github/authorize` and `/vendor/github/callback` (register as OAuth callback url) enable token exchange, other routes in `/vendor/github` are required because they act on http-only cookies.
 
@@ -101,7 +120,7 @@ docker run -p 4321:4321 \
   device-database-frontend
 ```
 
-**Runtime config.** All app config is runtime-only: the server reads `API_AUTHORITY`, `CSR_API_AUTHORITY` and `NOINDEX` from the environment (`-e`), so a single image serves every environment — nothing is baked in at build time. `NOINDEX` defaults to `true` (no indexing) when unset; a flip takes effect on container restart (plus CDN cache TTL). Two consequences of prerendering: the client-side API authority is served by the `/config.js` endpoint rather than inlined into the HTML, and prerendered pages carry no `robots` meta tag or `X-Robots-Tag` header (they would freeze the build-time value) — `robots.txt`, which is server-rendered, remains the crawl gate for preview deploys.
+**Runtime config.** All app config is runtime-only: the server reads `API_AUTHORITY`, `CSR_API_AUTHORITY` and `NOINDEX` from the environment (`-e`), so a single image serves every environment — nothing is baked in at build time. `NOINDEX` defaults to `true` (no indexing) when unset; a flip takes effect on container restart (plus CDN cache TTL). The client-side API authority is served by the `/config.js` endpoint rather than inlined into the HTML, and `robots.txt` is server-rendered too, so it follows `NOINDEX` as well.
 
 The server listens on `HOST=0.0.0.0` and `PORT=4321` (both overridable via env vars). The runtime image ships the server output in `dist/` plus a production-only `node_modules`. Astro and the adapter are bundled into `dist/`, so only packages the server imports at runtime belong in `dependencies`; everything else (including `astro` and build tooling) lives in `devDependencies` to keep the image small. Astro's sharp-backed `/_image` endpoint is unavailable in the container (the project doesn't use `astro:assets`, so nothing depends on it — revisit if that changes).
 
@@ -121,13 +140,14 @@ that into:
   when it's present.
 - `Cache-Tag`, `Last-Modified` and `ETag` when the page provides them.
 
-| Route                | TTL                      |
-| :------------------- | :----------------------- |
-| `/`                  | from the API's `max-age` |
-| `/browse`            | from the API's `max-age` |
-| `/devices/:id`       | from the API's `max-age` |
-| `/devices/:id` (404) | 60s                      |
-| `/surveys`           | 1 day                    |
+| Route                                                                  | TTL                      |
+| :--------------------------------------------------------------------- | :----------------------- |
+| `/`                                                                    | from the API's `max-age` |
+| `/browse`                                                              | from the API's `max-age` |
+| `/devices/:id`                                                         | from the API's `max-age` |
+| `/devices/:id` (404)                                                   | 60s                      |
+| `/surveys`                                                             | 1 day                    |
+| `/about`, `/how-it-works`, `/editorial-stance`, `/imprint`, `/account` | 1 day                    |
 
 Pages that don't call `Astro.cache.set()` get no cache headers. Fingerprinted assets under
 `/_astro/` are served `immutable` for a year.
@@ -135,6 +155,8 @@ Pages that don't call `Astro.cache.set()` get no cache headers. Fingerprinted as
 SSR requests with any cookie (including feature flags and login cookies), an `Authorization`
 header, or `?feature=` always get `Cache-Control: private, no-store`. Responses that set or
 delete cookies do too.
+Browsers key their cache on the URL alone, so responses that change the session or the feature
+flags (sign-in, sign-out, `?feature=`, the toggles on `/debug`) send `Clear-Site-Data: "cache"`.
 Middleware disables Astro's cache headers for these responses so page TTLs cannot override this.
 Netlify varies cached pages by query string, `Cookie`, and `Authorization` to keep these requests
 away from anonymous cache entries.

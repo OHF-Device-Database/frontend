@@ -1,0 +1,44 @@
+{
+	"id": "e6b781b4-8a78-55b2-a301-02fa6b336d1c",
+	"url": "https://index.example/api/unstable/index/entities/brands/e6b781b4-8a78-55b2-a301-02fa6b336d1c",
+	"kind": "entity-brand",
+	"traits": {
+		"v1-landing-page-url": {
+			"type": "scalar",
+			"value": "https://www.espressif.com",
+			"source": {
+				"kind": "inferred"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		},
+		"v1-name": {
+			"type": "scalar",
+			"value": "Espressif",
+			"source": {
+				"kind": "ha-telemetry"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		},
+		"v1-csa-vendor-ids": {
+			"type": "array",
+			"value": {
+				"kind": "identifiers",
+				"items": [
+					{
+						"value": 4891,
+						"label": {
+							"en": {
+								"title": "Espressif Systems"
+							}
+						}
+					}
+				],
+				"total": 1
+			},
+			"source": {
+				"kind": "inferred"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		}
+	}
+}

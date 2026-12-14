@@ -75,6 +75,7 @@
 	"version_history_installs": "{count} instalaciones activas",
 	"about_title": "Acerca de",
 	"about_heading": "Acerca de Device Database",
+	"about_legacy_heading": "Acerca de Device Database",
 	"about_lede": "Device Database es un proyecto de la Open Home Foundation, la organización sin ánimo de lucro detrás de Home Assistant, ESPHome, Music Assistant y otros proyectos.",
 	"about_body": "Se construye y mantiene de forma abierta. Las especificaciones del fabricante dicen lo que un dispositivo debería hacer. Nosotros registramos lo que hace en realidad, a partir de datos anonimizados que comparte la comunidad y con neutralidad editorial.",
 	"about_read": "Lee {#link}cómo funciona{/link} para ver exactamente qué se comparte y cómo se protege.",

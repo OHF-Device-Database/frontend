@@ -10,6 +10,11 @@ export const FEATURES = {
 		label: "Account",
 		description: "Sign in with GitHub and the account page",
 	},
+	redesign: {
+		label: "Redesign",
+		description:
+			"The new visual design: shell, header, footer, pages, sign-in and account",
+	},
 	// temporary, while the landing page's opening spin is tuned
 	motion: {
 		label: "Landing page motion",
