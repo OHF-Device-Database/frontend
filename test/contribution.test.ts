@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, test, vi } from "vitest";
 
 import {
-	branchName,
 	deviceDirectory,
 	proposalMode,
 	ProposalPermissionError,
@@ -127,14 +126,6 @@ describe("deviceDirectory", () => {
 	});
 });
 
-describe("branchName", () => {
-	test("is new for every proposal", (t) => {
-		const name = branchName(HUE_BRIDGE_PRO, "v1-name");
-		t.expect(name).toMatch(/^58218caf-v1-name-[0-9a-f]{8}$/);
-		t.expect(branchName(HUE_BRIDGE_PRO, "v1-name")).not.toBe(name);
-	});
-});
-
 describe("parseRepository", () => {
 	test("takes owner/name only", (t) => {
 		t.expect(parseRepository("OHF-Device-Database/data-testing")).toEqual({
@@ -158,6 +149,7 @@ const fakeGitHub = (
 		existingFiles?: Record<string, string>;
 		failPut?: string;
 		failPutStatus?: number;
+		failFirstPull?: boolean;
 		status?: number;
 		forkStatus?: number;
 		forkMessage?: string;
@@ -165,8 +157,11 @@ const fakeGitHub = (
 	} = {},
 ) => {
 	const calls: Call[] = [];
-	let pulls = 0;
+	const pulls = new Map<string, { html_url: string }>();
+	const branches = new Set<string>();
+	const contents = new Map<string, string>();
 	let refAttempts = 0;
+	let failPull = options.failFirstPull;
 	let synced = !options.staleFork;
 
 	const reply = (status: number, body?: unknown) =>
@@ -223,6 +218,13 @@ const fakeGitHub = (
 					reply(422, { message: "Object does not exist" }),
 				);
 			}
+			const { ref } = body as { ref: string };
+			if (branches.has(ref)) {
+				return Promise.resolve(
+					reply(422, { message: "Reference already exists" }),
+				);
+			}
+			branches.add(ref);
 			return Promise.resolve(reply(201, {}));
 		}
 		if (route === "POST /repos/contributor/data/merge-upstream") {
@@ -234,6 +236,10 @@ const fakeGitHub = (
 				"/repos/contributor/data/contents/",
 				"",
 			);
+			const content = contents.get(url.searchParams.get("ref") ?? "");
+			if (content) {
+				return Promise.resolve(reply(200, { sha: "written", content }));
+			}
 			const sha = options.existingFiles?.[file];
 			return Promise.resolve(
 				typeof sha !== "undefined"
@@ -250,15 +256,24 @@ const fakeGitHub = (
 					reply(options.failPutStatus ?? 500, { message: "oops" }),
 				);
 			}
+			const { branch, content } = body as { branch: string; content: string };
+			contents.set(branch, content);
 			return Promise.resolve(reply(201, {}));
 		}
+		if (route === "GET /repos/upstream/data/pulls") {
+			const pull = pulls.get(url.searchParams.get("head") ?? "");
+			return Promise.resolve(reply(200, pull ? [pull] : []));
+		}
 		if (route === "POST /repos/upstream/data/pulls") {
-			pulls++;
-			return Promise.resolve(
-				reply(201, {
-					html_url: `https://github.com/upstream/data/pull/${pulls}`,
-				}),
-			);
+			if (failPull) {
+				failPull = false;
+				return Promise.resolve(reply(500));
+			}
+			const pull = {
+				html_url: `https://github.com/upstream/data/pull/${pulls.size + 1}`,
+			};
+			pulls.set((body as { head: string }).head, pull);
+			return Promise.resolve(reply(201, pull));
 		}
 		return Promise.resolve(reply(500, { message: `unexpected ${route}` }));
 	};
@@ -279,9 +294,11 @@ const submit = async (
 	github: ReturnType<typeof fakeGitHub>,
 	changes: IoProposalChange[],
 	deviceId = HUE_BRIDGE_PRO,
+	submissionId = "edit-1",
 ) =>
 	submitProposals(
 		{
+			submissionId,
 			deviceId,
 			token: "gho_contributor",
 			changes,
@@ -365,7 +382,7 @@ describe("submitProposals", () => {
 			`PUT /repos/contributor/data/contents/${DIR}/v1-local-operation.json`,
 			"POST /repos/upstream/data/pulls",
 		]);
-		t.expect(github.calls).toHaveLength(11);
+		t.expect(github.calls).toHaveLength(13);
 
 		const call = (method: string, match: string) =>
 			github.calls.find(
@@ -409,6 +426,30 @@ describe("submitProposals", () => {
 			base: "main",
 			maintainer_can_modify: true,
 		});
+	});
+
+	test("reuses a lost result only for the same edit and field contents", async (t) => {
+		const github = fakeGitHub();
+		const name = change("v1-name", "New name");
+		const first = await submit(github, [name]);
+		t.expect(await submit(github, [name])).toEqual(first);
+		await submit(github, [{ ...name, source: "Updated source" }]);
+		await submit(github, [name], HUE_BRIDGE_PRO, "edit-2");
+		t.expect(
+			trace(github.calls).filter((call) => call.endsWith("/pulls")),
+		).toHaveLength(3);
+	});
+
+	test("resumes after a commit without writing the file again", async (t) => {
+		const github = fakeGitHub({ failFirstPull: true });
+		const changes = [change("v1-name", "New name")];
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		t.expect((await submit(github, changes)).failed).toEqual(["v1-name"]);
+		vi.restoreAllMocks();
+		t.expect((await submit(github, changes)).proposals).toHaveLength(1);
+		t.expect(
+			github.calls.filter(({ method }) => method === "PUT"),
+		).toHaveLength(1);
 	});
 
 	test("waits for a fresh fork", async (t) => {
@@ -521,6 +562,7 @@ describe("submitProposals", () => {
 		const fetch = indexFetch();
 		vi.stubGlobal("fetch", fetch);
 		const result = await submitProposals({
+			submissionId: "edit-1",
 			deviceId: HUE_BRIDGE_PRO,
 			token: "gho_contributor",
 			changes,

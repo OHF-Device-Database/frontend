@@ -61,6 +61,7 @@ export type IoProposalChange = {
 };
 
 export type IoProposalSubmission = {
+	submissionId: string;
 	deviceId: string;
 	/** github access token of the contributor, pull requests are opened as them */
 	token: string;

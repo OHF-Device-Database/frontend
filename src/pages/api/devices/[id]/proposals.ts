@@ -205,6 +205,8 @@ export const POST: APIRoute = async ({ params, request, cookies }) => {
 	let submitted: IoProposalsResponse;
 	try {
 		submitted = await submitProposals({
+			submissionId:
+				request.headers.get("Idempotency-Key") ?? crypto.randomUUID(),
 			deviceId: device.id,
 			token: token.token,
 			changes,

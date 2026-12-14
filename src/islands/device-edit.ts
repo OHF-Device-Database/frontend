@@ -33,6 +33,7 @@ type SummaryRow = {
 type SubmitError =
 	"session" | "unavailable" | "permission" | "generic" | undefined;
 
+const SUBMIT_TIMEOUT_MS = 60_000;
 let instances = 0;
 
 const text = (value: FormDataEntryValue | null): string =>
@@ -65,6 +66,7 @@ export class DeviceEdit extends LitElement {
 		((opened: IoProposal[], failed: readonly string[]) => void) | undefined;
 
 	private readonly _id = `device-edit-${instances++}`;
+	private readonly _submissionId = crypto.randomUUID();
 	private _formData: FormData | undefined;
 	/** per-field source text, keyed by declaration id */
 	private _sources = new Map<string, string>();
@@ -299,6 +301,8 @@ export class DeviceEdit extends LitElement {
 			const post = () =>
 				fetch(`/api/devices/${encodeURIComponent(this.deviceId)}/proposals`, {
 					method: "POST",
+					headers: { "Idempotency-Key": this._submissionId },
+					signal: AbortSignal.timeout(SUBMIT_TIMEOUT_MS),
 					body,
 					credentials: "same-origin",
 				});

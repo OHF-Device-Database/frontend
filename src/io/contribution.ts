@@ -1,3 +1,5 @@
+import { hash } from "node:crypto";
+
 import { DATA_REPOSITORY } from "astro:env/server";
 
 import { parseList } from "../utilities/list-value";
@@ -146,14 +148,27 @@ export const traitFile = (
 	};
 };
 
-/** `<device id prefix>-<trait>-<random>`, a new branch for every proposal */
-export const branchName = (deviceId: string, trait: string): string =>
-	`${deviceId.slice(0, 8)}-${trait}-${crypto.randomUUID().slice(0, 8)}`;
+/** Unchanged fields keep their branch across retries, even after partial success. */
+const branchName = (
+	submissionId: string,
+	deviceId: string,
+	change: IoProposalChange,
+) => {
+	const key = JSON.stringify([
+		submissionId,
+		deviceId,
+		change.field,
+		change.value,
+		change.source,
+	]);
+	return `${deviceId.slice(0, 8)}-${change.field}-${hash("sha256", key).slice(0, 24)}`;
+};
 
 const label = (definition: IndexTraitDefinition): string =>
 	dataTranslation(definition.translations)?.label ?? definition.id;
 
 export const pullRequestDraft = (params: {
+	submissionId: string;
 	definition: IndexTraitDefinition;
 	deviceId: string;
 	deviceName: string;
@@ -169,7 +184,7 @@ export const pullRequestDraft = (params: {
 	].join("\n\n");
 
 	return {
-		branch: branchName(deviceId, definition.id),
+		branch: branchName(params.submissionId, deviceId, change),
 		title,
 		body,
 		message: title,
@@ -212,6 +227,7 @@ const rejected = (error: unknown): Error | undefined => {
  */
 export const submitProposals = async (
 	{
+		submissionId,
 		deviceId,
 		token,
 		changes,
@@ -238,6 +254,7 @@ export const submitProposals = async (
 					{
 						change,
 						draft: pullRequestDraft({
+							submissionId,
 							definition,
 							deviceId,
 							deviceName,

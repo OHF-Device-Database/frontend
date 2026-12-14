@@ -92,7 +92,7 @@ const Repository = z.object({
 	default_branch: z.string(),
 });
 const Ref = z.object({ object: z.object({ sha: z.string() }) });
-const Content = z.object({ sha: z.string() });
+const Content = z.object({ sha: z.string(), content: z.string().optional() });
 const PullRequest = z.object({ html_url: z.url() });
 
 /** each segment encoded, `a/b` stays two segments */
@@ -219,6 +219,13 @@ export class GitHubContribution {
 				if (!(error instanceof GitHubApiError)) {
 					throw error;
 				}
+				// A previous attempt may have stopped after creating the branch.
+				if (
+					error.status === 422 &&
+					/reference already exists/i.test(error.received ?? "")
+				) {
+					return;
+				}
 				// an older fork may not have the upstream head yet
 				if (error.status === 422 && !synced) {
 					synced = true;
@@ -249,13 +256,18 @@ export class GitHubContribution {
 		message: string,
 	): Promise<void> {
 		const resource = this._repo(fork, "contents", path(file.path));
+		const content = base64(file.content);
 		let sha: string | undefined;
 		try {
 			const { json } = await this._request(
 				"GET",
 				`${resource}?${new URLSearchParams({ ref: branch })}`,
 			);
-			sha = Content.parse(json).sha;
+			const existing = Content.parse(json);
+			if (existing.content?.replaceAll(/\s/g, "") === content) {
+				return;
+			}
+			sha = existing.sha;
 		} catch (error) {
 			if (!(error instanceof GitHubApiError && error.status === 404)) {
 				throw error;
@@ -264,15 +276,29 @@ export class GitHubContribution {
 
 		await this._request("PUT", resource, {
 			message,
-			content: base64(file.content),
+			content,
 			branch,
 			...(typeof sha !== "undefined" ? { sha } : {}),
 		});
 	}
 
+	private async _findPull(head: string): Promise<string | undefined> {
+		const query = new URLSearchParams({ head, state: "all" });
+		const { json } = await this._request(
+			"GET",
+			this._repo(this.options.upstream, `pulls?${query}`),
+		);
+		return PullRequest.array().parse(json)[0]?.html_url;
+	}
+
 	/** the pull request's url */
 	async open(draft: GitHubPullRequestDraft): Promise<string> {
 		const { fork, base } = await this.prepare();
+		const head = `${fork.owner}:${draft.branch}`;
+		const existing = await this._findPull(head);
+		if (existing) {
+			return existing;
+		}
 		await this._createBranch(fork, draft.branch, base);
 		await this._writeFile(fork, draft.branch, draft.file, draft.message);
 		const { json } = await this._request(
@@ -281,7 +307,7 @@ export class GitHubContribution {
 			{
 				title: draft.title,
 				body: draft.body,
-				head: `${fork.owner}:${draft.branch}`,
+				head,
 				base: base.branch,
 				maintainer_can_modify: true,
 			},

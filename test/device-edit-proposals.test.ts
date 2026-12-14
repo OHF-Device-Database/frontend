@@ -161,7 +161,7 @@ describe("POST /api/devices/[id]/proposals", () => {
 		]);
 		// DATA_REPOSITORY unset: made up links, nothing sent to github
 		t.expect(proposals.find(({ field }) => field === "v1-name")?.url).toMatch(
-			/^https:\/\/example\.com\/mock-pull-request\/58218caf-v1-name-[0-9a-f]{8}$/,
+			/^https:\/\/example\.com\/mock-pull-request\/58218caf-v1-name-[0-9a-f]{24}$/,
 		);
 		// the definitions are read once per submit
 		const traits = requested(fetch)
