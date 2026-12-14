@@ -20,4 +20,7 @@ const loadLazy = () => {
 	}
 };
 
+// the first astro:page-load only fires on window load, after every image, so
+// also run now. import() is cached, so running twice is harmless
+loadLazy();
 document.addEventListener("astro:page-load", loadLazy);
