@@ -78,7 +78,6 @@ export class GitHubOperation {
 		let response: Response;
 		try {
 			// survives the navigation when sign-out is the last thing a page does
-			// the token cookie stays until the request is done, the server needs it to revoke
 			response = await fetch(GITHUB_SIGN_OUT_PATH, {
 				method: "POST",
 				keepalive: true,

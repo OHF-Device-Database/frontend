@@ -565,6 +565,17 @@ html[data-device-editing] .appnav {
 	line-height: var(--ohf-line-height-20);
 	overflow-wrap: anywhere;
 }
+.device-edit-summary .ui-field-control {
+	min-width: 0;
+}
+@media (max-width: 359px) {
+	.device-edit .ui-modal-footer {
+		flex-direction: column;
+	}
+	.device-edit-summary-values {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
 .device-edit-summary-error p {
 	display: flex;
 	align-items: center;

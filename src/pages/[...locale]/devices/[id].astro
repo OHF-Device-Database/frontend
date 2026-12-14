@@ -29,7 +29,6 @@ import {
 	getDeviceEditFields,
 	getIndexDeviceOrNothing,
 } from "../../../io/proposal";
-import { GITHUB_AUTHORIZE_PATH } from "../../../io/vendor/github/routes";
 import { m } from "../../../paraglide/messages.js";
 import { getLocale, localizeHref } from "../../../paraglide/runtime.js";
 import { topLevelCategoryResolver } from "../../../types/category";
@@ -180,18 +179,13 @@ const view =
 // only where proposals can be opened (without a data repository a
 // contributor would lose their changes at submit) and only for devices in
 // the index, whose traits the proposals change
-const edit =
+const editFields =
 	view !== null &&
 	typeof id !== "undefined" &&
 	typeof indexed !== "undefined" &&
 	feature("account") &&
 	proposalMode() !== "unavailable"
-		? {
-				fields: getDeviceEditFields(indexed),
-				signIn: `${GITHUB_AUTHORIZE_PATH}?${new URLSearchParams({
-					"return-to": `${localizeHref(`/devices/${id}`)}?edit`,
-				})}`,
-			}
+		? getDeviceEditFields(indexed)
 		: undefined;
 ---
 
@@ -575,6 +569,7 @@ const edit =
 								aria-labelledby="dp-also-listed-title"
 							>
 								<h2 id="dp-also-listed-title">{m.device_also_listed_as()}</h2>
+								<p class="dp-note">{m.device_also_listed_note()}</p>
 								<ul class="dp-listings">
 									{view.derived.duplicates.map((duplicate) => (
 										<li>
@@ -600,30 +595,19 @@ const edit =
 										</li>
 									))}
 								</ul>
-								<p class="dp-note">{m.device_also_listed_note()}</p>
 							</section>
 						)}
 					</aside>
 				</div>
 
-				{typeof edit !== "undefined" && (
+				{typeof editFields !== "undefined" && (
 					<device-edit-entry
 						class="dp-edit-entry"
 						data-device-id={id}
 						data-device-name={view.derived.name}
-						data-fields={JSON.stringify(edit.fields)}
+						data-fields={JSON.stringify(editFields)}
 					>
 						<p class="detail-edit-status" role="status" />
-						{/* signed out, works without js, sign-in returns to edit mode */}
-						<a
-							class="ui-button dp-edit-button detail-edit-sign-in"
-							data-variant="primary"
-							href={edit.signIn}
-							data-astro-reload
-						>
-							<Icon icon={iconPencil} />
-							{m.device_edit_page()}
-						</a>
 						<button
 							type="button"
 							class="ui-button dp-edit-button detail-edit-start"

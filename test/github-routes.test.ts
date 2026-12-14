@@ -109,12 +109,22 @@ describe("clearing the browser cache when the session changes", () => {
 		t.expect(response.headers.has("clear-site-data")).toBe(false);
 	});
 
-	test("on sign-out", async (t) => {
-		githubAnswers(() => new Response(null, { status: 204 }));
+	test("sign-out clears the local session without revoking GitHub access", async (t) => {
+		githubAnswers();
+		const ctx = context({
+			"github-token": liveToken,
+			"github-refresh": "ghr_x",
+			"github-user": "octocat",
+		});
 
-		const response = await signOut(context({ "github-token": liveToken }));
+		const response = await signOut(ctx);
 
+		t.expect(response.status).toBe(204);
 		t.expect(clearsCache(response)).toBe(true);
+		t.expect(ctx.cookies.get("github-token")).toBeUndefined();
+		t.expect(ctx.cookies.get("github-refresh")).toBeUndefined();
+		t.expect(ctx.cookies.get("github-user")).toBeUndefined();
+		t.expect(fetch).not.toHaveBeenCalled();
 	});
 
 	test("on disconnect", async (t) => {
@@ -188,15 +198,6 @@ describe("without an oauth app configured", () => {
 		);
 
 		t.expect(response.status).toBe(503);
-		t.expect(fetched).not.toHaveBeenCalled();
-	});
-
-	test("sign-out still ends the session without calling github", async (t) => {
-		const fetched = unconfigure();
-
-		const response = await signOut(context({ "github-token": liveToken }));
-
-		t.expect(response.status).toBe(204);
 		t.expect(fetched).not.toHaveBeenCalled();
 	});
 });

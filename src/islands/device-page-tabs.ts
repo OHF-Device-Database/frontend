@@ -13,6 +13,7 @@ const LINE_BELOW_TABS_PX = 16;
  */
 export class DevicePageTabs extends HTMLElement {
 	private _frame = 0;
+	private _jumpTimer = 0;
 
 	private get _links(): HTMLAnchorElement[] {
 		return [...this.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
@@ -26,13 +27,29 @@ export class DevicePageTabs extends HTMLElement {
 
 	disconnectedCallback(): void {
 		window.removeEventListener("scroll", this._onScroll);
+		this.removeEventListener("click", this._onClick);
+		clearTimeout(this._jumpTimer);
+		this._jumpTimer = 0;
 		cancelAnimationFrame(this._frame);
 	}
 
 	private _onScroll = (): void => {
+		if (this._jumpTimer) {
+			this._waitForJump();
+			return;
+		}
 		cancelAnimationFrame(this._frame);
 		this._frame = requestAnimationFrame(this._update);
 	};
+
+	// Keep the clicked tab selected until scrolling settles, even if interrupted.
+	private _waitForJump(): void {
+		clearTimeout(this._jumpTimer);
+		this._jumpTimer = window.setTimeout(() => {
+			this._jumpTimer = 0;
+			this._update();
+		}, 120);
+	}
 
 	private _update = (): void => {
 		const links = this._links;
@@ -60,6 +77,8 @@ export class DevicePageTabs extends HTMLElement {
 		const section =
 			link === null ? null : document.getElementById(link.hash.slice(1));
 		if (link !== null && section !== null) {
+			cancelAnimationFrame(this._frame);
+			this._waitForJump();
 			this._setActive(link);
 			section.focus({ preventScroll: true });
 		}

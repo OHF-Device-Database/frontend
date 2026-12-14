@@ -2,7 +2,7 @@ import { m } from "../paraglide/messages.js";
 import { defineElementOnce } from "../utilities/define-element.js";
 import type { IoDeviceEditField } from "../io/proposal";
 
-/** `?edit` opens edit mode right away, e.g. when coming back from sign-in */
+/** `?edit` opens edit mode right away for signed-in users */
 const EDIT_PARAM = "edit";
 
 const parse = <T>(value: string | undefined, fallback: T): T => {
