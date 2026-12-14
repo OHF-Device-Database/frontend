@@ -805,14 +805,17 @@ details:not([open]) > summary .dp-chevron {
 		--dp-dock-height: 80px;
 	}
 }
-html[data-github-session] body:has(.dp-edit-entry:defined) {
+html:is([data-github-session], [data-device-editing])
+	body:has(.dp-edit-entry:defined) {
 	padding-bottom: calc(
 		var(--dp-dock-bottom) + var(--dp-dock-height) + var(--ohf-space-16)
 	);
 }
 /* the top is the header's height already (tokens.css). whenever the dock is
    there, so focus never lands under "Edit page" or the action bar */
-html[data-github-session]:has(.dp-edit-entry:defined) {
+html:is([data-github-session], [data-device-editing]):has(
+		.dp-edit-entry:defined
+	) {
 	scroll-padding-bottom: calc(
 		var(--dp-dock-bottom) + var(--dp-dock-height) + var(--ohf-space-16)
 	);

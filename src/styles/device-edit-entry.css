@@ -4,7 +4,7 @@
  * listed after a submit are styled by device-edit.css, loaded on demand.
  */
 
-html:not([data-github-session]) device-edit-entry,
+html:not([data-github-session], [data-device-editing]) device-edit-entry,
 device-edit-entry:not(:defined) {
 	display: none;
 }
