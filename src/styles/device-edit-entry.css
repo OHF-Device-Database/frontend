@@ -4,11 +4,8 @@
  * listed after a submit are styled by device-edit.css, loaded on demand.
  */
 
-/* signed in: the button opens the editor, signed out: the link signs in first.
-   the button needs js, the link works without */
-html[data-github-session] .detail-edit-sign-in,
-html:not([data-github-session]) .detail-edit-start,
-device-edit-entry:not(:defined) .detail-edit-start {
+html:not([data-github-session]) device-edit-entry,
+device-edit-entry:not(:defined) {
 	display: none;
 }
 .detail-edit-start[aria-busy="true"] {

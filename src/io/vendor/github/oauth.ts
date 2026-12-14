@@ -97,17 +97,8 @@ const requestToken = async (
 	};
 };
 
-/**
- * - `token` revokes exactly the one token passed in
- * - `grant` revokes the authorization, so the next sign-in asks for consent again
- *
- * https://docs.github.com/en/rest/apps/oauth-applications?apiVersion=2022-11-28
- */
-const revokeResource = async (
-	resource: "token" | "grant",
-	params: AppRevocation,
-): Promise<void> => {
-	const endpoint = `${API_ENDPOINT}/applications/${encodeURIComponent(params.clientId)}/${resource}`;
+const revokeGrant = async (params: AppRevocation): Promise<void> => {
+	const endpoint = `${API_ENDPOINT}/applications/${encodeURIComponent(params.clientId)}/grant`;
 
 	const response = await fetch(endpoint, {
 		method: "DELETE",
@@ -190,10 +181,6 @@ export class GitHubOAuth {
 			error instanceof OAuthError &&
 			(error.code === "bad_refresh_token" || error.code === "invalid_grant"),
 
-		/** for signing out: this one token stops working, the authorization stands */
-		revoke: (params: AppRevocation): Promise<void> =>
-			revokeResource("token", params),
-
 		/** the token as the browser half expects to find it in the cookie */
 		cookieValue: (token: GithubOAuthToken) => ({
 			token: token.accessToken,
@@ -204,11 +191,9 @@ export class GitHubOAuth {
 		}),
 	};
 
-	/** the grant as a resource of its own, outliving every token issued under it */
 	static readonly authorization = {
 		/** for disconnecting: the authorization goes, and every token issued under it with it */
-		revoke: (params: AppRevocation): Promise<void> =>
-			revokeResource("grant", params),
+		revoke: revokeGrant,
 	};
 
 	static readonly session = {

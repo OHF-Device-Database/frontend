@@ -125,16 +125,6 @@ describe("revoking app credentials", () => {
 			.resolves.toBeUndefined();
 	});
 
-	test("signing out revokes the one token, not the grant", async (t) => {
-		const fetched = answer(204);
-
-		await GitHubOAuth.token.revoke(grant);
-
-		const [url] = fetched.mock.calls[0] as unknown as [string, RequestInit];
-
-		t.expect(url).toBe("https://api.github.com/applications/Iv1.abc/token");
-	});
-
 	test("throws when the grant may still stand", async (t) => {
 		answer(500);
 

@@ -68,8 +68,6 @@ export class DeviceEdit extends LitElement {
 	private readonly _id = `device-edit-${instances++}`;
 	private readonly _submissionId = crypto.randomUUID();
 	private _formData: FormData | undefined;
-	/** per-field source text, keyed by declaration id */
-	private _sources = new Map<string, string>();
 	/** set once changes were submitted or discarded, the guards let go */
 	private _leaving = false;
 	/** the page's place in the session history (astro's router keeps an index) */
@@ -251,6 +249,17 @@ export class DeviceEdit extends LitElement {
 		return field.label ?? displayValue(declaration, field.value);
 	}
 
+	// The keyed rows keep their source inputs until the field is reverted.
+	private _onInput = (event: Event): void => {
+		const { changed } = event.currentTarget as EditForm;
+		const remaining = this._summary.filter(({ declaration }) =>
+			changed.has(declaration.id),
+		);
+		if (remaining.length !== this._summary.length) {
+			this._summary = remaining;
+		}
+	};
+
 	// valid changes, shown for a last look before they're submitted
 	private _onSubmit = async (e: CustomEvent<FormData>): Promise<void> => {
 		// only changed fields are in it, as they're submitted
@@ -269,7 +278,9 @@ export class DeviceEdit extends LitElement {
 		);
 		this._submitError = undefined;
 		await this.updateComplete;
-		this._dialog("summary")?.showModal();
+		const dialog = this._dialog("summary");
+		dialog?.showModal();
+		dialog?.querySelector(".ui-modal-body")?.scrollTo(0, 0);
 	};
 
 	private _onCancel = async (): Promise<void> => {
@@ -454,13 +465,6 @@ export class DeviceEdit extends LitElement {
 												maxlength="500"
 												autocomplete="off"
 												aria-describedby="${rowId}-source-hint"
-												.value=${this._sources.get(declaration.id) ?? ""}
-												@input=${(e: Event) => {
-													this._sources.set(
-														declaration.id,
-														(e.currentTarget as HTMLInputElement).value,
-													);
-												}}
 											/>
 										</div>
 									</div>
@@ -589,6 +593,7 @@ export class DeviceEdit extends LitElement {
 				.submitLabel=${m.device_edit_submit()}
 				compact
 				actions="bar"
+				@input=${this._onInput}
 				@edit-form-submit=${this._onSubmit}
 				@edit-form-cancel=${this._onCancel}
 			></edit-form>
