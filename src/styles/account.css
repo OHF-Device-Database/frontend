@@ -35,19 +35,26 @@ html[data-github-session=""] .account {
 }
 .account-popover-title {
 	margin: 0;
-	font-size: var(--fs-14);
+	font-size: var(--fs-18);
+	font-weight: var(--fw-medium);
 	line-height: 1.4;
 }
-.account-popover-consent {
+.account-popover-body {
+	margin: var(--space-2) 0 0;
+	color: var(--fg-muted);
+	font-size: var(--fs-14);
+	line-height: 1.5;
+}
+.account-popover-body a {
+	color: var(--fg);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+.account-popover-hint {
 	margin: var(--space-2) 0 0;
 	color: var(--fg-muted);
 	font-size: var(--fs-12);
 	line-height: 1.45;
-}
-.account-popover-consent a {
-	color: inherit;
-	text-decoration: underline;
-	text-underline-offset: 2px;
 }
 .account-popover-continue {
 	margin: var(--space-4) 0 var(--space-2);

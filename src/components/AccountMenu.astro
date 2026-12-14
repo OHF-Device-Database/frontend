@@ -3,13 +3,16 @@ import GitHubMark from "../assets/github-mark.svg";
 
 import Message from "./Message.astro";
 
+import { EARLY_ACCESS_SIGN_UP } from "../io/vendor/github/oauth";
 import { GITHUB_AUTHORIZE_PATH } from "../io/vendor/github/routes";
 import { m } from "../paraglide/messages.js";
 import { localizeHref } from "../paraglide/runtime.js";
 
-// TODO: point to /terms and /privacy once the legal copy is written
-const termsLink = { href: localizeHref("/") };
-const privacyLink = { href: localizeHref("/") };
+const signUpLink = {
+	href: EARLY_ACCESS_SIGN_UP,
+	target: "_blank",
+	rel: "noopener",
+};
 
 const signInHref = `${GITHUB_AUTHORIZE_PATH}?${new URLSearchParams({
 	"return-to": Astro.url.pathname + Astro.url.search,
@@ -28,14 +31,14 @@ const signInHref = `${GITHUB_AUTHORIZE_PATH}?${new URLSearchParams({
 		{m.nav_contribute()}
 	</button>
 	<div id="account-sign-in" class="account-popover" popover>
-		<p class="account-popover-title">{m.account_sign_in_required()}</p>
-		<p class="account-popover-consent">
-			<Message message={m.account_sign_in_consent}>
-				<fragment slot="termsLink">
-					{(children: unknown[]) => <a {...termsLink}>{children}</a>}
-				</fragment>
-				<fragment slot="privacyLink">
-					{(children: unknown[]) => <a {...privacyLink}>{children}</a>}
+		<p class="account-popover-title">
+			{m.account_sign_in_title()}
+			<span aria-hidden="true">👋</span>
+		</p>
+		<p class="account-popover-body">
+			<Message message={m.account_sign_in_body}>
+				<fragment slot="signUpLink">
+					{(children: unknown[]) => <a {...signUpLink}>{children}</a>}
 				</fragment>
 			</Message>
 		</p>
@@ -49,6 +52,7 @@ const signInHref = `${GITHUB_AUTHORIZE_PATH}?${new URLSearchParams({
 			<GitHubMark width="18" height="18" class="icon" aria-hidden="true" />
 			GitHub
 		</a>
+		<p class="account-popover-hint">{m.account_sign_in_github_scope()}</p>
 	</div>
 	<a class="account-avatar" href={localizeHref("/account")} data-account-avatar>
 		<img alt="" width="32" height="32" decoding="async" />
