@@ -3,6 +3,7 @@ import haLogo from "../../../assets/ha-logo.svg?raw";
 
 import PriceWatch from "../../../components/PriceWatch.astro";
 import Layout from "../../../layouts/Layout.astro";
+import LegacyPriceWatch from "../../../legacy/components/PriceWatch.astro";
 
 import { getDevice, getDeviceCount } from "../../../io/device";
 import { getDimensions } from "../../../io/dimension";
@@ -12,6 +13,7 @@ import { topLevelCategoryResolver } from "../../../types/category";
 import { deviceMonoMap, devicePolyMap } from "../../../types/device";
 import { Unknown } from "../../../types/unknown";
 import { cachePolicy } from "../../../utilities/cache";
+import { feature } from "../../../utilities/feature";
 import * as presentation from "../../../utilities/presentation";
 import {
 	PresentationRenderPresetRoleGlyph,
@@ -378,7 +380,11 @@ const view =
 							</div>
 						</section>
 
-						<PriceWatch term={priceWatchSearchTerm(view.device)} />
+						{feature("redesign") ? (
+							<PriceWatch term={priceWatchSearchTerm(view.device)} />
+						) : (
+							<LegacyPriceWatch term={priceWatchSearchTerm(view.device)} />
+						)}
 					</main>
 
 					<aside>

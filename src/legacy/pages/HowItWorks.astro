@@ -1,0 +1,165 @@
+---
+import Message from "../../components/Message.astro";
+import Layout from "../../layouts/Layout.astro";
+
+import { m } from "../../paraglide/messages.js";
+import { getLocale } from "../../paraglide/runtime.js";
+import { generic, render } from "../../utilities/presentation";
+import { PresentationRenderPresetRoleIcon } from "../../utilities/presentation/preset";
+import {
+	priceWatchCountries,
+	priceWatcherDomain,
+	priceWatchSuggestUrl,
+} from "../../utilities/price-watch";
+
+const ext = render(
+	generic("open"),
+	PresentationRenderPresetRoleIcon.withSize(14),
+);
+
+const countries = priceWatchCountries(getLocale());
+
+const suggestLink = {
+	class: "content-link",
+	href: priceWatchSuggestUrl,
+	target: "_blank",
+	rel: "noopener",
+};
+
+const flags = import.meta.glob<string>("../../assets/flags/*.svg", {
+	eager: true,
+	query: "?url",
+	import: "default",
+});
+---
+
+<Layout page="page" title={m.hiw_title()}>
+	<div class="content-page">
+		<section class="content-section content-intro">
+			<div class="container-narrow">
+				<div class="content-eyebrow">{m.hiw_eyebrow()}</div>
+				<h1>{m.hiw_title()}</h1>
+				<p class="content-lede" set:html={m.hiw_lede()} />
+			</div>
+		</section>
+
+		<section class="content-section">
+			<div class="container-narrow">
+				<div class="steps">
+					<div class="step">
+						<div class="step-num">1</div>
+						<h3>{m.hiw_step_1_title()}</h3>
+						<p>
+							{m.hiw_step_1_body()}
+							<a
+								class="content-link"
+								href="https://www.home-assistant.io/blog/2026/02/02/about-device-database/#now-its-over-to-you"
+								target="_blank"
+								rel="noopener">{m.hiw_step_1_link()}<span set:html={ext} /></a
+							>
+						</p>
+					</div>
+					<div class="step">
+						<div class="step-num">2</div>
+						<h3>{m.hiw_step_2_title()}</h3>
+						<p>{m.hiw_step_2_body()}</p>
+					</div>
+					<div class="step">
+						<div class="step-num">3</div>
+						<h3>{m.hiw_step_3_title()}</h3>
+						<p>{m.hiw_step_3_body()}</p>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="content-section">
+			<div class="container-narrow">
+				<h2>{m.hiw_entry_title()}</h2>
+				<p class="content-prose">{m.hiw_entry_body_1()}</p>
+				<p class="content-prose">{m.hiw_entry_body_2()}</p>
+			</div>
+		</section>
+
+		<section class="content-section">
+			<div class="container-narrow">
+				<h2>{m.hiw_contribute_title()}</h2>
+				<p class="content-prose">
+					{m.hiw_contribute_prefix()}
+					<a
+						class="content-link"
+						href="https://www.home-assistant.io/blog/2026/02/02/about-device-database/#now-its-over-to-you"
+						target="_blank"
+						rel="noopener">{m.hiw_contribute_link()}<span set:html={ext} /></a
+					>{m.hiw_contribute_suffix()}
+				</p>
+				<p class="content-prose">
+					{m.hiw_contribute_roadmap_prefix()}
+					<a
+						class="content-link"
+						href="https://github.com/orgs/OpenHomeFoundation/projects/8/views/1"
+						target="_blank"
+						rel="noopener"
+						>{m.hiw_contribute_roadmap_link()}<span set:html={ext} /></a
+					>{m.hiw_contribute_roadmap_suffix()}
+				</p>
+				<p class="content-prose">
+					<a
+						class="content-link"
+						href="https://github.com/orgs/OHF-Device-Database/discussions"
+						target="_blank"
+						rel="noopener"
+						>{m.hiw_contribute_discussion_link()}<span set:html={ext} /></a
+					>
+					{m.hiw_contribute_discussion_suffix()}
+				</p>
+			</div>
+		</section>
+
+		<section class="content-section" id="price-comparison-sites">
+			<div class="container-narrow">
+				<h2>{m.hiw_wtb_title()}</h2>
+				<p class="content-prose">{m.hiw_wtb_body()}</p>
+				<p class="content-prose">
+					<Message message={m.hiw_wtb_suggest}>
+						<fragment slot="link">
+							{(children: unknown[]) => <a {...suggestLink}>{children}</a>}
+						</fragment>
+					</Message>
+				</p>
+				<dl class="price-sites">
+					{
+						countries.map((country) => (
+							<div class="price-sites-row">
+								<dt>
+									<img
+										class="price-sites-flag"
+										src={flags[`../../assets/flags/${country.code}.svg`]}
+										alt=""
+										width="20"
+										height="15"
+									/>
+									{country.name}
+								</dt>
+								<dd>
+									{country.watchers.map((watcher) => (
+										<a
+											href={watcher.url.href}
+											target="_blank"
+											rel="noopener noreferrer nofollow"
+										>
+											{watcher.name}
+											<span class="price-sites-domain">
+												{priceWatcherDomain(watcher)}
+											</span>
+										</a>
+									))}
+								</dd>
+							</div>
+						))
+					}
+				</dl>
+			</div>
+		</section>
+	</div>
+</Layout>

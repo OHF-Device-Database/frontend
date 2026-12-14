@@ -75,6 +75,7 @@
 	"version_history_installs": "{count} aktiva installationer",
 	"about_title": "Om",
 	"about_heading": "Om Device Database",
+	"about_legacy_heading": "Om Device Database",
 	"about_lede": "Device Database är ett projekt som drivs av Open Home Foundation, den ideella organisationen som förvaltar Home Assistant, ESPHome, Music Assistant och liknande projekt.",
 	"about_body": "Databasen utvecklas och underhålls öppet. Tillverkarens specifikationer anger vad en enhet ska kunna göra. Vi dokumenterar vad den faktiskt gör, utifrån anonymiserade data som användargemenskapen delar med sig av, och håller redaktionellt neutral ställning.",
 	"about_read": "Läs mer om {#link}hur det fungerar{/link} för att se exakt vad som delas och hur det skyddas.",

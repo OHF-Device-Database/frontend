@@ -1,8 +1,11 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+
+// server-rendered, the shell depends on the `redesign` flag
+export const prerender = false;
 ---
 
-<Layout title="Debug">
+<Layout title="Debug" ohf>
 	<meta name="robots" content="noindex, nofollow" slot="head" />
 
 	<div class="debug-page">

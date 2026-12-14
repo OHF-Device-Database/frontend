@@ -73,6 +73,7 @@
 	"version_history_installs": "{count} actieve installaties",
 	"about_title": "Over",
 	"about_heading": "Over de Device Database",
+	"about_legacy_heading": "Over de Device Database",
 	"about_lede": "De Device Database is een project van de Open Home Foundation, de non-profitorganisatie die Home Assistant, ESPHome, Music Assistant en aanverwante projecten beheert.",
 	"about_body": "Het wordt in het openbaar ontwikkeld en onderhouden. De specificaties van de fabrikant geven aan wat een apparaat zou moeten doen. Wij registreren wat het daadwerkelijk doet, op basis van geanonimiseerde gegevens die de community deelt, en met behoud van redactionele neutraliteit.",
 	"about_read": "Lees meer over {#link}hoe het werkt{/link} om precies te zien wat er wordt gedeeld en hoe dit wordt beveiligd.",

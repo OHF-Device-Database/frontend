@@ -1,0 +1,29 @@
+/*
+ * The old design, as production runs it (b004358). Layout.astro loads this
+ * instead of src/styles/global.css while the `redesign` flag is off.
+ * Files the redesign changed are copies in this folder, the rest are shared.
+ */
+@import "./tokens.css";
+
+@import "./base.css";
+@import "./nav.css";
+@import "./language-picker.css";
+@import "./account.css";
+@import "./footer.css";
+@import "../../styles/controls.css";
+@import "../../styles/hero.css";
+@import "../../styles/searchbox.css";
+@import "./browse.css";
+@import "../../styles/device-list.css";
+@import "./filters.css";
+@import "./device-detail.css";
+@import "./content.css";
+@import "../../styles/surveys.css";
+@import "../../styles/modal.css";
+@import "../../styles/typography.css";
+@import "../../styles/sheet.css";
+@import "../../styles/loading.css";
+@import "../../styles/redaction.css";
+@import "../../styles/edit-field.css";
+@import "../../styles/edit-field-view.css";
+@import "../../styles/edit-form.css";

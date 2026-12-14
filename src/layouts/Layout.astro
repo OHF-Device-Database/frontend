@@ -5,21 +5,34 @@ import { ClientRouter } from "astro:transitions";
 import Footer from "../components/Footer.astro";
 import Nav from "../components/Nav.astro";
 import PlausibleAnalytics from "../components/PlausibleAnalytics.astro";
+import LegacyFooter from "../legacy/components/Footer.astro";
+import LegacyNav from "../legacy/components/Nav.astro";
 
+import legacyCss from "../legacy/styles/global.css?url";
+import ohfCss from "../legacy/styles/ohf.css?url";
 import { m } from "../paraglide/messages.js";
 import { getLocale } from "../paraglide/runtime.js";
-import globalCss from "../styles/global.css?url";
+import redesignCss from "../styles/global.css?url";
 import { featureDataset, features } from "../utilities/feature";
 
 interface Props {
 	title?: string;
 	page?: "home" | "browse" | "detail" | "page";
 	back?: string;
+	/**
+	 * the page is in the new design whatever the `redesign` flag says, like
+	 * /debug and the edit mode. the old shell then also loads the ohf tokens and
+	 * `ui-*` components
+	 */
+	ohf?: boolean;
 }
 
-const { title, page = "page", back } = Astro.props;
+const { title, page = "page", back, ohf = false } = Astro.props;
 
-const featureAttributes = featureDataset(features());
+const enabled = features();
+const featureAttributes = featureDataset(enabled);
+// the old design is the default until the redesign is revealed
+const redesign = enabled.redesign;
 ---
 
 <html
@@ -90,6 +103,11 @@ const featureAttributes = featureDataset(features());
 						"data-view",
 						state.view === "grid" ? "grid" : "list",
 					);
+					// read by the old design's preview banner
+					document.documentElement.setAttribute(
+						"data-preview-banner",
+						state.previewBanner === "off" ? "off" : "on",
+					);
 				}
 				var state = read();
 				apply(state);
@@ -113,6 +131,14 @@ const featureAttributes = featureDataset(features());
 					},
 					getView: function () {
 						return read().view === "grid" ? "grid" : "list";
+					},
+					dismissPreviewBanner: function () {
+						var s = read();
+						s.previewBanner = "off";
+						try {
+							localStorage.setItem(KEY, JSON.stringify(s));
+						} catch (e) {}
+						apply(s);
 					},
 					setView: function (view) {
 						var s = read();
@@ -144,7 +170,33 @@ const featureAttributes = featureDataset(features());
 			rel="stylesheet"
 			href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
 		/>
-		<link rel="stylesheet" href={globalCss} transition:persist="app-styles" />
+		{
+			/* one stylesheet per design, so the default page carries none of the
+			   redesign. the persist key differs too, so navigating to a page in
+			   the other design swaps the stylesheet */
+			redesign ? (
+				<link
+					rel="stylesheet"
+					href={redesignCss}
+					transition:persist="app-styles-redesign"
+				/>
+			) : (
+				<link
+					rel="stylesheet"
+					href={legacyCss}
+					transition:persist="app-styles-legacy"
+				/>
+			)
+		}
+		{
+			!redesign && ohf && (
+				<link
+					rel="stylesheet"
+					href={ohfCss}
+					transition:persist="app-styles-ohf"
+				/>
+			)
+		}
 
 		<slot name="head" />
 		<ClientRouter fallback="swap" />
@@ -163,11 +215,11 @@ const featureAttributes = featureDataset(features());
 		>
 		</div>
 		<div class="app-shell">
-			<Nav page={page} back={back} />
+			{redesign ? <Nav page={page} back={back} /> : <LegacyNav page={page} />}
 			<main class="app-main">
 				<slot />
 			</main>
-			<Footer />
+			{redesign ? <Footer /> : <LegacyFooter flush={page === "home"} />}
 		</div>
 		<script is:inline>
 			(function () {
@@ -177,6 +229,12 @@ const featureAttributes = featureDataset(features());
 				}
 
 				document.addEventListener("astro:before-preparation", function () {
+					// the old design's preview banner sits above the nav
+					var banner = document.querySelector(".preview-banner");
+					var offset = banner
+						? Math.max(0, banner.getBoundingClientRect().bottom)
+						: 0;
+					bar.style.top = offset + "px";
 					bar.classList.remove("is-done");
 					// force reflow so the removal of "is-done" takes effect before adding "is-loading"
 					// https://gist.github.com/paulirish/5d52fb081b3570c81e3a

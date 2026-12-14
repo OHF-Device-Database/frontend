@@ -40,7 +40,7 @@ All commands are run from the root of the project, from a terminal:
 
 ## ⚙️ Configuration
 
-The app is a mix of **prerendered** content pages (about, how it works, editorial stance, imprint — one static file per locale, generated under `src/pages/[...locale]/`) and **server-rendered** pages that depend on the device API or on query parameters (home, browse, device detail, surveys, 404, `robots.txt`). It reads these env vars:
+The pages are **server-rendered**: the device API, query parameters and the feature flags in the `device-database.features` cookie (the redesign is behind the `redesign` flag, see `src/legacy/README.md`) all change what a page shows. It reads these env vars:
 
 | Variable                     | Required | Default                 | Description                                                                                                                 |
 | :--------------------------- | :------- | :---------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
@@ -101,7 +101,7 @@ docker run -p 4321:4321 \
   device-database-frontend
 ```
 
-**Runtime config.** All app config is runtime-only: the server reads `API_AUTHORITY`, `CSR_API_AUTHORITY` and `NOINDEX` from the environment (`-e`), so a single image serves every environment — nothing is baked in at build time. `NOINDEX` defaults to `true` (no indexing) when unset; a flip takes effect on container restart (plus CDN cache TTL). Two consequences of prerendering: the client-side API authority is served by the `/config.js` endpoint rather than inlined into the HTML, and prerendered pages carry no `robots` meta tag or `X-Robots-Tag` header (they would freeze the build-time value) — `robots.txt`, which is server-rendered, remains the crawl gate for preview deploys.
+**Runtime config.** All app config is runtime-only: the server reads `API_AUTHORITY`, `CSR_API_AUTHORITY` and `NOINDEX` from the environment (`-e`), so a single image serves every environment — nothing is baked in at build time. `NOINDEX` defaults to `true` (no indexing) when unset; a flip takes effect on container restart (plus CDN cache TTL). The client-side API authority is served by the `/config.js` endpoint rather than inlined into the HTML, and `robots.txt` is server-rendered too, so it follows `NOINDEX` as well.
 
 The server listens on `HOST=0.0.0.0` and `PORT=4321` (both overridable via env vars). The runtime image ships the server output in `dist/` plus a production-only `node_modules`. Astro and the adapter are bundled into `dist/`, so only packages the server imports at runtime belong in `dependencies`; everything else (including `astro` and build tooling) lives in `devDependencies` to keep the image small. Astro's sharp-backed `/_image` endpoint is unavailable in the container (the project doesn't use `astro:assets`, so nothing depends on it — revisit if that changes).
 
@@ -121,13 +121,14 @@ that into:
   when it's present.
 - `Cache-Tag`, `Last-Modified` and `ETag` when the page provides them.
 
-| Route                | TTL                      |
-| :------------------- | :----------------------- |
-| `/`                  | from the API's `max-age` |
-| `/browse`            | from the API's `max-age` |
-| `/devices/:id`       | from the API's `max-age` |
-| `/devices/:id` (404) | 60s                      |
-| `/surveys`           | 1 day                    |
+| Route                                                                  | TTL                      |
+| :--------------------------------------------------------------------- | :----------------------- |
+| `/`                                                                    | from the API's `max-age` |
+| `/browse`                                                              | from the API's `max-age` |
+| `/devices/:id`                                                         | from the API's `max-age` |
+| `/devices/:id` (404)                                                   | 60s                      |
+| `/surveys`                                                             | 1 day                    |
+| `/about`, `/how-it-works`, `/editorial-stance`, `/imprint`, `/account` | 1 day                    |
 
 Pages that don't call `Astro.cache.set()` get no cache headers. Fingerprinted assets under
 `/_astro/` are served `immutable` for a year.
@@ -135,6 +136,8 @@ Pages that don't call `Astro.cache.set()` get no cache headers. Fingerprinted as
 SSR requests with any cookie (including feature flags and login cookies), an `Authorization`
 header, or `?feature=` always get `Cache-Control: private, no-store`. Responses that set or
 delete cookies do too.
+Browsers key their cache on the URL alone, so responses that change the session or the feature
+flags (sign-in, sign-out, `?feature=`, the toggles on `/debug`) send `Clear-Site-Data: "cache"`.
 Middleware disables Astro's cache headers for these responses so page TTLs cannot override this.
 Netlify varies cached pages by query string, `Cookie`, and `Authorization` to keep these requests
 away from anonymous cache entries.

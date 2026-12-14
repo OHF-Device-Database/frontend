@@ -1,0 +1,8 @@
+/*
+ * For pages in the new design whatever the `redesign` flag says (/debug, the
+ * edit mode), loaded next to the old design's stylesheet. Everything here is
+ * scoped to `--ohf-*` tokens and `ui-*` or page classes, so it can't restyle
+ * the old shell.
+ */
+@import "../../styles/ohf.css";
+@import "../../styles/debug-menu.css";
