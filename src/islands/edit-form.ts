@@ -24,8 +24,28 @@ export class EditForm extends LitElement {
 	/** values from the server by declaration id, missing or empty means not set */
 	@property({ attribute: false }) values: Readonly<Record<string, string>> = {};
 
+	/**
+	 * `default` has submit and revert all, `bar` a floating bar with submit,
+	 * cancel (`edit-form-cancel`) and the number of changes
+	 */
+	@property() actions: "default" | "bar" = "default";
+	@property({ attribute: false }) submitLabel: string | undefined;
+	/** dense fields, see `EditField.compact` */
+	@property({ type: Boolean }) compact = false;
+	/** ids of fields whose last submit failed, marked until they're submitted again */
+	@property({ attribute: false }) failed: ReadonlySet<string> = new Set();
+
 	/** ids of the changed fields */
 	@state() private _changed: ReadonlySet<string> = new Set();
+
+	get changed(): ReadonlySet<string> {
+		return this._changed;
+	}
+
+	/** the field of a declaration */
+	field(id: string): EditField | undefined {
+		return this._fields.find((field) => field.declaration?.id === id);
+	}
 
 	protected override createRenderRoot(): HTMLElement {
 		return this;
@@ -55,9 +75,7 @@ export class EditForm extends LitElement {
 	};
 
 	private async _revert(id: string): Promise<void> {
-		const field = this._fields.find(
-			(candidate) => candidate.declaration?.id === id,
-		);
+		const field = this.field(id);
 		if (typeof field === "undefined") {
 			return;
 		}
@@ -89,9 +107,95 @@ export class EditForm extends LitElement {
 		setTimeout(this._sync);
 	};
 
-	override render() {
-		const nothingChanged = this._changed.size === 0;
+	private _renderRow(declaration: Declaration) {
+		const label = localized(declaration.label);
 
+		return html`
+			<div class="edit-form-row">
+				<edit-field
+					.declaration=${declaration}
+					?compact=${this.compact}
+					value=${this.values[declaration.id] ?? ""}
+				></edit-field>
+				${
+					this._changed.has(declaration.id)
+						? html`<button
+								type="button"
+								class="edit-form-revert"
+								aria-label=${m.edit_form_revert_field({ label })}
+								@click=${() => void this._revert(declaration.id)}
+							>
+								${icon("undo")} ${m.edit_form_revert()}
+							</button>`
+						: nothing
+				}
+				${
+					// a reverted field isn't submitted again, so it's no longer pending
+					this.failed.has(declaration.id) && this._changed.has(declaration.id)
+						? html`<p class="edit-form-failed">
+								${icon("warning")} ${m.edit_form_failed()}
+							</p>`
+						: nothing
+				}
+			</div>
+		`;
+	}
+
+	private _renderFields() {
+		return repeat(
+			this.declarations,
+			(declaration) => declaration.id,
+			(declaration) => this._renderRow(declaration),
+		);
+	}
+
+	private _onCancel = (): void => {
+		this.dispatchEvent(new CustomEvent("edit-form-cancel", { bubbles: true }));
+	};
+
+	private _renderActions() {
+		const nothingChanged = this._changed.size === 0;
+		const submitLabel = this.submitLabel ?? m.edit_form_submit();
+
+		if (this.actions === "bar") {
+			return html`<div class="edit-form-bar">
+				<button
+					type="submit"
+					class="ui-button"
+					data-variant="primary"
+					?disabled=${nothingChanged}
+				>
+					${submitLabel}
+				</button>
+				<button
+					type="button"
+					class="ui-button"
+					data-variant="tonal"
+					@click=${this._onCancel}
+				>
+					${m.device_edit_cancel()}
+				</button>
+				<p class="edit-form-count" role="status">
+					${m.device_edit_changes({ count: this._changed.size })}
+				</p>
+			</div>`;
+		}
+
+		return html`<div class="edit-form-actions">
+			<button type="submit" class="btn btn-primary" ?disabled=${nothingChanged}>
+				${submitLabel}
+			</button>
+			<button
+				type="reset"
+				class="btn btn-secondary"
+				?disabled=${nothingChanged}
+			>
+				${m.edit_form_reset()}
+			</button>
+		</div>`;
+	}
+
+	override render() {
 		return html`
 			<form
 				class="edit-form"
@@ -101,48 +205,7 @@ export class EditForm extends LitElement {
 				@submit=${this._onSubmit}
 				@reset=${this._onReset}
 			>
-				${repeat(
-					this.declarations,
-					(declaration) => declaration.id,
-					(declaration) => html`
-						<div class="edit-form-row">
-							<edit-field
-								.declaration=${declaration}
-								value=${this.values[declaration.id] ?? ""}
-							></edit-field>
-							${
-								this._changed.has(declaration.id)
-									? html`<button
-											type="button"
-											class="edit-form-revert"
-											aria-label=${m.edit_form_revert_field({
-												label: localized(declaration.label),
-											})}
-											@click=${() => void this._revert(declaration.id)}
-										>
-											${icon("undo")} ${m.edit_form_revert()}
-										</button>`
-									: nothing
-							}
-						</div>
-					`,
-				)}
-				<div class="edit-form-actions">
-					<button
-						type="submit"
-						class="btn btn-primary"
-						?disabled=${nothingChanged}
-					>
-						${m.edit_form_submit()}
-					</button>
-					<button
-						type="reset"
-						class="btn btn-secondary"
-						?disabled=${nothingChanged}
-					>
-						${m.edit_form_reset()}
-					</button>
-				</div>
+				${this._renderFields()} ${this._renderActions()}
 			</form>
 		`;
 	}
@@ -156,5 +219,6 @@ declare global {
 	}
 	interface HTMLElementEventMap {
 		"edit-form-submit": CustomEvent<FormData>;
+		"edit-form-cancel": CustomEvent<undefined>;
 	}
 }

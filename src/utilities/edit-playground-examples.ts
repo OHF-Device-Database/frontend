@@ -29,6 +29,7 @@ export const EXAMPLE_VALUES: Record<string, string> = {
 	ean: "4006381333931",
 	"light.dimming": "true",
 	"local-operation": "cloud-ish",
-	brand: "Philips",
+	// Signify in the index
+	brand: "edff7924-c276-558f-b9b3-b287d677999d",
 	category: "lighting",
 };

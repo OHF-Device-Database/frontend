@@ -2,6 +2,7 @@
 import { NOINDEX } from "astro:env/server";
 import { ClientRouter } from "astro:transitions";
 
+import EarlyAccessDialog from "../components/EarlyAccessDialog.astro";
 import Footer from "../components/Footer.astro";
 import Nav from "../components/Nav.astro";
 import PlausibleAnalytics from "../components/PlausibleAnalytics.astro";
@@ -189,7 +190,8 @@ const redesign = enabled.redesign;
 			)
 		}
 		{
-			!redesign && ohf && (
+			/* signing in can end in the early access dialog, a `ui-*` component */
+			!redesign && (ohf || enabled.account) && (
 				<link
 					rel="stylesheet"
 					href={ohfCss}
@@ -221,6 +223,7 @@ const redesign = enabled.redesign;
 			</main>
 			{redesign ? <Footer /> : <LegacyFooter flush={page === "home"} />}
 		</div>
+		{enabled.account && <EarlyAccessDialog />}
 		<script is:inline>
 			(function () {
 				var bar = document.querySelector(".nav-loading-bar");

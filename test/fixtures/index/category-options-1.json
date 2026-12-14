@@ -1,0 +1,38 @@
+[
+	{
+		"kind": "entity-category",
+		"id": "networking",
+		"uri": "entity:category:networking",
+		"url": "https://index.example/api/unstable/index/entities/categories/networking",
+		"label": {
+			"en": {
+				"title": "Networking"
+			}
+		},
+		"count": 2424
+	},
+	{
+		"kind": "entity-category",
+		"id": "speaker",
+		"uri": "entity:category:speaker",
+		"url": "https://index.example/api/unstable/index/entities/categories/speaker",
+		"label": {
+			"en": {
+				"title": "Speaker"
+			}
+		},
+		"count": 1791
+	},
+	{
+		"kind": "entity-category",
+		"id": "smart-home-hub",
+		"uri": "entity:category:smart-home-hub",
+		"url": "https://index.example/api/unstable/index/entities/categories/smart-home-hub",
+		"label": {
+			"en": {
+				"title": "Smart home hub"
+			}
+		},
+		"count": 415
+	}
+]

@@ -4,12 +4,12 @@ import "./version-history.js";
 import "./device-search.js";
 import "./feature.js";
 
-// only fetched on pages that render them. the old and the new design each have
-// their own price watch, so a page never loads both
+// only fetched on pages that render them
 const lazy: Record<string, () => Promise<unknown>> = {
 	"price-watch-links": () => import("./price-watch-links.js"),
-	"legacy-price-watch-links": () =>
-		import("../legacy/islands/price-watch-links.js"),
+	"device-page-tabs": () => import("./device-page-tabs.js"),
+	// the editor itself only loads once "Edit" is pressed
+	"device-edit-entry": () => import("./device-edit-entry.js"),
 };
 
 const loadLazy = () => {

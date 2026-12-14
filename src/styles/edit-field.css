@@ -216,6 +216,120 @@ edit-field:state(user-invalid) .edit-field-options label {
 	border-color: var(--error);
 }
 
+/* picker with static options, compact: a button opening a list, with the
+   option's icon (edit-field/listbox.ts) */
+.edit-field-select {
+	position: relative;
+}
+.edit-field-select-button {
+	flex: 1;
+	align-self: stretch;
+	min-width: 0;
+	margin: 0;
+	padding: 0 var(--space-6) 0 0;
+	border: 0;
+	background: transparent;
+	color: var(--fg);
+	font: inherit;
+	font-size: var(--fs-14);
+	text-align: start;
+	cursor: pointer;
+	outline: 0;
+}
+.edit-field-listbox [role="option"] {
+	align-items: center;
+	justify-content: flex-start;
+}
+.edit-field-listbox [role="option"].is-active {
+	background: var(--surface-tint-soft);
+}
+.edit-field-listbox-title {
+	flex: 1;
+	min-width: 0;
+}
+.edit-field-listbox-check {
+	display: inline-flex;
+	flex: none;
+}
+.edit-field-select-icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	border-radius: var(--radius-3);
+	background: var(--surface-tint-mid);
+}
+.edit-field-select-chevron {
+	position: absolute;
+	right: var(--space-3);
+	display: inline-flex;
+	color: var(--fg-muted);
+	pointer-events: none;
+}
+.edit-field-select-subtitle {
+	margin: 0;
+	font-size: var(--fs-13);
+	line-height: var(--lh-snug);
+	color: var(--fg-muted);
+}
+
+/* a list of options from the server: chips, then the search to add more
+   (edit-field/chips.ts) */
+.edit-field-chips {
+	flex-wrap: wrap;
+	gap: var(--space-1);
+	height: auto;
+}
+.edit-field-chip-list {
+	display: contents;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.edit-field-chip {
+	display: inline-flex;
+	align-items: center;
+	max-width: 100%;
+}
+.edit-field-chip-label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.edit-field-chip-action {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+.edit-field-chip-action[aria-disabled="true"] {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+/* room for "Add a category" and the chevron, or a line of its own: the
+   placeholder never gets cut */
+.edit-field-chips-search {
+	flex: 1 1 calc(9rem + 32px);
+	min-width: min(100%, calc(9rem + 32px));
+}
+.edit-field-chips-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 /* picker with options from the server */
 .edit-field-popover {
 	margin-top: var(--space-1);

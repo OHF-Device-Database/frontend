@@ -1,0 +1,96 @@
+{
+	"id": "58eb2152-f75a-40c8-9ea0-f8591c97f20e",
+	"url": "https://index.example/api/unstable/index/entities/devices/58eb2152-f75a-40c8-9ea0-f8591c97f20e",
+	"kind": "entity-device",
+	"traits": {
+		"v1-name": {
+			"type": "scalar",
+			"value": "Chromecast",
+			"source": {
+				"kind": "ha-telemetry"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		},
+		"v1-local-operation": {
+			"type": "scalar",
+			"value": true,
+			"source": {
+				"kind": "inferred"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		},
+		"v1-brand": {
+			"type": "instance",
+			"value": {
+				"kind": "entity-brand",
+				"id": "a86e88a3-9092-5a4e-8c71-a5b665875066",
+				"uri": "entity:brand:a86e88a3-9092-5a4e-8c71-a5b665875066",
+				"url": "https://index.example/api/unstable/index/entities/brands/a86e88a3-9092-5a4e-8c71-a5b665875066",
+				"label": {
+					"en": {
+						"title": "Google"
+					}
+				}
+			},
+			"source": {
+				"kind": "ha-telemetry"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		},
+		"v1-categories": {
+			"type": "array",
+			"value": {
+				"kind": "instances",
+				"items": [
+					{
+						"kind": "entity-category",
+						"id": "entertainment",
+						"uri": "entity:category:entertainment",
+						"url": "https://index.example/api/unstable/index/entities/categories/entertainment",
+						"label": {
+							"en": {
+								"title": "Entertainment"
+							}
+						}
+					},
+					{
+						"kind": "entity-category",
+						"id": "speaker",
+						"uri": "entity:category:speaker",
+						"url": "https://index.example/api/unstable/index/entities/categories/speaker",
+						"label": {
+							"en": {
+								"title": "Speaker"
+							}
+						}
+					}
+				],
+				"total": 2
+			},
+			"source": {
+				"kind": "inferred"
+			},
+			"revision": "5cb6b09154fbc643c7755033c0b810fd27cd76f3"
+		}
+	},
+	"derived": {
+		"integration": {
+			"domain": "cast",
+			"name": "Google Cast"
+		},
+		"first_encountered": "2025-12-30T00:58:37.000Z",
+		"versions": {
+			"software": [],
+			"hardware": []
+		},
+		"entities": [
+			{
+				"domain": "media_player"
+			},
+			{
+				"domain": "media_player",
+				"original_device_class": "speaker"
+			}
+		]
+	}
+}
