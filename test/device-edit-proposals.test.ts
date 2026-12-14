@@ -84,6 +84,13 @@ describe("POST /api/devices/[id]/proposals", () => {
 		).toBe(401);
 	});
 
+	test("rejects forms over 64 KiB even without a content-length header", async (t) => {
+		const response = await post(HUE_BRIDGE_PRO, [
+			["source.v1-name", "é".repeat(32 * 1024)],
+		]);
+		t.expect(response.status).toBe(413);
+	});
+
 	test("needs the scope to open pull requests", async (t) => {
 		const token = JSON.stringify({
 			token: "gho_abc",

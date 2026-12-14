@@ -37,6 +37,7 @@ export const prerender = false;
  * - `source.<field>`: plain text source, optional
  * answers `201` with `IoProposalsResponse`, `400` with `{ field }` for the
  * first invalid field, `401` without a session or when GitHub rejects it,
+ * `413` when the form exceeds 64 KiB,
  * `503` when there's no data repository to propose to (never faked in a build),
  * `403` when github doesn't allow the site's github app what it needs,
  * `502` when the index can't be reached or a pull request couldn't be opened
@@ -52,7 +53,32 @@ const json = (status: number, body: unknown) =>
 		},
 	});
 
+const MAX_BODY_BYTES = 64 * 1024;
 const MAX_SOURCE_LENGTH = 500;
+
+const readForm = async (request: Request): Promise<FormData | Response> => {
+	if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) {
+		return json(413, {});
+	}
+	// Count actual bytes too, since a streamed request may have no length header.
+	let size = 0;
+	const body = request.body?.pipeThrough(
+		new TransformStream<Uint8Array, Uint8Array>({
+			transform(chunk, controller) {
+				size += chunk.byteLength;
+				if (size > MAX_BODY_BYTES) {
+					throw new RangeError("Proposal body too large");
+				}
+				controller.enqueue(chunk);
+			},
+		}),
+	);
+	try {
+		return await new Response(body, { headers: request.headers }).formData();
+	} catch {
+		return json(size > MAX_BODY_BYTES ? 413 : 400, {});
+	}
+};
 
 const text = (value: FormDataEntryValue | null): string =>
 	typeof value === "string" ? value : "";
@@ -144,11 +170,9 @@ export const POST: APIRoute = async ({ params, request, cookies }) => {
 		return json(401, {});
 	}
 
-	let form: FormData;
-	try {
-		form = await request.formData();
-	} catch {
-		return json(400, {});
+	const form = await readForm(request);
+	if (form instanceof Response) {
+		return form;
 	}
 
 	// the proposals change the device's traits in the data repository, so it
