@@ -201,11 +201,12 @@ describe("getDeviceEditFields", () => {
 		});
 	});
 
-	test("gives up on the index when asked to", async (t) => {
+	test("distinguishes an aborted lookup from a missing device", async (t) => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		t.expect(
 			await getIndexDeviceOrNothing(HUE_BRIDGE_PRO, AbortSignal.abort()),
-		).toBeUndefined();
+		).toBeNull();
+		t.expect(await getIndexDeviceOrNothing("unknown")).toBeUndefined();
 		vi.restoreAllMocks();
 	});
 

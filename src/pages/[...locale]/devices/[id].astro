@@ -54,14 +54,7 @@ const { id } = Astro.params;
 const INDEX_TIMEOUT_MS = 1500;
 const result = typeof id !== "undefined" ? await getDevice(id) : undefined;
 
-if (typeof result !== "undefined") {
-	Astro.cache.set({ ...cachePolicy(result.caching) });
-} else {
-	Astro.cache.set({ maxAge: 60 });
-	Astro.response.status = 404;
-}
-
-const [{ total }, { dimensions }, indexed] = await Promise.all([
+const [{ total }, { dimensions }, lookup] = await Promise.all([
 	getDeviceCount(),
 	getDimensions(),
 	// local operation and the edit fields come from the index. without it the
@@ -71,6 +64,19 @@ const [{ total }, { dimensions }, indexed] = await Promise.all([
 		? getIndexDeviceOrNothing(id, AbortSignal.timeout(INDEX_TIMEOUT_MS))
 		: Promise.resolve(undefined),
 ]);
+const indexed = lookup ?? undefined;
+
+if (typeof result === "undefined") {
+	Astro.cache.set({ maxAge: 60 });
+	Astro.response.status = 404;
+} else {
+	const policy = cachePolicy(result.caching);
+	// Let the proxy retry a failed lookup soon, without extending shorter TTLs.
+	Astro.cache.set(
+		lookup === null ? { maxAge: Math.min(policy.maxAge ?? 0, 60) } : policy,
+	);
+}
+
 const resolveCategory = topLevelCategoryResolver(dimensions.categories);
 
 const listingRow = (item: IoDevicePoly) => {

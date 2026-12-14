@@ -100,19 +100,16 @@ export const deviceCategories = (
 		(item) => linked(item) ?? [],
 	);
 
-/**
- * the device in the index, `undefined` when it isn't there or can't be
- * reached. `signal` gives up early, e.g. a page that can do without it
- */
+/** `undefined` for a missing device, `null` for a failed lookup. */
 export const getIndexDeviceOrNothing = (
 	deviceId: string,
 	signal?: AbortSignal,
-): Promise<IndexEntityDevice | undefined> =>
+): Promise<IndexEntityDevice | undefined | null> =>
 	getIndexDevice(deviceId, signal).then(
 		(device) => device?.body,
 		(error: unknown) => {
 			console.error(error);
-			return undefined;
+			return null;
 		},
 	);
 
