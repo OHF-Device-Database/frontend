@@ -30,7 +30,7 @@
 	"account_sign_in_title": "Thanks for your interest!",
 	"account_sign_in_body": "Sign-in and contributions aren't open just yet. We're testing them with a small group before opening them to everyone in 2027. Seats are limited for now, and we'll add more people as we go. {#signUpLink}Sign up as a tester{/signUpLink} and we'll let you know when a seat is free.",
 	"account_sign_in_continue_with": "Already a tester? Continue with",
-	"account_sign_in_github_scope": "GitHub will ask to access your public repositories. This is a technical requirement of the test setup, and we leave your own repositories untouched.",
+	"account_sign_in_github_scope": "GitHub will ask for access to your public repositories and organization membership. We only use it to check that you're a tester and to open pull requests for your edits.",
 	"account_menu_label": "Account of {login}",
 	"account_title": "Account",
 	"account_signed_out": "You are not signed in.",
