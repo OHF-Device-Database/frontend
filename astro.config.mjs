@@ -55,6 +55,11 @@ export default defineConfig({
 		// would redirect every `/about` link to `/about/`.
 		format: "file",
 	},
+	security: {
+		// request url provided as context otherwise does not take `X-Forwarded-Host` into account
+		// necessary to build oauth redirect URLs
+		allowedDomains: [{ protocol: "https" }],
+	},
 	env: {
 		schema: {
 			// access: "secret" keeps the value out of the build output; it is read
