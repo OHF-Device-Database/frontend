@@ -103,6 +103,12 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Identify Docker runner CPU
+        if: always() && github.head_ref == 'debug/arm64-docker-build'
+        run: |
+          LC_ALL=C lscpu | grep '^Model name:'
+          echo "la57: $(grep -qw la57 /proc/cpuinfo && echo yes || echo no)"
+
       # Attestation requires the image to have been pushed, so releases only.
       # Same action + pin as device-database; actions/attest v4 emits build
       # provenance by default when no predicate is given.

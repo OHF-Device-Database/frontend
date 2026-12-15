@@ -18,21 +18,37 @@ jobs:
       matrix:
         runner: [1, 2, 3]
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
-      - uses: docker/setup-qemu-action@06116385d9baf250c9f4dcb4858b16962ea869c3
-      - uses: docker/setup-buildx-action@d7f5e7f509e45cec5c76c4d5afdd7de93d0b3df5
-      - name: Compare production installs on this runner
+      - name: Check for different hardware
+        id: hardware
         shell: bash
         run: |
-          uname -a
-          lscpu
-          docker version
-          docker buildx inspect --bootstrap
+          model=$(LC_ALL=C lscpu | sed -n 's/^Model name: *//p')
+          la57=no
+          if grep -qw la57 /proc/cpuinfo; then la57=yes; fi
+          echo "CPU: $model, la57: $la57" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [[ $model == 'AMD EPYC 9V74 80-Core Processor' && $la57 == no ]]; then
+            echo 'Skipping previously tested hardware.' | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'compare=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        if: steps.hardware.outputs.compare == 'true'
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@06116385d9baf250c9f4dcb4858b16962ea869c3
+        if: steps.hardware.outputs.compare == 'true'
+      - uses: docker/setup-buildx-action@d7f5e7f509e45cec5c76c4d5afdd7de93d0b3df5
+        if: steps.hardware.outputs.compare == 'true'
+      - name: Compare production installs on this runner
+        if: steps.hardware.outputs.compare == 'true'
+        shell: bash
+        run: |
+          docker version --format 'Docker server: {{.Server.Version}}'
+          docker buildx inspect --bootstrap | grep 'BuildKit version:' || true
 
           report="$RUNNER_TEMP/results.md"
           {
-            echo "Runner: $ImageOS $ImageVersion, $(uname -r), $(lscpu | sed -n 's/^Model name: *//p')"
-            echo "Five-level paging support (la57): $(grep -qw la57 /proc/cpuinfo && echo yes || echo no)"
+            echo "Runner: $ImageOS $ImageVersion, $(uname -r)"
             echo
             echo '| Case | Node image | QEMU CPU | Exit | SIGILL | Seconds |'
             echo '| --- | --- | --- | --- | --- | --- |'
