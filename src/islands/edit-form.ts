@@ -4,6 +4,7 @@ import { repeat } from "lit/directives/repeat.js";
 import type { PropertyValues } from "lit";
 
 import { m } from "../paraglide/messages.js";
+import { getLocale } from "../paraglide/runtime.js";
 import { defineElementOnce } from "../utilities/define-element.js";
 import { localized } from "../utilities/localized.js";
 import { icon } from "../utilities/presentation/icon.js";
@@ -176,7 +177,7 @@ export class EditForm extends LitElement {
 					${m.device_edit_cancel()}
 				</button>
 				<p class="edit-form-count" role="status">
-					${m.device_edit_changes({ count: this._changed.size })}
+					${m.device_edit_changes({ count: this._changed.size.toLocaleString(getLocale()) })}
 				</p>
 			</div>`;
 		}

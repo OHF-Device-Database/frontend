@@ -6,6 +6,7 @@ import {
 	searchBrandOptions,
 } from "../../io/declaration";
 import { m } from "../../paraglide/messages.js";
+import { getLocale } from "../../paraglide/runtime.js";
 import { localized } from "../../utilities/localized.js";
 import * as presentation from "../../utilities/presentation";
 import { icon } from "../../utilities/presentation/icon.js";
@@ -81,7 +82,9 @@ const resourceSource = (
 	const toOption = ({ id, name, count }: IoResourceOption) => ({
 		value: id,
 		label: name,
-		detail: m.edit_field_option_devices({ count }),
+		detail: m.edit_field_option_devices({
+			count: count.toLocaleString(getLocale()),
+		}),
 	});
 
 	source =
