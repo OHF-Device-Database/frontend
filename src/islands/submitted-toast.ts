@@ -1,6 +1,7 @@
 import { html, nothing } from "lit";
 
 import { m } from "../paraglide/messages.js";
+import { getLocale } from "../paraglide/runtime.js";
 import { icon } from "../utilities/presentation/icon.js";
 
 /** a pull request that was opened, named by the field it changes */
@@ -30,7 +31,7 @@ export const submittedToastText = ({
 }: SubmittedToast): { title: string; details: string[] } => {
 	if (failed.length === 0) {
 		return {
-			title: m.device_edit_submitted_title({ count: opened.length }),
+			title: m.device_edit_submitted_title(),
 			details: [],
 		};
 	}
@@ -130,7 +131,7 @@ export const renderSubmittedToast = (view: SubmittedToastView) => {
 								aria-controls=${listId}
 								@click=${view.onToggle}
 							>
-								${m.device_edit_submitted_view_all({ count: opened.length })}
+								${m.device_edit_submitted_view_all({ count: opened.length.toLocaleString(getLocale()) })}
 								${icon("chevronDown", 14)}
 							</button>`
 						: nothing

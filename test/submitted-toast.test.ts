@@ -31,16 +31,10 @@ const toast = (
 	);
 
 describe("submittedToastText", () => {
-	test("counts what was submitted", (t) => {
+	test("confirms a successful submission", (t) => {
 		t.expect(
 			submittedToastText({ opened: [pr("Name", 1)], failed: [] }),
-		).toEqual({ title: "Change submitted for review", details: [] });
-		t.expect(
-			submittedToastText({
-				opened: [pr("Name", 1), pr("Brand", 2), pr("Categories", 3)],
-				failed: [],
-			}).title,
-		).toBe("3 changes submitted for review");
+		).toEqual({ title: "Submitted for review", details: [] });
 	});
 
 	test("says what was and wasn't submitted after a partial failure", (t) => {
@@ -84,7 +78,7 @@ describe("renderSubmittedToast", () => {
 			pr("Local operation", 4),
 		];
 		const closed = toast({ opened, failed: [] });
-		t.expect(closed).toContain("View 4 pull requests");
+		t.expect(closed).toContain("View pull requests (4)");
 		t.expect(closed).toContain('aria-expanded="false"');
 		t.expect(closed).toContain('aria-controls="toast-links"');
 		t.expect(closed).toMatch(/id="toast-links" class="dp-toast-list"\s+hidden/);
@@ -105,8 +99,8 @@ describe("renderSubmittedToast", () => {
 		const state = { opened: [pr("Name", 1)], failed: [] };
 		const quiet = toast(state, { announce: false });
 		t.expect(quiet).toContain('role="status"');
-		t.expect(quiet).not.toContain("Change submitted for review");
-		t.expect(toast(state)).toContain("Change submitted for review");
+		t.expect(quiet).not.toContain("Submitted for review");
+		t.expect(toast(state)).toContain("Submitted for review");
 	});
 
 	test("warns after a partial failure, with what was opened", (t) => {
