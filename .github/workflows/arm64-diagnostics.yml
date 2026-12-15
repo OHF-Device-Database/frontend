@@ -1,0 +1,68 @@
+name: ARM64 Docker diagnostics
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    if: github.head_ref == 'debug/arm64-docker-build'
+    name: ARM64 comparison ${{ matrix.runner }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      - uses: docker/setup-qemu-action@06116385d9baf250c9f4dcb4858b16962ea869c3
+      - uses: docker/setup-buildx-action@d7f5e7f509e45cec5c76c4d5afdd7de93d0b3df5
+      - name: Compare production installs on this runner
+        shell: bash
+        run: |
+          uname -a
+          lscpu
+          docker version
+          docker buildx inspect --bootstrap
+
+          report="$RUNNER_TEMP/results.md"
+          {
+            echo "Runner: $ImageOS $ImageVersion, $(uname -r), $(lscpu | sed -n 's/^Model name: *//p')"
+            echo "Five-level paging support (la57): $(grep -qw la57 /proc/cpuinfo && echo yes || echo no)"
+            echo
+            echo '| Case | Node image | QEMU CPU | Exit | SIGILL | Seconds |'
+            echo '| --- | --- | --- | --- | --- | --- |'
+          } > "$report"
+
+          failed=0
+          compare() {
+            local label=$1 image=$2 cpu=${3:-default} start=$SECONDS status=0 signal=no
+            local file="$RUNNER_TEMP/$label.Dockerfile" log="$RUNNER_TEMP/$label.log"
+            sed "s|^FROM node:24-alpine AS deps$|FROM node:$image AS deps|" Dockerfile > "$file"
+            if [[ $cpu != default ]]; then
+              sed -i "/^FROM .* AS deps$/a ENV QEMU_CPU=$cpu" "$file"
+            fi
+            echo "::group::$label: $image ($cpu)"
+            grep -A5 ' AS deps$' "$file"
+            timeout --kill-after=10s 180s docker buildx build --platform linux/arm64 \
+              --target deps --no-cache --progress plain -f "$file" . 2>&1 | tee "$log" || status=$?
+            echo '::endgroup::'
+            if grep -Eq 'Illegal instruction|uncaught target signal 4' "$log"; then
+              signal=yes
+            fi
+            if [[ $status != 0 || $signal == yes ]]; then
+              failed=1
+            fi
+            echo "| $label | $image | $cpu | $status | $signal | $((SECONDS-start)) |" >> "$report"
+          }
+
+          compare A 24.24.0-alpine3.25
+          compare B 24.24.0-alpine3.24
+          compare C 24.23.0-alpine3.24
+          compare D 24.24.0-alpine3.25 max,pauth=off
+          tee -a "$GITHUB_STEP_SUMMARY" < "$report"
+          exit "$failed"
