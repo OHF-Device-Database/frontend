@@ -25,6 +25,8 @@ RUN pnpm build
 # Production dependencies the server imports at runtime. Runs on the target
 # platform so packages with native binaries get the right ones.
 FROM node:24-alpine AS deps
+# Avoid Node crashes under ARM64 emulation on some GitHub runners.
+ENV QEMU_CPU=max,pauth=off
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
