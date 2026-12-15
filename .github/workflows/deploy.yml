@@ -89,7 +89,7 @@ jobs:
 
       - name: Build & push
         id: build
-        timeout-minutes: ${{ github.head_ref == 'debug/arm64-docker-build' && 15 || 360 }}
+        timeout-minutes: 15
         uses: docker/build-push-action@f9f3042f7e2789586610d6e8b85c8f03e5195baf # v7.2.0
         with:
           context: .
@@ -102,12 +102,6 @@ jobs:
           # (NOINDEX=false for a production deploy — it defaults to true).
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-      - name: Identify Docker runner CPU
-        if: always() && github.head_ref == 'debug/arm64-docker-build'
-        run: |
-          LC_ALL=C lscpu | grep '^Model name:'
-          echo "la57: $(grep -qw la57 /proc/cpuinfo && echo yes || echo no)"
 
       # Attestation requires the image to have been pushed, so releases only.
       # Same action + pin as device-database; actions/attest v4 emits build
