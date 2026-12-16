@@ -343,7 +343,7 @@
 	text-align: center;
 }
 /* only for a visitor who can sign in and has not */
-html[data-feature-account="on"]:not([data-github-session]) .appnav-new-here {
+html:not([data-github-session]) .appnav-new-here {
 	display: block;
 }
 .appnav-new-here button {

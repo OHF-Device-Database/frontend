@@ -35,7 +35,6 @@ import { topLevelCategoryResolver } from "../../../types/category";
 import { deviceMonoMap, devicePolyMap } from "../../../types/device";
 import { Unknown } from "../../../types/unknown";
 import { cachePolicy } from "../../../utilities/cache";
-import { feature } from "../../../utilities/feature";
 import { deviceLocalState } from "../../../utilities/local-operation";
 import * as presentation from "../../../utilities/presentation";
 import {
@@ -175,15 +174,13 @@ const view =
 			})()
 		: null;
 
-// edit mode needs an account, so it's only offered with sign-in enabled,
-// only where proposals can be opened (without a data repository a
-// contributor would lose their changes at submit) and only for devices in
-// the index, whose traits the proposals change
+// edit mode is only offered where proposals can be opened (without a data
+// repository a contributor would lose their changes at submit) and only for
+// devices in the index, whose traits the proposals change
 const editFields =
 	view !== null &&
 	typeof id !== "undefined" &&
 	typeof indexed !== "undefined" &&
-	feature("account") &&
 	proposalMode() !== "unavailable"
 		? getDeviceEditFields(indexed)
 		: undefined;
@@ -195,7 +192,6 @@ const editFields =
 			page="detail"
 			back="/browse"
 			title={`${view.device.manufacturer} ${view.derived.name}`}
-			ohf
 		>
 			<div class="device-page">
 				<section class="dp-hero" aria-labelledby="dp-title" data-device-hero>

@@ -1,12 +1,6 @@
 .account {
-	display: none;
+	display: flex;
 	align-items: center;
-}
-html[data-feature-account="on"] .account {
-	display: flex;
-}
-html[data-github-session=""] .account {
-	display: flex;
 }
 /* looks come from `ui-button`. this only names it as the popover's anchor */
 .account-trigger {
@@ -124,9 +118,6 @@ html[data-github-session] .account-avatar {
 	}
 }
 
-html:not([data-feature-account="on"]) .account-page {
-	display: none;
-}
 .account-page {
 	padding-top: var(--space-10);
 	padding-bottom: var(--space-10);

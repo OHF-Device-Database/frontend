@@ -53,7 +53,7 @@ The pages are **server-rendered**: the device API, query parameters and the feat
 
 ### Edit mode
 
-The device page's **Edit** button (behind the `account` flag, for signed-in users) swaps the page's summary for an in-page editor of the v1 traits: name, brand, categories and local operation. Photos, open proposals and keeping proposals after a reload are out of scope for now.
+The device page's **Edit** button (for signed-in users) swaps the page's summary for an in-page editor of the v1 traits: name, brand, categories and local operation. Photos, open proposals and keeping proposals after a reload are out of scope for now.
 
 - **Fields** come from the index API (`src/io/index-api.ts`): the trait definitions (`v1-name`, `v1-brand`, `v1-categories`, `v1-local-operation`) give the field types, labels and placeholders, the device's traits the current values (`src/io/proposal.ts`). What a picker picks from is read off its options: references of kind `entity-brand` or `entity-category` make it a brand or category picker (`traitResource`).
 - **Local operation** (`v1-local-operation`) is a toggle: `true` works over the local network, `false` needs the manufacturer's cloud. The edit mode shows it as a compact select with the two states, and the page's local connection badge and card read it too (`src/utilities/local-operation.ts`). A device without a value shows as unknown; one the index doesn't know, or an index that doesn't answer within 1.5 s, falls back to the reported connectivity. The words, icons and colours of the two states are the site's own (`declarationToggle` in `src/utilities/presentation`, `src/styles/device-edit.css`).
@@ -63,7 +63,7 @@ The device page's **Edit** button (behind the `account` flag, for signed-in user
 - **Languages**: the index sends every translation of a trait's label, description, placeholder and options. The page shows the one for its locale, else for the locale's bare language, else English: `pt-BR`, then `pt`, then `en`. The data names languages by canonical BCP 47 tag (`translations/en.json`), like the site's locales; `src/io/language.ts` is the one place that knows.
 - **`/edit-playground`** shows every field type with the example declarations in `src/io/mock/declarations.json`, not the device traits.
 
-To open edit mode locally without signing in, set the cookies `github-user=<anything>` and `device-database.features=account` on `localhost:4321`, open a device page and press **Edit**.
+To open edit mode locally without signing in, set the cookie `github-user=<anything>` on `localhost:4321`, open a device page and press **Edit**.
 
 ### GitHub sign-in
 

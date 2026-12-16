@@ -14,7 +14,6 @@ import {
 	GitHubSession,
 } from "../../../../io/vendor/github/session";
 import { displayValue } from "../../../../utilities/display-value";
-import { feature } from "../../../../utilities/feature";
 import { fieldValue } from "../../../../utilities/field-value";
 import { parseList } from "../../../../utilities/list-value";
 import { validateField } from "../../../../validation";
@@ -146,9 +145,6 @@ const changesOf = async (
 };
 
 export const POST: APIRoute = async ({ params, request, cookies }) => {
-	if (!feature("account")) {
-		return json(404, {});
-	}
 	if (proposalMode() === "unavailable") {
 		return json(503, {});
 	}

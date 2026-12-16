@@ -70,15 +70,10 @@ describe("layout", () => {
 		},
 	);
 
-	test("adds the ohf styles to the old design for new design pages", async (t) => {
-		t.expect(await render(Layout, undefined, { ohf: true })).toContain(
-			"app-styles-ohf",
-		);
-		t.expect(await render(Layout)).not.toContain("app-styles-ohf");
+	test("adds the ohf styles to the old design only", async (t) => {
+		t.expect(await render(Layout)).toContain("app-styles-ohf");
 		// already part of the redesign's stylesheet
-		t.expect(await render(Layout, "redesign", { ohf: true })).not.toContain(
-			"app-styles-ohf",
-		);
+		t.expect(await render(Layout, "redesign")).not.toContain("app-styles-ohf");
 	});
 });
 
