@@ -6,10 +6,6 @@ export type FeatureDefinition = {
 };
 
 export const FEATURES = {
-	account: {
-		label: "Account",
-		description: "Sign in with GitHub and the account page",
-	},
 	redesign: {
 		label: "Redesign",
 		description:

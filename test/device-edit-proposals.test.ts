@@ -4,19 +4,12 @@ import type { APIContext } from "astro";
 import { POST } from "../src/pages/api/devices/[id]/proposals";
 import { indexFetch, requested } from "./fixtures/index/fetch";
 
-const state = vi.hoisted(() => ({ account: true }));
-
 // in the recorded index, see test/fixtures/index
 const HUE_BRIDGE_PRO = "58218caf-73c2-4f61-bce3-2bdfc329bbe8";
 const SIGNIFY = "edff7924-c276-558f-b9b3-b287d677999d";
 const ESPRESSIF = "e6b781b4-8a78-55b2-a301-02fa6b336d1c";
 // categories entertainment, then speaker
 const CHROMECAST = "58eb2152-f75a-40c8-9ea0-f8591c97f20e";
-
-vi.mock("../src/utilities/feature", async (original) => ({
-	...(await original<typeof import("../src/utilities/feature")>()),
-	feature: (name: string) => (name === "account" ? state.account : false),
-}));
 
 vi.mock("astro:env/server", () => ({
 	API_AUTHORITY: "https://index.example",
@@ -54,20 +47,12 @@ const post = (
 
 describe("POST /api/devices/[id]/proposals", () => {
 	beforeEach(() => {
-		state.account = true;
 		vi.spyOn(console, "warn").mockImplementation(() => {});
 		vi.stubGlobal("fetch", indexFetch());
 	});
 	afterEach(() => {
 		vi.restoreAllMocks();
 		vi.unstubAllGlobals();
-	});
-
-	test("is missing without the account feature", async (t) => {
-		state.account = false;
-		t.expect(
-			(await post(HUE_BRIDGE_PRO, [["v1-name", "New name"]])).status,
-		).toBe(404);
 	});
 
 	test("answers 503 in a build without a data repository, nothing is faked", async (t) => {

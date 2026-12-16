@@ -20,15 +20,9 @@ interface Props {
 	title?: string;
 	page?: "home" | "browse" | "detail" | "page";
 	back?: string;
-	/**
-	 * the page is in the new design whatever the `redesign` flag says, like
-	 * /debug and the edit mode. the old shell then also loads the ohf tokens and
-	 * `ui-*` components
-	 */
-	ohf?: boolean;
 }
 
-const { title, page = "page", back, ohf = false } = Astro.props;
+const { title, page = "page", back } = Astro.props;
 
 const enabled = features();
 const featureAttributes = featureDataset(enabled);
@@ -190,8 +184,10 @@ const redesign = enabled.redesign;
 			)
 		}
 		{
-			/* signing in can end in the early access dialog, a `ui-*` component */
-			!redesign && (ohf || enabled.account) && (
+			/* the early access dialog after sign-in, /debug and the edit mode are in
+			the new design whatever the `redesign` flag says, they need the ohf tokens
+			and `ui-*` components */
+			!redesign && (
 				<link
 					rel="stylesheet"
 					href={ohfCss}
@@ -223,7 +219,7 @@ const redesign = enabled.redesign;
 			</main>
 			{redesign ? <Footer /> : <LegacyFooter flush={page === "home"} />}
 		</div>
-		{enabled.account && <EarlyAccessDialog />}
+		<EarlyAccessDialog />
 		<script is:inline>
 			(function () {
 				var bar = document.querySelector(".nav-loading-bar");
