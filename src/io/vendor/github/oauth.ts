@@ -45,8 +45,8 @@ export const earlyAccessTeam = (): { org: string; slug: string } | undefined =>
 	import.meta.env.DEV
 		? undefined
 		: {
-				org: "OHF-Device-Database",
-				slug: "testing-contributions-early-access",
+				org: "OHF-Device-Database-Community",
+				slug: "early-access",
 			};
 
 /** required for server-side requests, as github rejects requests without proided user-agent */
