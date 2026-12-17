@@ -248,7 +248,7 @@ describe("early access to a team", () => {
 
 		t.expect(response.status).toBe(302);
 		t.expect(fetch).toHaveBeenLastCalledWith(
-			"https://api.github.com/orgs/OHF-Device-Database/teams/testing-contributions-early-access/memberships/octocat",
+			"https://api.github.com/orgs/OHF-Device-Database-Community/teams/early-access/memberships/octocat",
 			t.expect.anything(),
 		);
 	});
