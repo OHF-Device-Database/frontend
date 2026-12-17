@@ -11,6 +11,11 @@ export const FEATURES = {
 		description:
 			"The new visual design: shell, header, footer, pages, sign-in and account",
 	},
+	// temporary, while the landing page's opening spin is tuned
+	motion: {
+		label: "Landing page motion",
+		description: "Sliders for the opening spin of the landing page",
+	},
 } as const satisfies Record<string, FeatureDefinition>;
 
 export type FeatureName = keyof typeof FEATURES;
