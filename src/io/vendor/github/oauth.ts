@@ -31,23 +31,19 @@ export const GITHUB_OAUTH_COOKIE_PATH = GITHUB_ROUTE_BASE;
 /** `public_repo` is enough to fork, write contents and open pull requests on public repositories */
 export const GITHUB_OAUTH_SCOPE = "public_repo";
 
-/** the form people outside the early access team sign up with */
+/** the form people without early access sign up with */
 export const EARLY_ACCESS_SIGN_UP = "https://forms.gle/XzUPYqWt7n1v7r4A8";
 
-/** lets an oauth app's token read team membership, for {@link GitHubOAuth.isTeamMember} */
-const GITHUB_OAUTH_SCOPE_TEAMS = "read:org";
-
 /**
- * early access: only members of this team can sign in, to go once
- * contributing opens up. `undefined` under `astro dev`, where anyone can
+ * early access: only people with the triage role or higher on this public repository can sign in,
+ * to go once contributing opens up. `undefined` under `astro dev`, where anyone can.
+ * testers are outside collaborators there, so they need no seat in the organization
  */
-export const earlyAccessTeam = (): { org: string; slug: string } | undefined =>
+export const earlyAccessRepository = ():
+	{ owner: string; name: string } | undefined =>
 	import.meta.env.DEV
 		? undefined
-		: {
-				org: "OHF-Device-Database",
-				slug: "testing-contributions-early-access",
-			};
+		: { owner: "OHF-Device-Database", name: "early-access" };
 
 /** required for server-side requests, as github rejects requests without proided user-agent */
 const USER_AGENT = "device-database-frontend";
@@ -121,7 +117,10 @@ const revokeGrant = async (params: AppRevocation): Promise<void> => {
 };
 
 const GitHubUser = z.object({ login: z.string().min(1) });
-const GitHubTeamMembership = z.object({ state: z.string() });
+/** github adds `permissions` for the signed-in user, the other roles are there as well */
+const GitHubRepositoryAccess = z.object({
+	permissions: z.object({ triage: z.boolean() }).optional(),
+});
 
 export class GitHubOAuth {
 	static readonly authorize = {
@@ -129,14 +128,10 @@ export class GitHubOAuth {
 			clientId: string;
 			redirectUri: string;
 			state: string;
-			/** asks for what the early access check needs on top */
-			teams?: boolean;
 		}): string =>
 			authorizeUrl({
 				endpoint: AUTHORIZE_ENDPOINT,
-				scope: params.teams
-					? `${GITHUB_OAUTH_SCOPE} ${GITHUB_OAUTH_SCOPE_TEAMS}`
-					: GITHUB_OAUTH_SCOPE,
+				scope: GITHUB_OAUTH_SCOPE,
 				clientId: params.clientId,
 				redirectUri: params.redirectUri,
 				state: params.state,
@@ -267,19 +262,18 @@ export class GitHubOAuth {
 	}
 
 	/**
-	 * whether `login` is an active member of `team`, asked as the user. a github app needs the organization permission Members (read)
-	 * and an oauth app's token the `read:org` scope, without them github
-	 * answers `403` and this throws
+	 * whether the token's user has the triage role or higher on `repository`, asked as the user.
+	 * the repository is public, so this needs no scope beyond sign-in's own. a collaborator
+	 * invitation that wasn't accepted yet doesn't count, github grants the role on acceptance
 	 *
-	 * https://docs.github.com/en/rest/teams/members#get-team-membership-for-a-user
+	 * https://docs.github.com/en/rest/repos/repos#get-a-repository
 	 */
-	static async isTeamMember(
+	static async hasEarlyAccess(
 		accessToken: string,
-		team: { org: string; slug: string },
-		login: string,
+		repository: { owner: string; name: string },
 	): Promise<boolean> {
 		const response = await fetch(
-			`${API_ENDPOINT}/orgs/${team.org}/teams/${team.slug}/memberships/${encodeURIComponent(login)}`,
+			`${API_ENDPOINT}/repos/${repository.owner}/${repository.name}`,
 			{
 				headers: {
 					accept: "application/vnd.github+json",
@@ -291,19 +285,18 @@ export class GitHubOAuth {
 			},
 		);
 
-		// not a member, or the team isn't visible to them
+		// gone or made private: nobody gets in until it is back
 		if (response.status === 404) {
 			return false;
 		}
 		if (!response.ok) {
 			throw new OAuthError(
-				"team_lookup_failed",
+				"early_access_lookup_failed",
 				`github answered <${response.status}>`,
 			);
 		}
 
-		// an invitation that wasn't accepted yet is `pending`
-		const parsed = GitHubTeamMembership.safeParse(await response.json());
-		return parsed.success && parsed.data.state === "active";
+		const parsed = GitHubRepositoryAccess.safeParse(await response.json());
+		return parsed.success && parsed.data.permissions?.triage === true;
 	}
 }

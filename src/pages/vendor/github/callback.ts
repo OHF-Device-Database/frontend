@@ -11,7 +11,7 @@ import {
 	returnToRedirect,
 } from "../../../io/oauth";
 import {
-	earlyAccessTeam,
+	earlyAccessRepository,
 	GITHUB_COOKIE_OAUTH_HELLO,
 	GITHUB_OAUTH_COOKIE_PATH,
 	GitHubOAuth,
@@ -197,12 +197,12 @@ export const GET: APIRoute = async ({ cookies, url }) => {
 
 		const login = await GitHubOAuth.fetchLogin(token.accessToken);
 
-		// early access: anyone outside the team goes back without a session, to
-		// the dialog the page opens for this cookie (EarlyAccessDialog)
-		const team = earlyAccessTeam();
+		// early access: anyone without triage on the early access repository goes
+		// back without a session, to the dialog the page opens for this cookie (EarlyAccessDialog)
+		const repository = earlyAccessRepository();
 		if (
-			typeof team !== "undefined" &&
-			!(await GitHubOAuth.isTeamMember(token.accessToken, team, login))
+			typeof repository !== "undefined" &&
+			!(await GitHubOAuth.hasEarlyAccess(token.accessToken, repository))
 		) {
 			cookies.set(
 				GITHUB_COOKIE_EARLY_ACCESS,

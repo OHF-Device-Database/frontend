@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, test, vi } from "vitest";
 import type { APIContext } from "astro";
 
 import { DELETE as revokeAuthorization } from "../src/pages/vendor/github/authorization";
+import { GET as authorize } from "../src/pages/vendor/github/authorize";
 import { GET as callback } from "../src/pages/vendor/github/callback";
 import { POST as refresh } from "../src/pages/vendor/github/refresh";
 import { POST as signOut } from "../src/pages/vendor/github/sign-out";
@@ -218,14 +219,24 @@ describe("declining on github", () => {
 	});
 });
 
-describe("early access to a team", () => {
-	const signIn = () =>
-		callback(
-			context(
-				{ "github-oauth-hello": { state: STATE, returnTo: "/browse" } },
-				`https://example.com/vendor/github/callback?code=c&state=${STATE}`,
-			),
+describe("early access through a repository", () => {
+	const signingIn = () =>
+		context(
+			{ "github-oauth-hello": { state: STATE, returnTo: "/browse" } },
+			`https://example.com/vendor/github/callback?code=c&state=${STATE}`,
 		);
+
+	const repositoryAccess = (roles: { triage: boolean }) => () =>
+		Response.json({
+			full_name: "OHF-Device-Database/early-access",
+			permissions: {
+				admin: false,
+				maintain: false,
+				push: false,
+				pull: true,
+				...roles,
+			},
+		});
 
 	// the check is off under `astro dev`, and vitest counts as that
 	beforeEach(() => {
@@ -237,37 +248,72 @@ describe("early access to a team", () => {
 		vi.unstubAllGlobals();
 	});
 
-	test("signs a member in", async (t) => {
+	test("sign-in asks for no more than public_repo", async (t) => {
+		const response = await authorize(
+			context(
+				{},
+				"https://example.com/vendor/github/authorize?return-to=/browse",
+			),
+		);
+
+		const location = new URL(response.headers.get("location") ?? "");
+		t.expect(location.searchParams.get("scope")).toBe("public_repo");
+	});
+
+	test("signs in someone with triage on the repository", async (t) => {
 		githubAnswers(
 			tokenResponse,
 			() => Response.json({ login: "octocat" }),
-			() => Response.json({ state: "active", role: "member" }),
+			repositoryAccess({ triage: true }),
 		);
+		const ctx = signingIn();
 
-		const response = await signIn();
+		const response = await callback(ctx);
 
 		t.expect(response.status).toBe(302);
+		t.expect(ctx.cookies.get("github-token")).toBeDefined();
 		t.expect(fetch).toHaveBeenLastCalledWith(
-			"https://api.github.com/orgs/OHF-Device-Database/teams/testing-contributions-early-access/memberships/octocat",
+			"https://api.github.com/repos/OHF-Device-Database/early-access",
 			t.expect.anything(),
 		);
 	});
 
-	test("sends anyone else back without a session, for the dialog", async (t) => {
+	test.for([
+		["with read access only", repositoryAccess({ triage: false })],
+		[
+			"while the repository is missing",
+			() => new Response(null, { status: 404 }),
+		],
+	] as const)(
+		"sends anyone %s back without a session, for the dialog",
+		async ([, answer], t) => {
+			githubAnswers(
+				tokenResponse,
+				() => Response.json({ login: "octocat" }),
+				answer,
+			);
+			const ctx = signingIn();
+
+			const response = await callback(ctx);
+
+			t.expect(response.headers.get("location")).toBe("/browse");
+			t.expect(ctx.cookies.get("github-early-access")?.value).toBe("1");
+			t.expect(ctx.cookies.get("github-token")).toBeUndefined();
+		},
+	);
+
+	test("fails the sign-in when GitHub can't say", async (t) => {
 		githubAnswers(
 			tokenResponse,
 			() => Response.json({ login: "octocat" }),
-			() => new Response(null, { status: 404 }),
+			() => new Response(null, { status: 502 }),
 		);
-		const signingIn = context(
-			{ "github-oauth-hello": { state: STATE, returnTo: "/browse" } },
-			`https://example.com/vendor/github/callback?code=c&state=${STATE}`,
-		);
+		const ctx = signingIn();
 
-		const response = await callback(signingIn);
+		const response = await callback(ctx);
 
-		t.expect(response.headers.get("location")).toBe("/browse");
-		t.expect(signingIn.cookies.get("github-early-access")?.value).toBe("1");
-		t.expect(signingIn.cookies.get("github-token")).toBeUndefined();
+		t.expect(response.status).toBe(500);
+		t.expect(await response.text()).toContain("early_access_lookup_failed");
+		t.expect(ctx.cookies.get("github-token")).toBeUndefined();
 	});
 });

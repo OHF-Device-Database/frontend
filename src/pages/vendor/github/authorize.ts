@@ -3,7 +3,6 @@ import type { APIRoute } from "astro";
 
 import { safeReturnTo } from "../../../io/oauth";
 import {
-	earlyAccessTeam,
 	GITHUB_COOKIE_OAUTH_HELLO,
 	GitHubOAuth,
 } from "../../../io/vendor/github/oauth";
@@ -40,7 +39,6 @@ export const GET: APIRoute = ({ cookies, url }) => {
 				clientId: GITHUB_OAUTH_CLIENT_ID,
 				redirectUri,
 				state,
-				teams: typeof earlyAccessTeam() !== "undefined",
 			}),
 			"cache-control": "no-store",
 		},
