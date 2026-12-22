@@ -57,11 +57,14 @@ const icon = PresentationRenderPresetRoleIcon.withSize(16);
 	>
 		<ul>
 			{
+				// full page load: the ClientRouter swaps the page in before it updates
+				// the URL, so islands would render in the previous locale
 				languages.map(({ locale, native, translated, href }) => (
 					<li>
 						<a
 							href={href}
 							hreflang={locale}
+							data-astro-reload
 							aria-current={locale === current ? "true" : undefined}
 						>
 							<span class="langpicker-text">
