@@ -34,6 +34,7 @@ const redesign = enabled.redesign;
 	lang={getLocale()}
 	data-brand="ddb"
 	data-theme="auto"
+	data-page={page}
 	transition:animate="none"
 	{...featureAttributes}
 >
@@ -217,7 +218,13 @@ const redesign = enabled.redesign;
 			<main class="app-main">
 				<slot />
 			</main>
-			{redesign ? <Footer /> : <LegacyFooter flush={page === "home"} />}
+			{
+				redesign ? (
+					<Footer steps={page === "home"} />
+				) : (
+					<LegacyFooter flush={page === "home"} />
+				)
+			}
 		</div>
 		<EarlyAccessDialog />
 		<script is:inline>

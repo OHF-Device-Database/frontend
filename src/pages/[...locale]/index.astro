@@ -1,12 +1,12 @@
 ---
-import SearchBox from "../../components/SearchBox.astro";
-import Layout from "../../layouts/Layout.astro";
+import Home from "../../components/pages/Home.astro";
+import LegacyHome from "../../legacy/pages/Home.astro";
 
 import { getDeviceCount } from "../../io/device";
-import { m } from "../../paraglide/messages.js";
-import { getLocale, localizeHref } from "../../paraglide/runtime.js";
 import { cachePolicy } from "../../utilities/cache";
+import { feature } from "../../utilities/feature";
 
+// server-rendered, the design depends on the `redesign` flag
 export const prerender = false;
 
 const { total, caching } = await getDeviceCount();
@@ -17,21 +17,4 @@ Astro.cache.set({
 });
 ---
 
-<Layout page="home">
-	<div class="home-screen">
-		<section class="hero">
-			<div class="container hero-center">
-				<h1>{m.home_title()}</h1>
-				<p class="hero-lede">{m.home_lede()}</p>
-				<div class="hero-search-wrap">
-					<SearchBox size="hero" placeholder={m.home_search_placeholder()} />
-				</div>
-				<div class="hero-actions">
-					<a href={localizeHref("/browse")}>
-						{m.home_browse_all({ count: total.toLocaleString(getLocale()) })}
-					</a>
-				</div>
-			</div>
-		</section>
-	</div>
-</Layout>
+{feature("redesign") ? <Home total={total} /> : <LegacyHome total={total} />}

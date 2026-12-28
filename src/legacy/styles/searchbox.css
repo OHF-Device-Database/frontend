@@ -1,0 +1,205 @@
+.searchbox-hero {
+	width: 100%;
+	max-width: 640px;
+	margin: 0 auto;
+}
+.searchbox-hero .searchbox-input {
+	height: 56px;
+	padding: 0 var(--space-5);
+	gap: var(--space-4);
+	border-radius: var(--radius-4);
+	box-shadow: var(--shadow-1);
+}
+.searchbox-hero .searchbox-input input {
+	font-size: var(--fs-18);
+}
+
+.searchbox-header {
+	width: 480px;
+	max-width: 100%;
+}
+.searchbox-header .searchbox-input {
+	height: 36px;
+}
+
+.searchbox-input {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-3);
+	padding: 0 var(--space-4);
+	background: var(--surface);
+	color: var(--fg-muted);
+}
+.searchbox-input:focus-within {
+	border-color: var(--fg);
+	box-shadow: none;
+}
+.searchbox-input input {
+	flex: 1;
+	min-width: 0;
+	appearance: none;
+	-webkit-appearance: none;
+	border: 0;
+	outline: 0;
+	padding: 0;
+	font: inherit;
+	font-size: var(--fs-14);
+	color: var(--fg);
+	height: 100%;
+}
+.searchbox-input input::placeholder {
+	color: var(--fg-subtle);
+}
+
+.searchbox-input input:focus::placeholder {
+	color: transparent;
+}
+.searchbox-input input::-webkit-search-cancel-button {
+	display: none;
+}
+
+.searchbox-button-clear {
+	background: none;
+	border: 0;
+	padding: 2px 4px;
+	font: var(--fw-medium) var(--fs-13) / 1 var(--font-sans);
+	color: var(--fg-muted);
+	cursor: pointer;
+	border-radius: var(--radius-2);
+}
+.searchbox-button-clear:hover {
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.searchbox-popover {
+	margin-top: 8px;
+	position-area: bottom;
+	max-height: calc(100% - 8px);
+	width: anchor-size(width);
+	overflow-y: auto;
+	background: var(--surface);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-4);
+	box-shadow: var(--shadow-3);
+	padding: var(--space-3) 0;
+}
+
+.searchbox-popover-content {
+	display: flex;
+	gap: var(--space-3);
+	flex-direction: column;
+}
+
+.searchbox-popover-empty {
+	margin: 0;
+	padding: var(--space-3) var(--space-5);
+	color: var(--fg-muted);
+	font-size: var(--fs-14);
+}
+
+.searchbox-popover-section {
+	display: flex;
+	flex-direction: column;
+	text-align: left;
+}
+
+.searchbox-popover-section-label {
+	font-size: var(--fs-12);
+	font-weight: var(--fw-semibold);
+	letter-spacing: var(--ls-wide);
+	text-transform: uppercase;
+	color: var(--fg-muted);
+}
+
+.searchbox-popover-section-count {
+	font-size: var(--fs-12);
+	font-weight: var(--fw-light);
+	letter-spacing: var(--ls-wide);
+	color: var(--fg-muted);
+}
+
+.searchbox-popover-section-header {
+	display: flex;
+	justify-content: space-between;
+	padding: 0 var(--space-3) var(--space-2);
+}
+
+.searchbox-popover-section-rows {
+	display: flex;
+	flex-direction: column;
+}
+
+.searchbox-popover-section-row {
+	display: flex;
+	width: 100%;
+	gap: var(--space-2);
+	height: fit-content;
+}
+
+.searchbox-popover-section-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-4);
+	width: 100%;
+	padding: var(--space-3) var(--space-5);
+	background: transparent;
+	border: 0;
+	font: inherit;
+	font-size: var(--fs-14);
+	text-align: left;
+	cursor: pointer;
+	color: var(--fg);
+	text-decoration: none;
+}
+
+.searchbox-popover-section-row-stale {
+	opacity: 0.7;
+}
+
+.searchbox-popover-section-row[aria-selected="true"],
+.searchbox-popover-section-row:hover {
+	background: var(--surface-tint-soft);
+}
+.searchbox-popover-section-row svg {
+	color: var(--fg-muted);
+	flex-shrink: 0;
+}
+.searchbox-popover-section-row-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.searchbox-popover-section-row-secondary {
+	color: var(--fg-muted);
+	font-size: var(--fs-12);
+	flex-shrink: 0;
+}
+.searchbox-more-text {
+	color: var(--link);
+	font-weight: var(--fw-medium);
+}
+
+.searchbox-loading-spinner {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	border: 2px solid var(--fg-subtle);
+	border-top-color: transparent;
+	border-radius: 50%;
+	animation: searchbox-loading-spinner-spin 0.6s linear infinite;
+	vertical-align: middle;
+	margin-left: var(--space-2);
+}
+
+@keyframes searchbox-loading-spinner-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
